@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yaki Fuyumi — WebGL &amp; 3D Creative Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: #17181c;
+        user-select: none;
+        -webkit-font-smoothing: antialiased;
+        cursor: none;
+      }
+
+      body.has-pointer {
+        cursor: default;
+      }
+
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      #ui-canvas {
+        pointer-events: none;
+      }
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 78% 72% at 50% 50%,
+          rgba(16, 17, 21, 0) 46%,
+          rgba(8, 9, 12, 0.48) 100%
+        );
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+
+      #rec-dot {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #e11d48;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      #rec-dot.is-recording {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="sr-only">Yaki Fuyumi — WebGL &amp; 3D Creative Developer</h1>
+    <canvas id="promo-canvas"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <canvas id="ui-canvas" aria-hidden="true"></canvas>
+    <div id="rec-dot" aria-hidden="true"></div>
+    <script type="module" src="/src/promo/main.ts"></script>
+  </body>
+</html>

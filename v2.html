@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>VTuber Stage v2 — Official Interactive Showcase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="/site-data.json" as="fetch" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/paks/catalog.pak" as="fetch" crossorigin fetchpriority="high" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,600;1,800&family=M+PLUS+1:wght@500;700;800&family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script defer src="/live2dcubismcore.min.js"></script>
+    <link rel="stylesheet" href="/src/v2/styles.css" />
+  </head>
+  <!-- Special stream controls right in HTML: set data-special-streams="off" to disable all special highlights, or data-special-days="FRI,SAT" to mark specific days -->
+  <body data-special-streams="on" data-special-days="">
+    <!-- Shared SVG organic heat-haze distortion filter used exclusively for the special stream popup aura -->
+    <svg class="v2-fx-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="v2-haze-warp" x="-18%" y="-18%" width="136%" height="136%" color-interpolation-filters="sRGB">
+          <feTurbulence id="v2-haze-turb" type="fractalNoise" baseFrequency="0.012 0.017" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+    <canvas id="v2-stage-canvas" aria-hidden="true"></canvas>
+
+    <canvas id="v2-live2d-canvas" aria-hidden="true"></canvas>
+
+    <!-- Grand shader-styled Pre-Debut countdown positioned in each view's clean empty space (never overlapping titles or character) -->
+    <aside id="v2-bg-timer" class="v2-bg-timer" aria-label="Debut countdown" hidden></aside>
+
+    <!-- Minimalist crisp circular anime orbital loading ring (shown ONLY during cold model downloads after outgoing model clears) -->
+    <div id="v2-model-loader" class="v2-model-loader" role="status" aria-live="polite" hidden>
+      <progress class="v2-sr-only" aria-label="Loading talent model"></progress>
+      <div class="v2-loader-emblem" aria-hidden="true">
+        <span class="v2-loader-aura"></span>
+        <svg class="v2-loader-svg" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="v2LoadOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent-b)" stop-opacity="0" />
+              <stop offset="48%" stop-color="var(--accent-a)" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="var(--accent-warm)" stop-opacity="1" />
+            </linearGradient>
+            <linearGradient id="v2LoadInner" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent-a)" stop-opacity="0" />
+              <stop offset="100%" stop-color="var(--accent-b)" stop-opacity="0.72" />
+            </linearGradient>
+          </defs>
+          <circle class="v2-load-track" cx="50" cy="50" r="36" />
+          <g class="v2-load-orbit-outer">
+            <circle class="v2-load-arc-outer" cx="50" cy="50" r="36" />
+            <circle class="v2-load-tip" cx="86" cy="50" r="2.6" />
+          </g>
+          <g class="v2-load-orbit-inner">
+            <circle class="v2-load-arc-inner" cx="50" cy="50" r="26" />
+          </g>
+        </svg>
+      </div>
+      <span class="v2-loader-text" aria-hidden="true">LOADING</span>
+    </div>
+
+    <!-- Frameless top studio header -->
+    <header id="v2-topbar" class="v2-topbar">
+      <div class="v2-credit" id="v2-creator-credit"></div>
+      <nav id="v2-topnav" class="v2-topnav" aria-label="Main navigation"></nav>
+    </header>
+
+    <!-- Accessible hit-targets synced 1:1 with exact projected 3D bounding rects of the sleeping crystal shards -->
+    <button type="button" id="v2-stand-prev" class="v2-arrow-hit" aria-label="Previous talent" hidden></button>
+    <button type="button" id="v2-stand-next" class="v2-arrow-hit" aria-label="Next talent" hidden></button>
+
+    <!-- Curved anime-game orbital talent selector arc (6 slots per side, synced inner orbital rail) -->
+    <div id="v2-arc-dock" class="v2-arc-dock" role="group" aria-label="Select talent" hidden></div>
+
+    <!-- Magical aura-encapsulated profile trigger (zero slashes, outlines, diamonds, or decorative arrows) -->
+    <button type="button" id="v2-open-profile" class="v2-open-profile v2-aura-btn is-primary" hidden>
+      <span class="v2-aura-label">VIEW PROFILE</span>
+    </button>
+
+    <!-- Main frameless open editorial stage (Broadcast, Agency About, and full Talent Showcase with inline video theater) -->
+    <main id="v2-stage-ui" class="v2-stage-ui" aria-live="polite"></main>
+
+    <!-- Same-screen soft dim curtain used only when a video is expanded into cinema view inside the stage -->
+    <div id="v2-cinema-scrim" class="v2-cinema-scrim" aria-hidden="true" hidden></div>
+
+    <!-- Right-edge portrait rail (Duo partner switcher) -->
+    <div id="v2-roster-strip" class="v2-roster-strip" hidden></div>
+
+    <!-- Subtle bottom-left preview toggles (hidden on locked single-tier exports) -->
+    <div id="v2-preview-dock" class="v2-preview-dock" hidden>
+      <button type="button" id="v2-btn-mode" class="v2-dock-btn v2-aura-btn is-subtle"></button>
+      <button type="button" id="v2-btn-phase" class="v2-dock-btn v2-aura-btn is-subtle"></button>
+    </div>
+
+    <!-- Self-cleaning GPU-composited short local click burst layer (clickable elements only) -->
+    <div id="v2-fx-layer" class="v2-fx-layer" aria-hidden="true"></div>
+
+    <!-- Native top-layer modal dialogs (light-dismiss closedby="any" + JS fallback for Safari) -->
+    <dialog id="v2-stream-dialog" class="v2-dialog v2-stream-dialog" closedby="any" aria-labelledby="v2-sd-title"></dialog>
+    <dialog id="v2-media-dialog" class="v2-dialog v2-media-dialog" closedby="any" aria-labelledby="v2-md-title"></dialog>
+    <dialog id="v2-news-dialog" class="v2-dialog v2-news-dialog" closedby="any" aria-labelledby="v2-nd-title"></dialog>
+
+    <!-- Full-viewport top-layer gacha reveal FX canvas (promoted via popover="manual" right over open modals) -->
+    <canvas id="v2-gacha-canvas" class="v2-gacha-canvas" popover="manual" aria-hidden="true"></canvas>
+
+    <script type="module" src="/src/v2/main.ts"></script>
+  </body>
+</html>

@@ -1,6 +1,55 @@
 {
-  "generatedAt": "2026-11-24T18:20:28.217Z",
+  "generatedAt": "2026-11-27T13:28:01.607Z",
   "models": [
+    {
+      "id": "ariu",
+      "name": "ariu",
+      "folder": "ariu",
+      "modelUrl": "/ariu/ariu.model3.json",
+      "iconUrl": "/ariu/icon.webp",
+      "expressions": [
+        {
+          "id": "---G¦+",
+          "file": "---G¦+.exp3.json"
+        },
+        {
+          "id": "-+¦·",
+          "file": "-+¦·.exp3.json"
+        },
+        {
+          "id": "-f+¦L-¦¦+",
+          "file": "-f+¦L-¦¦+.exp3.json"
+        },
+        {
+          "id": "-f+¦R-¦¦+",
+          "file": "-f+¦R-¦¦+.exp3.json"
+        },
+        {
+          "id": "+¦++",
+          "file": "+¦++.exp3.json"
+        },
+        {
+          "id": "+ª+ª-¦",
+          "file": "+ª+ª-¦.exp3.json"
+        },
+        {
+          "id": "¦«---¦",
+          "file": "¦«---¦.exp3.json"
+        },
+        {
+          "id": "¦˜+¦++",
+          "file": "¦˜+¦++.exp3.json"
+        },
+        {
+          "id": "¦++»",
+          "file": "¦++».exp3.json"
+        },
+        {
+          "id": "jk¦n",
+          "file": "jk¦n.exp3.json"
+        }
+      ]
+    },
     {
       "id": "icegirl-live2d",
       "name": "IceGIrl Live2D",

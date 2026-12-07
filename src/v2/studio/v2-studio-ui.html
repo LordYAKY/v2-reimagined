@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VTuber Stage v2 — Site Studio</title>
+  <style>
+    :root {
+      --bg: #080910;
+      --panel: #111322;
+      --panel-2: #171a2d;
+      --ink: #f4efe6;
+      --muted: rgba(244, 239, 230, 0.56);
+      --line: rgba(244, 239, 230, 0.10);
+      --accent: #8276d4;
+      --warm: #f2cf84;
+      --danger: #e06878;
+      --ok: #5cd49b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(90% 80% at 15% 0%, rgba(130, 118, 212, 0.16), transparent 60%), var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 24px;
+      background: rgba(10, 11, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .pill {
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: rgba(130, 118, 212, 0.24); color: var(--warm);
+    }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      appearance: none; border: none; border-radius: 999px; cursor: pointer;
+      padding: 8px 16px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; text-decoration: none;
+      background: var(--panel-2); color: var(--ink);
+      transition: background 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
+    }
+    button:hover:not(:disabled), .btn:hover { background: #232744; transform: translateY(-1px); }
+    button:disabled { opacity: 0.36; cursor: not-allowed; }
+    button.primary { background: linear-gradient(130deg, #7f72d4, #5c50ad); color: #fff; }
+    button.primary:hover:not(:disabled) { background: linear-gradient(130deg, #9184e4, #6c5fc0); }
+    button.gold { background: linear-gradient(130deg, #ecc97b, #cfa148); color: #16110a; }
+    button.danger { background: rgba(224, 104, 120, 0.16); color: #ff9ca8; }
+    button.sm { padding: 5px 11px; font-size: 11px; }
+
+    .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: calc(100vh - 59px); }
+    aside {
+      padding: 18px 14px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .nav-item {
+      width: 100%; text-align: left; border-radius: 14px; padding: 10px 14px;
+      background: transparent; color: var(--muted); font-size: 13px; letter-spacing: 0.05em;
+    }
+    .nav-item.active { background: rgba(130, 118, 212, 0.22); color: #fff; }
+    .nav-note { margin-top: auto; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); font-size: 12px; color: var(--muted); }
+    main { padding: 24px clamp(18px, 3vw, 40px) 84px; max-width: 1160px; width: 100%; }
+
+    .card {
+      background: var(--panel); border-radius: 20px; padding: 20px 22px; margin-bottom: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card h2 { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm); margin-bottom: 14px; }
+    .card-head h2 { margin-bottom: 0; }
+    .card h3 { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: var(--muted); }
+    input[type="text"], input[type="url"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="number"], select, textarea {
+      width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line);
+      background: #0a0b15; color: var(--ink); font: inherit; font-size: 13.5px;
+    }
+    input:disabled, select:disabled, textarea:disabled { opacity: 0.45; cursor: not-allowed; }
+    textarea { min-height: 76px; resize: vertical; }
+    textarea.tall { min-height: 116px; }
+    input[type="color"] { width: 52px; height: 36px; border: none; border-radius: 10px; background: transparent; cursor: pointer; }
+    .check-row { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); cursor: pointer; font-size: 13px; }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .check-row.disabled { opacity: 0.45; cursor: not-allowed; }
+    .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-chip {
+      padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.05);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; border: none;
+    }
+    .day-chip.on { background: rgba(242, 207, 132, 0.28); color: #fff4d1; }
+
+    .talent-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .talent-chip { border-radius: 999px; padding: 7px 15px; background: var(--panel); color: var(--muted); }
+    .talent-chip.active { background: var(--accent); color: #fff; }
+    .bar-sep { flex: 1 1 auto; }
+
+    .row-card {
+      background: rgba(8, 9, 18, 0.74); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .row-card.special { border-color: rgba(242, 207, 132, 0.45); background: rgba(46, 36, 22, 0.28); }
+    .row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .row-head-actions { display: flex; align-items: center; gap: 6px; }
+    .row-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; align-items: end; }
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; z-index: 50;
+      padding: 11px 18px; border-radius: 999px; background: #191d34; color: #fff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+    .toast.ok { border: 1px solid var(--ok); }
+    .toast.err { border: 1px solid var(--danger); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .lock-banner {
+      padding: 10px 14px; border-radius: 14px; margin-bottom: 14px;
+      background: rgba(242, 207, 132, 0.10); color: #f6e1ad; font-size: 12.5px;
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .nav-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>VTuber Stage v2 Studio</h1>
+      <span id="edition-pill" class="pill">MASTER</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="http://localhost:3000/v2.html" target="_blank" rel="noopener">Open v2 Live</a>
+      <button type="button" id="btn-pack">Pack Models</button>
+      <button type="button" class="primary" id="btn-save">Save Changes</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="nav"></aside>
+    <main id="app"><div class="card">Loading site data...</div></main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const VOICE_ICONS = [
+      { value: '', label: 'Auto (Smart Match)' },
+      { value: 'greet', label: 'Greeting Star' },
+      { value: 'laugh', label: 'Laugh Smile' },
+      { value: 'whisper', label: 'Whisper Moon' },
+      { value: 'music', label: 'Music Note' },
+      { value: 'love', label: 'Heart Gem' },
+      { value: 'hype', label: 'Hype Bolt' },
+      { value: 'sleepy', label: 'Sleepy Cloud' },
+      { value: 'tease', label: 'Tease Grin' },
+      { value: 'angry', label: 'Angry Pop' },
+      { value: 'sparkle', label: 'Twin Sparkle' }
+    ];
+    const TIMEZONES = [
+      'UTC', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Taipei', 'Asia/Singapore',
+      'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+      'America/Sao_Paulo', 'Europe/London', 'Europe/Berlin', 'Europe/Paris',
+      'Europe/Madrid', 'Australia/Sydney', 'Pacific/Auckland'
+    ];
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    if (!TIMEZONES.includes(localTz)) TIMEZONES.unshift(localTz);
+
+    const state = {
+      edition: {
+        isClient: false,
+        edition: 'master',
+        tier: null,
+        permissions: {
+          allowPhaseSwitch: true,
+          allowThemeColors: true,
+          allowModelSwap: true,
+          allowAddTalents: true,
+          allowSpecialToggle: true,
+          allowAuditions: true,
+          allowNews: true
+        }
+      },
+      siteData: null,
+      models: [],
+      tab: 'site',
+      talentIdx: 0,
+      exportForm: {
+        clientName: 'client-site',
+        lockMode: 'agency',
+        lockPhase: 'live',
+        hideDemoToggles: true,
+        keepCreatorNotch: false,
+        includeEditor: true,
+        permissions: {
+          allowPhaseSwitch: true,
+          allowThemeColors: true,
+          allowModelSwap: true,
+          allowAddTalents: true,
+          allowSpecialToggle: true,
+          allowAuditions: true,
+          allowNews: true
+        }
+      }
+    };
+
+    const $ = (s, r = document) => r.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    let toastTimer = 0;
+    function toast(msg, kind = 'ok') {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.className = `toast show ${kind}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function activeMode() {
+      return state.edition.isClient && state.edition.tier ? state.edition.tier : (state.siteData?.mode || 'agency');
+    }
+
+    function can(permKey) {
+      if (!state.edition.isClient) return true;
+      return state.edition.permissions?.[permKey] !== false;
+    }
+
+    function pad2(n) { return String(Math.max(0, Number(n) || 0)).padStart(2, '0'); }
+
+    function toIsoDateInput(raw) {
+      const s = String(raw || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+      const mNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      const mm = s.toUpperCase().match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/);
+      const dd = s.replace(/\b20\d{2}\b/, '').match(/\b(\d{1,2})\b/);
+      const yy = s.match(/\b(20\d{2})\b/);
+      if (mm) {
+        const y = yy ? yy[1] : String(new Date().getFullYear());
+        const m = pad2(mNames.indexOf(mm[1]) + 1);
+        const day = pad2(dd ? Number(dd[1]) : 1);
+        return `${y}-${m}-${day}`;
+      }
+      const now = new Date();
+      return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    }
+
+    function isoToLocalInput(iso) {
+      const d = new Date(iso || '');
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function ensureDefaults(d) {
+      if (!d.scheduleSettings) d.scheduleSettings = {};
+      if (typeof d.scheduleSettings.enableSpecials !== 'boolean') d.scheduleSettings.enableSpecials = true;
+      if (typeof d.scheduleSettings.autoDetectSpecials !== 'boolean') d.scheduleSettings.autoDetectSpecials = true;
+      if (typeof d.scheduleSettings.showScheduleInPredebut !== 'boolean') d.scheduleSettings.showScheduleInPredebut = false;
+      if (!Array.isArray(d.scheduleSettings.specialDays)) d.scheduleSettings.specialDays = [];
+      if (!d.scheduleSettings.sourceTimeZone) d.scheduleSettings.sourceTimeZone = 'UTC';
+      if (!d.scheduleSettings.clockFormat) d.scheduleSettings.clockFormat = 'auto';
+      if (!d.mobile) d.mobile = { deckSize: 'standard' };
+      if (!d.creator) d.creator = { label: 'CONCEPT BY', name: '', ctaLabel: '', ctaUrl: '', showCreatorNotch: false };
+      if (!d.duo) d.duo = {};
+      if (!d.duo.media) d.duo.media = { voiceCues: [] };
+      if (!Array.isArray(d.duo.media.voiceCues)) d.duo.media.voiceCues = [];
+      for (const k of ['partnerIds', 'bio', 'specs', 'traits', 'hashtags', 'schedule', 'links']) {
+        if (!Array.isArray(d.duo[k])) d.duo[k] = [];
+      }
+      if (!d.agency) d.agency = { name: 'V:UNIT' };
+      if (!d.agency.media) d.agency.media = {};
+      for (const k of ['introSummary', 'pillars', 'overviewSpecs', 'news', 'inquiries', 'officialLinks', 'talents']) {
+        if (!Array.isArray(d.agency[k])) d.agency[k] = [];
+      }
+      for (const t of d.agency.talents) {
+        if (!t.media) t.media = { voiceCues: [] };
+        if (!Array.isArray(t.media.voiceCues)) t.media.voiceCues = [];
+        for (const k of ['bio', 'specs', 'traits', 'hashtags', 'credits', 'schedule', 'links']) {
+          if (!Array.isArray(t[k])) t[k] = [];
+        }
+      }
+      return d;
+    }
+
+    function renderNav() {
+      const mode = activeMode();
+      const tabs = [
+        { id: 'site', label: 'Site & Schedule' },
+        { id: 'talents', label: mode === 'solo' ? 'Talent Profile' : mode === 'duo' ? 'Duo Partners' : 'Talents & Roster' }
+      ];
+      if (!state.edition.isClient || mode === 'duo') tabs.push({ id: 'duo', label: 'Duo Unit' });
+      if (!state.edition.isClient || mode === 'agency') tabs.push({ id: 'agency', label: 'Agency & News' });
+      if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client' });
+      if (!tabs.some((t) => t.id === state.tab)) state.tab = 'site';
+
+      $('#edition-pill').textContent = state.edition.isClient ? `${mode.toUpperCase()} CLIENT` : `MASTER (${mode.toUpperCase()})`;
+      const packBtn = $('#btn-pack');
+      if (packBtn) packBtn.hidden = !can('allowModelSwap');
+
+      $('#nav').innerHTML =
+        tabs
+          .map((t) => `<button type="button" class="nav-item ${state.tab === t.id ? 'active' : ''}" data-tab="${t.id}">${esc(t.label)}</button>`)
+          .join('') +
+        `<div class="nav-note"><strong>${state.edition.isClient ? `${esc(mode.toUpperCase())} Edition` : 'Master Studio'}</strong><br/>Press <code>Ctrl+S</code> anytime to save directly to <code>site-data.json</code>.</div>`;
+
+      $('#nav').querySelectorAll('[data-tab]').forEach((b) => {
+        b.onclick = () => { state.tab = b.dataset.tab; render(); };
+      });
+    }
+
+    function renderScheduleRows(list, ownerPrefix) {
+      const tzOpts = (sel) => TIMEZONES.map((z) => `<option value="${esc(z)}" ${z === sel ? 'selected' : ''}>${esc(z)}</option>`).join('');
+      const allowSp = can('allowSpecialToggle');
+      const rows = (list || []).map((r, i) => {
+        const hh = pad2(typeof r.hour === 'number' ? r.hour : r.utcHour);
+        const mm = pad2(typeof r.minute === 'number' ? r.minute : r.utcMinute);
+        const isSp = r.special === true;
+        const tzVal = r.timeZone || '';
+        return `<div class="row-card ${isSp ? 'special' : ''}" data-srow="${i}">
+          <div class="row-head">
+            <label class="check-row ${allowSp ? '' : 'disabled'}" style="padding:4px 10px;">
+              <input type="checkbox" data-sf="special" ${isSp ? 'checked' : ''} ${allowSp ? '' : 'disabled'} />
+              <span>Special Stream</span>
+            </label>
+            <button type="button" class="danger sm" data-sdel="${i}">Remove</button>
+          </div>
+          <div class="row-inline">
+            <div class="field"><label>Day</label>
+              <select data-sf="day">${DAYS.map((d) => `<option ${String(r.day || '').toUpperCase().startsWith(d) ? 'selected' : ''}>${d}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Time</label><input type="time" data-sf="time" value="${hh}:${mm}" /></div>
+            <div class="field"><label>Timezone</label>
+              <select data-sf="timeZone"><option value="">Use Site Default</option>${tzOpts(tzVal)}</select>
+            </div>
+            <div class="field"><label>Stream Title</label><input type="text" data-sf="show" value="${esc(r.show || '')}" /></div>
+          </div>
+          <div class="row-inline" style="margin-top:8px;">
+            <div class="field"><label>Badge (optional)</label><input type="text" data-sf="badge" placeholder="SPECIAL / UNARCHIVED" value="${esc(r.badge || '')}" /></div>
+            <div class="field"><label>Category</label><input type="text" data-sf="category" placeholder="MUSIC / GAMING" value="${esc(r.category || '')}" /></div>
+            <div class="field"><label>Length</label><input type="text" data-sf="duration" placeholder="~2 HRS" value="${esc(r.duration || '')}" /></div>
+            <div class="field"><label>Watch URL (optional)</label><input type="url" data-sf="url" placeholder="https://youtube.com/..." value="${esc(r.url || '')}" /></div>
+          </div>
+          <div class="field" style="margin-top:8px;"><label>Description (optional)</label>
+            <input type="text" data-sf="description" placeholder="Short note shown in the stream popup" value="${esc(r.description || '')}" />
+          </div>
+        </div>`;
+      }).join('');
+      return `${rows}<button type="button" class="sm" data-sadd="${ownerPrefix}">+ Add Stream</button>`;
+    }
+
+    function bindScheduleRows(container, list, rerender) {
+      if (!container) return;
+      container.querySelectorAll('[data-srow]').forEach((card) => {
+        const idx = Number(card.dataset.srow);
+        const item = list[idx];
+        if (!item) return;
+        card.querySelectorAll('[data-sf]').forEach((inp) => {
+          const evName = inp.tagName === 'SELECT' || inp.type === 'checkbox' ? 'change' : 'input';
+          inp.addEventListener(evName, () => {
+            const f = inp.dataset.sf;
+            if (f === 'special') {
+              item.special = inp.checked;
+              card.classList.toggle('special', inp.checked);
+            } else if (f === 'time') {
+              const [h, m] = String(inp.value || '18:00').split(':').map(Number);
+              item.utcHour = Number.isFinite(h) ? h : 18;
+              item.utcMinute = Number.isFinite(m) ? m : 0;
+              item.hour = item.utcHour;
+              item.minute = item.utcMinute;
+            } else if (f === 'timeZone') {
+              if (inp.value) item.timeZone = inp.value;
+              else delete item.timeZone;
+            } else {
+              const val = inp.value;
+              if (val) item[f] = val;
+              else delete item[f];
+            }
+          });
+        });
+        card.querySelector('[data-sdel]').onclick = () => { list.splice(idx, 1); rerender(); };
+      });
+      const addBtn = container.querySelector('[data-sadd]');
+      if (addBtn) {
+        addBtn.onclick = () => {
+          list.push({ day: 'FRI', utcHour: 18, utcMinute: 0, show: 'New Stream', special: false });
+          rerender();
+        };
+      }
+    }
+
+    function renderVoiceCueRows(list, prefix) {
+      const iconOpts = (sel) => VOICE_ICONS.map((o) => `<option value="${o.value}" ${(sel || '') === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
+      return `
+        ${(list || []).map((c, i) => `
+          <div class="row-card row-inline" data-crow="${i}">
+            <div class="field"><label>Label</label><input type="text" data-cf="label" value="${esc(c.label || '')}" /></div>
+            <div class="field"><label>Icon Style</label><select data-cf="icon">${iconOpts(c.icon)}</select></div>
+            <div class="field"><label>Audio Path / URL</label><input type="text" data-cf="audioUrl" placeholder="/audio/greeting.mp3" value="${esc(c.audioUrl || '')}" /></div>
+            <div class="field"><label>ID</label><input type="text" data-cf="id" value="${esc(c.id || '')}" /></div>
+            <button type="button" class="danger sm" data-cdel="${i}">Remove</button>
+          </div>`).join('')}
+        <button type="button" class="sm" data-cadd="${prefix}">+ Add Voice Sample</button>
+        <p class="hint">Supports unlimited samples: 1–3 display in a row, 4 in a 2x2 grid, 5–6 compact, and 7+ scroll smoothly without crowding the schedule.</p>
+      `;
+    }
+
+    function bindVoiceCueRows(container, list, rerender) {
+      if (!container) return;
+      container.querySelectorAll('[data-crow]').forEach((row) => {
+        const i = Number(row.dataset.crow);
+        row.querySelectorAll('[data-cf]').forEach((inp) => {
+          const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+          inp.addEventListener(ev, () => {
+            const k = inp.dataset.cf;
+            if (k === 'icon' && !inp.value) delete list[i].icon;
+            else list[i][k] = inp.value;
+          });
+        });
+        row.querySelector('[data-cdel]').onclick = () => { list.splice(i, 1); rerender(); };
+      });
+      const addBtn = container.querySelector('[data-cadd]');
+      if (addBtn) {
+        addBtn.onclick = () => {
+          list.push({ id: `clip-${Date.now().toString(36)}`, label: 'NEW SAMPLE', audioUrl: '' });
+          rerender();
+        };
+      }
+    }
+
+    function renderSpecsEditor(list, prefix) {
+      return `
+        ${(list || []).map((sp, i) => `
+          <div class="row-card row-inline" data-sprow="${i}">
+            <div class="field"><label>Label</label><input type="text" data-spf="label" placeholder="LANGUAGES" value="${esc(sp.label || '')}" /></div>
+            <div class="field"><label>Value (comma = pills)</label><input type="text" data-spf="value" placeholder="ENGLISH, JAPANESE" value="${esc(sp.value || '')}" /></div>
+            <div class="field"><label>Reveal Phase</label>
+              <select data-spf="revealPhase">
+                <option value="predebut" ${(sp.revealPhase || 'predebut') === 'predebut' ? 'selected' : ''}>Always Visible</option>
+                <option value="live" ${sp.revealPhase === 'live' ? 'selected' : ''}>Sealed Until Live</option>
+              </select>
+            </div>
+            <label class="check-row"><input type="checkbox" data-spf="featured" ${sp.featured ? 'checked' : ''} /><span>Highlight Pill</span></label>
+            <button type="button" class="danger sm" data-spdel="${i}">Remove</button>
+          </div>`).join('')}
+        <button type="button" class="sm" data-spadd="${prefix}">+ Add Spec</button>
+      `;
+    }
+
+    function bindSpecsEditor(container, list, rerender) {
+      if (!container) return;
+      container.querySelectorAll('[data-sprow]').forEach((row) => {
+        const i = Number(row.dataset.sprow);
+        row.querySelectorAll('[data-spf]').forEach((inp) => {
+          const ev = inp.tagName === 'SELECT' || inp.type === 'checkbox' ? 'change' : 'input';
+          inp.addEventListener(ev, () => {
+            const k = inp.dataset.spf;
+            list[i][k] = inp.type === 'checkbox' ? inp.checked : inp.value;
+          });
+        });
+        row.querySelector('[data-spdel]').onclick = () => { list.splice(i, 1); rerender(); };
+      });
+      const addBtn = container.querySelector('[data-spadd]');
+      if (addBtn) addBtn.onclick = () => { list.push({ label: 'NEW SPEC', value: '', revealPhase: 'predebut', featured: false }); rerender(); };
+    }
+
+    function renderLinksEditor(list, prefix) {
+      return `
+        ${(list || []).map((l, i) => `
+          <div class="row-card row-inline" data-lrow="${i}">
+            <div class="field"><label>Platform Label</label><input type="text" data-lf="label" value="${esc(l.label || '')}" /></div>
+            <div class="field"><label>URL</label><input type="url" data-lf="url" value="${esc(l.url || '')}" /></div>
+            <button type="button" class="danger sm" data-ldel="${i}">Remove</button>
+          </div>`).join('')}
+        <button type="button" class="sm" data-ladd="${prefix}">+ Add Link</button>
+      `;
+    }
+
+    function bindLinksEditor(container, list, rerender) {
+      if (!container) return;
+      container.querySelectorAll('[data-lrow]').forEach((row) => {
+        const i = Number(row.dataset.lrow);
+        row.querySelectorAll('[data-lf]').forEach((inp) => inp.addEventListener('input', () => { list[i][inp.dataset.lf] = inp.value; }));
+        row.querySelector('[data-ldel]').onclick = () => { list.splice(i, 1); rerender(); };
+      });
+      const addBtn = container.querySelector('[data-ladd]');
+      if (addBtn) addBtn.onclick = () => { list.push({ label: 'YOUTUBE', url: 'https://youtube.com' }); rerender(); };
+    }
+
+    function renderSiteTab() {
+      const d = state.siteData;
+      const sc = d.scheduleSettings;
+      const locked = state.edition.isClient;
+      const allowPhase = can('allowPhaseSwitch');
+      const allowSp = can('allowSpecialToggle');
+      const tzOpts = TIMEZONES.map((z) => `<option value="${esc(z)}" ${z === sc.sourceTimeZone ? 'selected' : ''}>${esc(z)}</option>`).join('');
+      return `
+        <div class="card">
+          <h2>Site Mode & Debut Timer</h2>
+          <div class="grid">
+            <div class="field">
+              <label>Site Mode</label>
+              <select id="f-mode" ${locked ? 'disabled' : ''}>
+                <option value="solo" ${d.mode === 'solo' ? 'selected' : ''}>Solo VTuber</option>
+                <option value="duo" ${d.mode === 'duo' ? 'selected' : ''}>Duo Unit</option>
+                <option value="agency" ${d.mode === 'agency' ? 'selected' : ''}>VTuber Agency</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Release Phase</label>
+              <select id="f-phase" ${allowPhase ? '' : 'disabled'}>
+                <option value="auto" ${d.phase === 'auto' ? 'selected' : ''}>Auto (switches at Debut Time)</option>
+                <option value="live" ${d.phase === 'live' ? 'selected' : ''}>Live (Public)</option>
+                <option value="predebut" ${d.phase === 'predebut' ? 'selected' : ''}>Pre-Debut (Sealed & Countdown)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Debut Date & Time (${esc(localTz)})</label>
+              <input type="datetime-local" id="f-debut" value="${esc(isoToLocalInput(d.debutTimestamp))}" />
+              <span class="hint">Stored in UTC so debut countdowns match everywhere worldwide.</span>
+            </div>
+            <div class="field">
+              <label>Mobile Panel Density</label>
+              <select id="f-mob">
+                <option value="standard" ${(d.mobile?.deckSize || 'standard') === 'standard' ? 'selected' : ''}>Standard</option>
+                <option value="compact" ${d.mobile?.deckSize === 'compact' ? 'selected' : ''}>Compact (More Model Visible)</option>
+              </select>
+            </div>
+          </div>
+          ${locked ? '' : `
+          <h3>Master Preview Controls & Creator Credit</h3>
+          <div class="grid">
+            <label class="check-row"><input type="checkbox" id="f-tog-mode" ${d.showModePreviewToggle ? 'checked' : ''} /><span>Show Mode Switcher Button</span></label>
+            <label class="check-row"><input type="checkbox" id="f-tog-phase" ${d.showPhasePreviewToggle ? 'checked' : ''} /><span>Show Phase Switcher Button</span></label>
+            <label class="check-row"><input type="checkbox" id="f-tog-credit" ${d.creator?.showCreatorNotch ? 'checked' : ''} /><span>Show Top-Left Creator Credit</span></label>
+          </div>
+          <div class="grid" style="margin-top:12px;">
+            <div class="field"><label>Credit Label</label><input type="text" id="f-cr-lbl" value="${esc(d.creator?.label || '')}" /></div>
+            <div class="field"><label>Creator Name</label><input type="text" id="f-cr-name" value="${esc(d.creator?.name || '')}" /></div>
+            <div class="field"><label>CTA Label</label><input type="text" id="f-cr-cta" value="${esc(d.creator?.ctaLabel || '')}" /></div>
+            <div class="field"><label>CTA URL</label><input type="url" id="f-cr-url" value="${esc(d.creator?.ctaUrl || '')}" /></div>
+          </div>`}
+        </div>
+
+        <div class="card">
+          <h2>Worldwide Schedule & Special Streams</h2>
+          <div class="grid">
+            <div class="field">
+              <label>Default Schedule Timezone</label>
+              <select id="f-tz">${tzOpts}</select>
+              <span class="hint">Visitors in every country automatically see streams converted to their own day, clock, and DST.</span>
+            </div>
+            <div class="field">
+              <label>Visitor Clock Style</label>
+              <select id="f-clock">
+                <option value="auto" ${sc.clockFormat === 'auto' ? 'selected' : ''}>Auto (Match Visitor Country)</option>
+                <option value="24h" ${sc.clockFormat === '24h' ? 'selected' : ''}>Always 24-Hour (18:00)</option>
+                <option value="12h" ${sc.clockFormat === '12h' ? 'selected' : ''}>Always 12-Hour (6:00 PM)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid" style="margin-top:12px;">
+            <label class="check-row ${allowSp ? '' : 'disabled'}"><input type="checkbox" id="f-sp-on" ${sc.enableSpecials ? 'checked' : ''} ${allowSp ? '' : 'disabled'} /><span>Enable Special Stream Shader & Gacha Popup</span></label>
+            <label class="check-row ${allowSp ? '' : 'disabled'}"><input type="checkbox" id="f-sp-auto" ${sc.autoDetectSpecials ? 'checked' : ''} ${allowSp ? '' : 'disabled'} /><span>Auto-Highlight Event Titles (Unarchived, Collab, Debut...)</span></label>
+            <label class="check-row"><input type="checkbox" id="f-pd-sched" ${sc.showScheduleInPredebut ? 'checked' : ''} /><span>Show Weekly Schedule Early During Pre-Debut</span></label>
+          </div>
+          <h3>Force Special Highlight On Specific Days (Optional)</h3>
+          <div class="day-chips" id="f-sp-days">
+            ${DAYS.map((day) => `<button type="button" class="day-chip ${sc.specialDays.includes(day) ? 'on' : ''}" data-spday="${day}" ${allowSp ? '' : 'disabled'}>${day}</button>`).join('')}
+          </div>
+          <p class="hint">Leave all days off to control Special streams individually inside each talent's schedule.</p>
+        </div>
+      `;
+    }
+
+    function bindSiteTab() {
+      const d = state.siteData;
+      const sc = d.scheduleSettings;
+      $('#f-mode')?.addEventListener('change', (e) => { d.mode = e.target.value; renderNav(); });
+      $('#f-phase')?.addEventListener('change', (e) => { d.phase = e.target.value; });
+      $('#f-mob')?.addEventListener('change', (e) => { d.mobile.deckSize = e.target.value; });
+      $('#f-debut')?.addEventListener('change', (e) => {
+        const dt = new Date(e.target.value);
+        if (!Number.isNaN(dt.getTime())) d.debutTimestamp = dt.toISOString();
+      });
+      $('#f-tog-mode')?.addEventListener('change', (e) => { d.showModePreviewToggle = e.target.checked; });
+      $('#f-tog-phase')?.addEventListener('change', (e) => { d.showPhasePreviewToggle = e.target.checked; });
+      $('#f-tog-credit')?.addEventListener('change', (e) => { d.creator.showCreatorNotch = e.target.checked; });
+      $('#f-cr-lbl')?.addEventListener('input', (e) => { d.creator.label = e.target.value; });
+      $('#f-cr-name')?.addEventListener('input', (e) => { d.creator.name = e.target.value; });
+      $('#f-cr-cta')?.addEventListener('input', (e) => { d.creator.ctaLabel = e.target.value; });
+      $('#f-cr-url')?.addEventListener('input', (e) => { d.creator.ctaUrl = e.target.value; });
+      $('#f-tz')?.addEventListener('change', (e) => { sc.sourceTimeZone = e.target.value; });
+      $('#f-clock')?.addEventListener('change', (e) => { sc.clockFormat = e.target.value; });
+      $('#f-sp-on')?.addEventListener('change', (e) => { sc.enableSpecials = e.target.checked; });
+      $('#f-sp-auto')?.addEventListener('change', (e) => { sc.autoDetectSpecials = e.target.checked; });
+      $('#f-pd-sched')?.addEventListener('change', (e) => { sc.showScheduleInPredebut = e.target.checked; });
+      $('#f-sp-days')?.querySelectorAll('[data-spday]').forEach((b) => {
+        b.onclick = () => {
+          if (!can('allowSpecialToggle')) return;
+          const day = b.dataset.spday;
+          const idx = sc.specialDays.indexOf(day);
+          if (idx >= 0) sc.specialDays.splice(idx, 1);
+          else sc.specialDays.push(day);
+          b.classList.toggle('on', idx < 0);
+        };
+      });
+    }
+
+    function getVisibleTalents() {
+      const all = state.siteData.agency.talents || [];
+      const mode = activeMode();
+      if (mode === 'solo') return all.slice(0, 1);
+      if (mode === 'duo') {
+        const ids = state.siteData.duo?.partnerIds || [];
+        const picked = ids.map((id) => all.find((x) => x.id === id)).filter(Boolean);
+        return picked.length >= 2 ? picked.slice(0, 2) : all.slice(0, 2);
+      }
+      return all;
+    }
+
+    function renderTalentsTab() {
+      const mode = activeMode();
+      const visible = getVisibleTalents();
+      if (state.talentIdx >= visible.length) state.talentIdx = 0;
+      const t = visible[state.talentIdx];
+      const canManageRoster = (!state.edition.isClient || (mode === 'agency' && can('allowAddTalents'))) && mode === 'agency';
+      const allowColors = can('allowThemeColors');
+      const allowModels = can('allowModelSwap');
+
+      if (!t) {
+        return `<div class="card">No talents configured yet. ${canManageRoster ? '<button type="button" class="primary sm" id="t-add-talent">+ Add Talent</button>' : ''}</div>`;
+      }
+
+      const modelOptions = state.models.some((m) => m.folder === t.folderMatch)
+        ? state.models
+        : [...state.models, ...(t.folderMatch ? [{ folder: t.folderMatch }] : [])];
+
+      return `
+        <div class="talent-bar">
+          ${visible.map((x, i) => `<button type="button" class="talent-chip ${i === state.talentIdx ? 'active' : ''}" data-tidx="${i}">${esc(x.firstName || x.id)}</button>`).join('')}
+          ${canManageRoster ? `<span class="bar-sep"></span>
+            <button type="button" class="sm" id="t-move-l" ${state.talentIdx <= 0 ? 'disabled' : ''}>Move Left</button>
+            <button type="button" class="sm" id="t-move-r" ${state.talentIdx >= visible.length - 1 ? 'disabled' : ''}>Move Right</button>
+            <button type="button" class="primary sm" id="t-add-talent">+ Add Talent</button>
+            <button type="button" class="danger sm" id="t-del-talent" ${visible.length <= 1 ? 'disabled' : ''}>Remove</button>` : ''}
+        </div>
+
+        <div class="card">
+          <h2>Identity — ${esc(t.firstName)} ${esc(t.lastName || '')}</h2>
+          <div class="grid">
+            <div class="field"><label>First Name</label><input type="text" data-tf="firstName" value="${esc(t.firstName || '')}" /></div>
+            <div class="field"><label>Last Name</label><input type="text" data-tf="lastName" value="${esc(t.lastName || '')}" /></div>
+            <div class="field"><label>Japanese First</label><input type="text" data-tf="nativeFirst" value="${esc(t.nativeFirst || '')}" /></div>
+            <div class="field"><label>Japanese Last</label><input type="text" data-tf="nativeLast" value="${esc(t.nativeLast || '')}" /></div>
+            <div class="field"><label>Unit / Subtitle</label><input type="text" data-tf="unitTitle" value="${esc(t.unitTitle || '')}" /></div>
+            <div class="field"><label>Live2D Model Folder</label>
+              <select data-tf="folderMatch" ${allowModels ? '' : 'disabled'}>
+                ${modelOptions.map((m) => `<option value="${esc(m.folder)}" ${m.folder === t.folderMatch ? 'selected' : ''}>${esc(m.folder)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>Accent Color A</label><input type="color" data-tf="accentA" value="${esc(t.accentA || '#695fb4')}" ${allowColors ? '' : 'disabled'} /></div>
+            <div class="field"><label>Accent Color B</label><input type="color" data-tf="accentB" value="${esc(t.accentB || '#ae5174')}" ${allowColors ? '' : 'disabled'} /></div>
+          </div>
+          <div class="field" style="margin-top:12px;"><label>Pre-Debut Form Teaser Line</label>
+            <input type="text" data-tf="predebutLine" value="${esc(t.predebutLine || '')}" placeholder="Expressions unlock at debut." />
+          </div>
+          <div class="field" style="margin-top:12px;"><label>Bio</label>
+            <textarea id="t-bio">${esc((t.bio || []).join('\n\n'))}</textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Identity Specs & Pill Tags</h2>
+          <div id="t-specs">${renderSpecsEditor(t.specs, 'talent')}</div>
+        </div>
+
+        <div class="card">
+          <h2>Traits, Hashtags & Credits</h2>
+          <h3>Traits & Notes</h3>
+          <div id="t-traits">
+            ${(t.traits || []).map((tr, i) => `
+              <div class="row-card row-inline" data-trrow="${i}">
+                <div class="field"><label>Label</label><input type="text" data-trf="label" value="${esc(tr.label || '')}" /></div>
+                <div class="field"><label>Details</label><input type="text" data-trf="value" value="${esc(tr.value || '')}" /></div>
+                <div class="field"><label>Reveal Phase</label>
+                  <select data-trf="revealPhase">
+                    <option value="predebut" ${(tr.revealPhase || 'predebut') === 'predebut' ? 'selected' : ''}>Always Visible</option>
+                    <option value="live" ${tr.revealPhase === 'live' ? 'selected' : ''}>Sealed Until Live</option>
+                  </select>
+                </div>
+                <button type="button" class="danger sm" data-trdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="t-add-trait">+ Add Trait</button>
+          </div>
+
+          <h3>Hashtags</h3>
+          <div id="t-tags">
+            ${(t.hashtags || []).map((ht, i) => `
+              <div class="row-card row-inline" data-htrow="${i}">
+                <div class="field"><label>Category</label><input type="text" data-htf="label" placeholder="LIVE / FANART" value="${esc(ht.label || '')}" /></div>
+                <div class="field"><label>Hashtag</label><input type="text" data-htf="tag" placeholder="#MyLiveTag" value="${esc(ht.tag || '')}" /></div>
+                <button type="button" class="danger sm" data-htdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="t-add-tag">+ Add Hashtag</button>
+          </div>
+
+          <h3>Extra Credits</h3>
+          <div id="t-credits">
+            ${(t.credits || []).map((cr, i) => `
+              <div class="row-card row-inline" data-crrow="${i}">
+                <div class="field"><label>Role</label><input type="text" data-crf="role" placeholder="BGM / OVERLAY" value="${esc(cr.role || '')}" /></div>
+                <div class="field"><label>Creator</label><input type="text" data-crf="creator" value="${esc(cr.creator || '')}" /></div>
+                <button type="button" class="danger sm" data-crdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="t-add-credit">+ Add Credit</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Video & Voice Samples</h2>
+          <div class="grid">
+            <div class="field"><label>Pre-Debut Video Title</label><input type="text" data-tm="videoTitle" value="${esc(t.media?.videoTitle || '')}" /></div>
+            <div class="field"><label>Live Video Title</label><input type="text" data-tm="liveVideoTitle" value="${esc(t.media?.liveVideoTitle || '')}" /></div>
+            <div class="field"><label>Video URL (YouTube / Twitch / MP4)</label><input type="url" data-tm="videoUrl" value="${esc(t.media?.videoUrl || '')}" /></div>
+            <div class="field"><label>YouTube Video ID (optional)</label><input type="text" data-tm="youtubeId" value="${esc(t.media?.youtubeId || '')}" /></div>
+          </div>
+          <h3>Voice Samples</h3>
+          <div id="t-cues">${renderVoiceCueRows(t.media.voiceCues, 'talent')}</div>
+        </div>
+
+        <div class="card">
+          <h2>Weekly Schedule & Special Streams</h2>
+          <div id="t-sched">${renderScheduleRows(t.schedule, 'talent')}</div>
+        </div>
+
+        <div class="card">
+          <h2>Official Links</h2>
+          <div id="t-links">${renderLinksEditor(t.links, 'talent')}</div>
+        </div>
+      `;
+    }
+
+    function bindTalentsTab() {
+      const all = state.siteData.agency.talents || [];
+      const visible = getVisibleTalents();
+      const t = visible[state.talentIdx];
+
+      $('#t-add-talent')?.addEventListener('click', () => {
+        const idx = all.length + 1;
+        all.push({
+          id: `talent-${Date.now().toString(36)}`,
+          firstName: `TALENT ${idx}`,
+          lastName: '',
+          nativeFirst: '',
+          nativeLast: '',
+          unitTitle: state.siteData.agency?.name || 'FIRST GENERATION',
+          folderMatch: state.models[0]?.folder || '',
+          accentA: '#7a6fd4',
+          accentB: '#b95c84',
+          bio: ['Enter talent bio here.'],
+          specs: [{ label: 'LANGUAGES', value: 'ENGLISH', revealPhase: 'predebut', featured: false }],
+          traits: [],
+          hashtags: [],
+          credits: [],
+          media: { videoTitle: 'DEBUT TEASER', liveVideoTitle: 'ORIGIN PV', videoUrl: '', youtubeId: '', voiceCues: [{ id: 'greet', label: 'GREETING', audioUrl: '' }] },
+          schedule: [],
+          links: [{ label: 'YOUTUBE', url: 'https://youtube.com' }]
+        });
+        state.talentIdx = all.length - 1;
+        render();
+      });
+
+      if (!t) return;
+      document.querySelectorAll('[data-tidx]').forEach((b) => {
+        b.onclick = () => { state.talentIdx = Number(b.dataset.tidx); render(); };
+      });
+      $('#t-move-l')?.addEventListener('click', () => {
+        const i = all.indexOf(t);
+        if (i > 0) { [all[i - 1], all[i]] = [all[i], all[i - 1]]; state.talentIdx = i - 1; render(); }
+      });
+      $('#t-move-r')?.addEventListener('click', () => {
+        const i = all.indexOf(t);
+        if (i >= 0 && i < all.length - 1) { [all[i + 1], all[i]] = [all[i], all[i + 1]]; state.talentIdx = i + 1; render(); }
+      });
+      $('#t-del-talent')?.addEventListener('click', () => {
+        if (all.length <= 1) return;
+        const i = all.indexOf(t);
+        if (i >= 0) { all.splice(i, 1); state.talentIdx = Math.max(0, i - 1); render(); }
+      });
+
+      document.querySelectorAll('[data-tf]').forEach((inp) => {
+        inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', () => { t[inp.dataset.tf] = inp.value; });
+      });
+      $('#t-bio')?.addEventListener('input', (e) => {
+        t.bio = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+      });
+      bindSpecsEditor($('#t-specs'), t.specs, render);
+
+      $('#t-traits')?.querySelectorAll('[data-trrow]').forEach((row) => {
+        const i = Number(row.dataset.trrow);
+        row.querySelectorAll('[data-trf]').forEach((inp) => inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', () => { t.traits[i][inp.dataset.trf] = inp.value; }));
+        row.querySelector('[data-trdel]').onclick = () => { t.traits.splice(i, 1); render(); };
+      });
+      $('#t-add-trait')?.addEventListener('click', () => { t.traits.push({ label: 'LIKES', value: '', revealPhase: 'predebut' }); render(); });
+
+      $('#t-tags')?.querySelectorAll('[data-htrow]').forEach((row) => {
+        const i = Number(row.dataset.htrow);
+        row.querySelectorAll('[data-htf]').forEach((inp) => inp.addEventListener('input', () => { t.hashtags[i][inp.dataset.htf] = inp.value; }));
+        row.querySelector('[data-htdel]').onclick = () => { t.hashtags.splice(i, 1); render(); };
+      });
+      $('#t-add-tag')?.addEventListener('click', () => { t.hashtags.push({ label: 'LIVE', tag: '#LiveTag' }); render(); });
+
+      $('#t-credits')?.querySelectorAll('[data-crrow]').forEach((row) => {
+        const i = Number(row.dataset.crrow);
+        row.querySelectorAll('[data-crf]').forEach((inp) => inp.addEventListener('input', () => { t.credits[i][inp.dataset.crf] = inp.value; }));
+        row.querySelector('[data-crdel]').onclick = () => { t.credits.splice(i, 1); render(); };
+      });
+      $('#t-add-credit')?.addEventListener('click', () => { t.credits.push({ role: 'MUSIC', creator: '' }); render(); });
+
+      document.querySelectorAll('[data-tm]').forEach((inp) => {
+        inp.addEventListener('input', () => { t.media[inp.dataset.tm] = inp.value; });
+      });
+      bindVoiceCueRows($('#t-cues'), t.media.voiceCues, render);
+      bindScheduleRows($('#t-sched'), t.schedule, render);
+      bindLinksEditor($('#t-links'), t.links, render);
+    }
+
+    function renderDuoTab() {
+      const duo = state.siteData.duo;
+      const talents = state.siteData.agency.talents || [];
+      const p1 = duo.partnerIds?.[0] || talents[0]?.id || '';
+      const p2 = duo.partnerIds?.[1] || talents[1]?.id || '';
+      const lockedPartners = state.edition.isClient;
+      const talOpts = (sel) => talents.map((x) => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.firstName)} ${esc(x.lastName || '')}</option>`).join('');
+
+      return `
+        <div class="card">
+          <h2>Duo Unit Profile & 2-Slot Pairing</h2>
+          <div class="grid">
+            <div class="field"><label>Partner Slot 1</label><select id="d-p1" ${lockedPartners ? 'disabled' : ''}>${talOpts(p1)}</select></div>
+            <div class="field"><label>Partner Slot 2</label><select id="d-p2" ${lockedPartners ? 'disabled' : ''}>${talOpts(p2)}</select></div>
+            <div class="field"><label>Unit First Name</label><input type="text" data-df="unitFirst" value="${esc(duo.unitFirst || '')}" /></div>
+            <div class="field"><label>Unit Last Name</label><input type="text" data-df="unitLast" value="${esc(duo.unitLast || '')}" /></div>
+            <div class="field"><label>Japanese First</label><input type="text" data-df="nativeFirst" value="${esc(duo.nativeFirst || '')}" /></div>
+            <div class="field"><label>Japanese Last</label><input type="text" data-df="nativeLast" value="${esc(duo.nativeLast || '')}" /></div>
+            <div class="field"><label>Unit Subtitle</label><input type="text" data-df="unitTitle" value="${esc(duo.unitTitle || '')}" /></div>
+            <div class="field"><label>Pre-Debut Line</label><input type="text" data-df="predebutLine" value="${esc(duo.predebutLine || '')}" /></div>
+          </div>
+          <div class="field" style="margin-top:12px;"><label>Unit Bio</label><textarea id="d-bio">${esc((duo.bio || []).join('\n\n'))}</textarea></div>
+        </div>
+
+        <div class="card">
+          <h2>Duo Specs & Hashtags</h2>
+          <div id="d-specs">${renderSpecsEditor(duo.specs, 'duo')}</div>
+          <h3>Duo Hashtags</h3>
+          <div id="d-tags">
+            ${(duo.hashtags || []).map((ht, i) => `
+              <div class="row-card row-inline" data-dht="${i}">
+                <div class="field"><label>Category</label><input type="text" data-dhtf="label" value="${esc(ht.label || '')}" /></div>
+                <div class="field"><label>Hashtag</label><input type="text" data-dhtf="tag" value="${esc(ht.tag || '')}" /></div>
+                <button type="button" class="danger sm" data-dhtdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="d-add-tag">+ Add Hashtag</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Duo Video & Voice Samples</h2>
+          <div class="grid">
+            <div class="field"><label>Pre-Debut Video Title</label><input type="text" data-dm="videoTitle" value="${esc(duo.media?.videoTitle || '')}" /></div>
+            <div class="field"><label>Live Video Title</label><input type="text" data-dm="liveVideoTitle" value="${esc(duo.media?.liveVideoTitle || '')}" /></div>
+            <div class="field"><label>Video URL</label><input type="url" data-dm="videoUrl" value="${esc(duo.media?.videoUrl || '')}" /></div>
+            <div class="field"><label>YouTube Video ID</label><input type="text" data-dm="youtubeId" value="${esc(duo.media?.youtubeId || '')}" /></div>
+          </div>
+          <h3>Duo Voice Samples</h3>
+          <div id="d-cues">${renderVoiceCueRows(duo.media.voiceCues, 'duo')}</div>
+        </div>
+
+        <div class="card">
+          <h2>Duo Weekly Schedule</h2>
+          <div id="d-sched">${renderScheduleRows(duo.schedule, 'duo')}</div>
+        </div>
+
+        <div class="card">
+          <h2>Duo Official Links</h2>
+          <div id="d-links">${renderLinksEditor(duo.links, 'duo')}</div>
+        </div>
+      `;
+    }
+
+    function bindDuoTab() {
+      const duo = state.siteData.duo;
+      const syncPair = () => { duo.partnerIds = [$('#d-p1')?.value || '', $('#d-p2')?.value || ''].filter(Boolean); };
+      $('#d-p1')?.addEventListener('change', syncPair);
+      $('#d-p2')?.addEventListener('change', syncPair);
+      document.querySelectorAll('[data-df]').forEach((inp) => inp.addEventListener('input', () => { duo[inp.dataset.df] = inp.value; }));
+      document.querySelectorAll('[data-dm]').forEach((inp) => inp.addEventListener('input', () => { duo.media[inp.dataset.dm] = inp.value; }));
+      $('#d-bio')?.addEventListener('input', (e) => { duo.bio = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); });
+      bindSpecsEditor($('#d-specs'), duo.specs, render);
+      $('#d-tags')?.querySelectorAll('[data-dht]').forEach((row) => {
+        const i = Number(row.dataset.dht);
+        row.querySelectorAll('[data-dhtf]').forEach((inp) => inp.addEventListener('input', () => { duo.hashtags[i][inp.dataset.dhtf] = inp.value; }));
+        row.querySelector('[data-dhtdel]').onclick = () => { duo.hashtags.splice(i, 1); render(); };
+      });
+      $('#d-add-tag')?.addEventListener('click', () => { duo.hashtags.push({ label: 'UNIT', tag: '#DuoTag' }); render(); });
+      bindVoiceCueRows($('#d-cues'), duo.media.voiceCues, render);
+      bindScheduleRows($('#d-sched'), duo.schedule, render);
+      bindLinksEditor($('#d-links'), duo.links, render);
+    }
+
+    function renderAgencyTab() {
+      const ag = state.siteData.agency;
+      const allowAud = can('allowAuditions');
+      const allowNews = can('allowNews');
+      return `
+        <div class="card">
+          <h2>Agency About & Overview</h2>
+          <div class="grid">
+            <div class="field"><label>Agency Name</label><input type="text" data-af="name" value="${esc(ag.name || '')}" /></div>
+            <div class="field"><label>Subtitle</label><input type="text" data-af="introSubtitle" value="${esc(ag.introSubtitle || '')}" /></div>
+            <div class="field"><label>Overview Heading</label><input type="text" data-af="overviewHeading" value="${esc(ag.overviewHeading || '')}" /></div>
+            <div class="field"><label>Trailer Title</label><input type="text" id="a-vtitle" value="${esc(ag.media?.videoTitle || '')}" /></div>
+            <div class="field"><label>Trailer URL</label><input type="url" id="a-vurl" value="${esc(ag.media?.videoUrl || '')}" /></div>
+            <div class="field"><label>YouTube Video ID (optional)</label><input type="text" id="a-vyt" value="${esc(ag.media?.youtubeId || '')}" /></div>
+          </div>
+          <div class="field" style="margin-top:12px;"><label>Agency Overview Copy</label><textarea id="a-bio">${esc((ag.introSummary || []).join('\n\n'))}</textarea></div>
+
+          <h3>Key Agency Facts (Displayed Inside About Card)</h3>
+          <div id="a-facts">
+            ${(ag.overviewSpecs || []).map((sp, i) => `
+              <div class="row-card row-inline" data-frow="${i}">
+                <div class="field"><label>Label</label><input type="text" data-ff="label" value="${esc(sp.label || '')}" /></div>
+                <div class="field"><label>Value</label><input type="text" data-ff="value" value="${esc(sp.value || '')}" /></div>
+                <label class="check-row"><input type="checkbox" data-ff="featured" ${sp.featured ? 'checked' : ''} /><span>Highlight</span></label>
+                <button type="button" class="danger sm" data-fdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="a-add-fact">+ Add Fact</button>
+          </div>
+
+          <h3>Core Pillars</h3>
+          <div id="a-pillars">
+            ${(ag.pillars || []).map((p, i) => `
+              <div class="row-card row-inline" data-prow="${i}">
+                <div class="field"><label>Pillar Title</label><input type="text" data-pf="label" value="${esc(p.label || '')}" /></div>
+                <div class="field"><label>Description</label><input type="text" data-pf="value" value="${esc(p.value || '')}" /></div>
+                <button type="button" class="danger sm" data-pdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="a-add-pillar">+ Add Pillar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Second Generation / Talent Auditions</h2>
+          ${allowAud ? '' : '<div class="lock-banner">Auditions editing is locked by your package agreement.</div>'}
+          <div class="grid">
+            <div class="field"><label>Heading</label><input type="text" data-af="auditionTitle" value="${esc(ag.auditionTitle || '')}" ${allowAud ? '' : 'disabled'} /></div>
+            <div class="field"><label>Role Pills (slash separated)</label><input type="text" data-af="auditionRoles" value="${esc(ag.auditionRoles || '')}" ${allowAud ? '' : 'disabled'} /></div>
+            <div class="field"><label>Button Label</label><input type="text" data-af="auditionCtaLabel" value="${esc(ag.auditionCtaLabel || '')}" ${allowAud ? '' : 'disabled'} /></div>
+            <div class="field"><label>Application URL</label><input type="url" data-af="auditionUrl" value="${esc(ag.auditionUrl || '')}" ${allowAud ? '' : 'disabled'} /></div>
+          </div>
+          <div class="field" style="margin-top:10px;"><label>Description</label><textarea data-af="auditionBody" ${allowAud ? '' : 'disabled'}>${esc(ag.auditionBody || '')}</textarea></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Broadcast News & Article Publisher</h2>
+            ${allowNews ? '<button type="button" class="primary sm" id="a-add-news">+ New Article</button>' : ''}
+          </div>
+          ${allowNews ? '' : '<div class="lock-banner">News publishing is locked by your package agreement.</div>'}
+          <div class="field" style="margin-bottom:14px;">
+            <label>Reactions Backend Endpoint (Optional — leave blank for built-in browser 1-vote-per-visitor)</label>
+            <input type="text" data-af="reactionsApiUrl" placeholder="/api/news-react (for server IP-enforced counts)" value="${esc(ag.reactionsApiUrl || '')}" ${allowNews ? '' : 'disabled'} />
+          </div>
+          <div id="a-news">
+            ${(ag.news || []).map((n, i) => {
+              const bodyStr = Array.isArray(n.body) ? n.body.join('\n\n') : (n.body || '');
+              const galList = Array.isArray(n.images)
+                ? n.images.map((g) => (typeof g === 'string' ? { url: g, caption: '' } : g))
+                : (n.imageUrl ? [{ url: n.imageUrl, caption: '' }] : []);
+              const galPos = n.galleryPosition || 'right';
+              return `
+              <div class="row-card" data-nrow="${i}">
+                <div class="row-head">
+                  <label class="check-row" style="padding:4px 10px;">
+                    <input type="checkbox" data-nf="allowReactions" ${n.allowReactions !== false ? 'checked' : ''} ${allowNews ? '' : 'disabled'} />
+                    <span>Enable Reactions</span>
+                  </label>
+                  ${allowNews ? `<div class="row-head-actions">
+                    <button type="button" class="sm" data-nup="${i}" ${i <= 0 ? 'disabled' : ''}>Up</button>
+                    <button type="button" class="sm" data-ndn="${i}" ${i >= (ag.news || []).length - 1 ? 'disabled' : ''}>Down</button>
+                    <button type="button" class="danger sm" data-ndel="${i}">Remove</button>
+                  </div>` : ''}
+                </div>
+                <div class="row-inline">
+                  <div class="field"><label>Full Date</label><input type="date" data-nf="date" value="${esc(toIsoDateInput(n.date))}" ${allowNews ? '' : 'disabled'} /></div>
+                  <div class="field"><label>Category</label><input type="text" data-nf="category" placeholder="NEWS / EVENT / MUSIC" value="${esc(n.category || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                  <div class="field"><label>Headline</label><input type="text" data-nf="headline" value="${esc(n.headline || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                  <div class="field"><label>Gallery Position</label>
+                    <select data-nf="galleryPosition" ${allowNews ? '' : 'disabled'}>
+                      <option value="right" ${galPos === 'right' ? 'selected' : ''}>Right Side</option>
+                      <option value="left" ${galPos === 'left' ? 'selected' : ''}>Left Side</option>
+                      <option value="top" ${galPos === 'top' ? 'selected' : ''}>Top Wide</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field" style="margin-top:8px;">
+                  <label>Full Article Body (blank line = new paragraph)</label>
+                  <textarea class="tall" data-nf="body" placeholder="Write the full announcement shown when visitors click this post..." ${allowNews ? '' : 'disabled'}>${esc(bodyStr)}</textarea>
+                </div>
+                <div style="margin-top:10px;">
+                  <label style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Article Gallery Images (${galList.length})</label>
+                  ${galList.map((g, gi) => `
+                    <div class="row-inline" style="margin-bottom:6px;" data-ngal="${gi}">
+                      <div class="field"><label>Image URL / Path</label><input type="text" data-ngf="url" placeholder="/images/announcement-1.jpg" value="${esc(g.url || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                      <div class="field"><label>Caption (optional)</label><input type="text" data-ngf="caption" placeholder="Optional caption" value="${esc(g.caption || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                      ${allowNews ? `<button type="button" class="danger sm" data-ngdel="${gi}">Remove Photo</button>` : ''}
+                    </div>`).join('')}
+                  ${allowNews ? `<button type="button" class="sm" data-ngadd="${i}">+ Add Gallery Picture</button>` : ''}
+                </div>
+                <div class="row-inline" style="margin-top:10px;">
+                  <div class="field"><label>CTA Button Label (optional)</label><input type="text" data-nf="ctaLabel" placeholder="WATCH PREMIERE" value="${esc(n.ctaLabel || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                  <div class="field"><label>CTA Link URL (optional)</label><input type="url" data-nf="url" placeholder="https://..." value="${esc(n.url || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Direct Inquiries</h2>
+          <div id="a-inq">
+            ${(ag.inquiries || []).map((iq, i) => `
+              <div class="row-card" data-iqrow="${i}">
+                <div class="row-inline">
+                  <div class="field"><label>Inquiry Title</label><input type="text" data-iqf="title" value="${esc(iq.title || '')}" /></div>
+                  <div class="field"><label>Contact (Email or Handle)</label><input type="text" data-iqf="contact" value="${esc(iq.contact || '')}" /></div>
+                  <div class="field"><label>Action URL (optional)</label><input type="url" data-iqf="url" placeholder="mailto:... or https://..." value="${esc(iq.url || '')}" /></div>
+                  <button type="button" class="danger sm" data-iqdel="${i}">Remove</button>
+                </div>
+                <div class="field" style="margin-top:8px;"><label>Description</label><input type="text" data-iqf="body" value="${esc(iq.body || '')}" /></div>
+              </div>`).join('')}
+            <button type="button" class="sm" id="a-add-inq">+ Add Inquiry Card</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Official Agency Channels</h2>
+          <div id="a-links">${renderLinksEditor(ag.officialLinks, 'agency')}</div>
+        </div>
+      `;
+    }
+
+    function bindAgencyTab() {
+      const ag = state.siteData.agency;
+      document.querySelectorAll('[data-af]').forEach((inp) => inp.addEventListener('input', () => { ag[inp.dataset.af] = inp.value; }));
+      $('#a-vtitle')?.addEventListener('input', (e) => { ag.media.videoTitle = e.target.value; ag.media.liveVideoTitle = e.target.value; });
+      $('#a-vurl')?.addEventListener('input', (e) => { ag.media.videoUrl = e.target.value; });
+      $('#a-vyt')?.addEventListener('input', (e) => { ag.media.youtubeId = e.target.value; });
+      $('#a-bio')?.addEventListener('input', (e) => { ag.introSummary = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); });
+
+      $('#a-facts')?.querySelectorAll('[data-frow]').forEach((row) => {
+        const i = Number(row.dataset.frow);
+        row.querySelectorAll('[data-ff]').forEach((inp) => {
+          const ev = inp.type === 'checkbox' ? 'change' : 'input';
+          inp.addEventListener(ev, () => { ag.overviewSpecs[i][inp.dataset.ff] = inp.type === 'checkbox' ? inp.checked : inp.value; });
+        });
+        row.querySelector('[data-fdel]').onclick = () => { ag.overviewSpecs.splice(i, 1); render(); };
+      });
+      $('#a-add-fact')?.addEventListener('click', () => { ag.overviewSpecs.push({ label: 'BASE', value: 'GLOBAL', featured: false }); render(); });
+
+      $('#a-pillars')?.querySelectorAll('[data-prow]').forEach((row) => {
+        const i = Number(row.dataset.prow);
+        row.querySelectorAll('[data-pf]').forEach((inp) => inp.addEventListener('input', () => { ag.pillars[i][inp.dataset.pf] = inp.value; }));
+        row.querySelector('[data-pdel]').onclick = () => { ag.pillars.splice(i, 1); render(); };
+      });
+      $('#a-add-pillar')?.addEventListener('click', () => { ag.pillars.push({ label: 'PRODUCTION', value: 'Full creative direction and release support.' }); render(); });
+
+      $('#a-news')?.querySelectorAll('[data-nrow]').forEach((row) => {
+        const i = Number(row.dataset.nrow);
+        const ensureGal = () => {
+          if (!Array.isArray(ag.news[i].images)) {
+            ag.news[i].images = ag.news[i].imageUrl ? [{ url: ag.news[i].imageUrl, caption: '' }] : [];
+            delete ag.news[i].imageUrl;
+          } else {
+            ag.news[i].images = ag.news[i].images.map((g) => (typeof g === 'string' ? { url: g, caption: '' } : g));
+          }
+          return ag.news[i].images;
+        };
+        row.querySelectorAll('[data-nf]').forEach((inp) => {
+          const ev = inp.type === 'checkbox' || inp.type === 'date' || inp.tagName === 'SELECT' ? 'change' : 'input';
+          inp.addEventListener(ev, () => {
+            const k = inp.dataset.nf;
+            if (k === 'allowReactions') ag.news[i].allowReactions = inp.checked;
+            else if (k === 'body') ag.news[i].body = inp.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+            else ag.news[i][k] = inp.value;
+          });
+        });
+        row.querySelectorAll('[data-ngal]').forEach((gr) => {
+          const gi = Number(gr.dataset.ngal);
+          gr.querySelectorAll('[data-ngf]').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              const gal = ensureGal();
+              if (gal[gi]) gal[gi][inp.dataset.ngf] = inp.value;
+            });
+          });
+          gr.querySelector('[data-ngdel]')?.addEventListener('click', () => {
+            ensureGal().splice(gi, 1);
+            render();
+          });
+        });
+        row.querySelector('[data-ngadd]')?.addEventListener('click', () => {
+          ensureGal().push({ url: '', caption: '' });
+          render();
+        });
+        row.querySelector('[data-nup]')?.addEventListener('click', () => {
+          if (i > 0) { [ag.news[i - 1], ag.news[i]] = [ag.news[i], ag.news[i - 1]]; render(); }
+        });
+        row.querySelector('[data-ndn]')?.addEventListener('click', () => {
+          if (i < ag.news.length - 1) { [ag.news[i + 1], ag.news[i]] = [ag.news[i], ag.news[i + 1]]; render(); }
+        });
+        row.querySelector('[data-ndel]')?.addEventListener('click', () => { ag.news.splice(i, 1); render(); });
+      });
+      $('#a-add-news')?.addEventListener('click', () => {
+        const today = toIsoDateInput(new Date().toISOString());
+        ag.news.unshift({
+          id: `post-${Date.now().toString(36)}`,
+          date: today,
+          category: 'NEWS',
+          headline: 'New Announcement',
+          galleryPosition: 'right',
+          images: [],
+          body: ['Write the full announcement details here.'],
+          allowReactions: true
+        });
+        render();
+      });
+
+      $('#a-inq')?.querySelectorAll('[data-iqrow]').forEach((row) => {
+        const i = Number(row.dataset.iqrow);
+        row.querySelectorAll('[data-iqf]').forEach((inp) => inp.addEventListener('input', () => { ag.inquiries[i][inp.dataset.iqf] = inp.value; }));
+        row.querySelector('[data-iqdel]').onclick = () => { ag.inquiries.splice(i, 1); render(); };
+      });
+      $('#a-add-inq')?.addEventListener('click', () => {
+        ag.inquiries.push({ title: 'BUSINESS INQUIRIES', body: 'Sponsorships, campaigns, and commercial partnerships.', contact: 'business@example.com', url: '' });
+        render();
+      });
+
+      bindLinksEditor($('#a-links'), ag.officialLinks, render);
+    }
+
+    function renderExportTab() {
+      const ex = state.exportForm;
+      const p = ex.permissions;
+      const isAgency = ex.lockMode === 'agency';
+      return `
+        <div class="card">
+          <h2>Export Standalone v2 Client Package</h2>
+          <p class="hint" style="margin-bottom:14px;">Creates a clean, tier-locked v2 folder inside <code>exports/</code> with <code>v2.html</code> set as the primary <code>index.html</code>, only that tier's models packed, and a client-scoped <code>Setup-v2.bat</code> editor enforcing your creator-to-client agreement.</p>
+          <div class="grid">
+            <div class="field"><label>Client Folder Name</label><input type="text" id="ex-name" value="${esc(ex.clientName)}" /></div>
+            <div class="field"><label>Purchased Client Tier</label>
+              <select id="ex-mode">
+                <option value="solo" ${ex.lockMode === 'solo' ? 'selected' : ''}>Solo Edition (1 Talent)</option>
+                <option value="duo" ${ex.lockMode === 'duo' ? 'selected' : ''}>Duo Edition (2-Slot Unit)</option>
+                <option value="agency" ${ex.lockMode === 'agency' ? 'selected' : ''}>Agency Edition (Full Roster + Broadcast)</option>
+              </select>
+            </div>
+            <div class="field"><label>Initial Release Phase</label>
+              <select id="ex-phase">
+                <option value="live" ${ex.lockPhase === 'live' ? 'selected' : ''}>Live</option>
+                <option value="predebut" ${ex.lockPhase === 'predebut' ? 'selected' : ''}>Pre-Debut</option>
+                <option value="auto" ${ex.lockPhase === 'auto' ? 'selected' : ''}>Auto (Debut Countdown)</option>
+              </select>
+            </div>
+          </div>
+
+          <h3>Delivery & Branding Policy</h3>
+          <div class="grid">
+            <label class="check-row"><input type="checkbox" id="ex-hide" ${ex.hideDemoToggles ? 'checked' : ''} /><span>Hide Demo Mode/Phase Toggles</span></label>
+            <label class="check-row"><input type="checkbox" id="ex-credit" ${ex.keepCreatorNotch ? 'checked' : ''} /><span>Lock Top-Left Creator Credit ON</span></label>
+            <label class="check-row"><input type="checkbox" id="ex-ed" ${ex.includeEditor ? 'checked' : ''} /><span>Include Client-Scoped Setup-v2.bat Editor</span></label>
+          </div>
+
+          <h3>Creator-to-Client Edit Permissions</h3>
+          <div class="grid">
+            <label class="check-row"><input type="checkbox" data-exp="allowPhaseSwitch" ${p.allowPhaseSwitch ? 'checked' : ''} /><span>Allow Switching Pre-Debut / Live</span></label>
+            <label class="check-row"><input type="checkbox" data-exp="allowThemeColors" ${p.allowThemeColors ? 'checked' : ''} /><span>Allow Editing Accent Colors</span></label>
+            <label class="check-row"><input type="checkbox" data-exp="allowModelSwap" ${p.allowModelSwap ? 'checked' : ''} /><span>Allow Swapping & Packing Live2D Models</span></label>
+            <label class="check-row"><input type="checkbox" data-exp="allowSpecialToggle" ${p.allowSpecialToggle ? 'checked' : ''} /><span>Allow Toggling Special Stream Effects</span></label>
+            ${isAgency ? `
+              <label class="check-row"><input type="checkbox" data-exp="allowAddTalents" ${p.allowAddTalents ? 'checked' : ''} /><span>Allow Adding / Removing Roster Talents</span></label>
+              <label class="check-row"><input type="checkbox" data-exp="allowAuditions" ${p.allowAuditions ? 'checked' : ''} /><span>Allow Editing Auditions Banner</span></label>
+              <label class="check-row"><input type="checkbox" data-exp="allowNews" ${p.allowNews ? 'checked' : ''} /><span>Allow Publishing News Articles</span></label>
+            ` : ''}
+          </div>
+
+          <div style="margin-top:18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <button type="button" class="gold" id="btn-export">Export Client Package</button>
+            <span id="ex-out" class="hint"></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindExportTab() {
+      const ex = state.exportForm;
+      $('#ex-name').oninput = (e) => { ex.clientName = e.target.value; };
+      $('#ex-mode').onchange = (e) => { ex.lockMode = e.target.value; render(); };
+      $('#ex-phase').onchange = (e) => { ex.lockPhase = e.target.value; };
+      $('#ex-hide').onchange = (e) => { ex.hideDemoToggles = e.target.checked; };
+      $('#ex-credit').onchange = (e) => { ex.keepCreatorNotch = e.target.checked; };
+      $('#ex-ed').onchange = (e) => { ex.includeEditor = e.target.checked; };
+      document.querySelectorAll('[data-exp]').forEach((cb) => {
+        cb.onchange = () => { ex.permissions[cb.dataset.exp] = cb.checked; };
+      });
+      $('#btn-export').onclick = async () => {
+        const out = $('#ex-out');
+        out.textContent = 'Exporting & packing tier models...';
+        try {
+          const r = await fetch('/api/export-v2-client', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...ex, siteData: state.siteData })
+          });
+          const j = await r.json();
+          if (!j.ok) throw new Error(j.error || 'Export failed');
+          out.textContent = `Exported to ${j.exportPath}`;
+          toast(`Exported ${j.exportPath}`, 'ok');
+        } catch (err) {
+          out.textContent = err.message;
+          toast(err.message, 'err');
+        }
+      };
+    }
+
+    function render() {
+      renderNav();
+      const app = $('#app');
+      if (state.tab === 'site') { app.innerHTML = renderSiteTab(); bindSiteTab(); }
+      else if (state.tab === 'talents') { app.innerHTML = renderTalentsTab(); bindTalentsTab(); }
+      else if (state.tab === 'duo') { app.innerHTML = renderDuoTab(); bindDuoTab(); }
+      else if (state.tab === 'agency') { app.innerHTML = renderAgencyTab(); bindAgencyTab(); }
+      else if (state.tab === 'export') { app.innerHTML = renderExportTab(); bindExportTab(); }
+    }
+
+    async function save() {
+      try {
+        const r = await fetch('/api/site-data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ siteData: state.siteData })
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Save failed');
+        toast('Saved to public/site-data.json', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    $('#btn-save').onclick = save;
+    $('#btn-pack').onclick = async () => {
+      toast('Packing Live2D models...', 'ok');
+      try {
+        const r = await fetch('/api/pack-models', { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Pack failed');
+        toast(`Packed ${j.count} model(s)`, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+    });
+
+    (async () => {
+      const r = await fetch('/api/state');
+      const j = await r.json();
+      state.edition = j.edition || state.edition;
+      state.models = j.models || [];
+      state.siteData = ensureDefaults(j.siteData || {});
+      state.exportForm.lockMode = state.siteData.mode || 'agency';
+      render();
+    })();
+  </script>
+</body>
+</html>

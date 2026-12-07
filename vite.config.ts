@@ -14,6 +14,10 @@ export default defineConfig({
     target: 'es2022',
     emptyOutDir: true,
     rollupOptions: {
+      input: {
+        main: 'index.html',
+        promo: 'promo.html',
+      },
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/three')) return 'vendor-three';
