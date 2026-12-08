@@ -3480,7 +3480,6 @@ function renderCalendarFullBodyHtml(items: CalendarEventItem[]): {
         <span class="v2-cal-day-name-wrap">
           <span class="v2-cal-day-en">${esc(d.key)}</span>
           <span class="v2-cal-day-jp">${esc(d.jp)}</span>
-          ${d.isToday ? '<span class="v2-cal-today-tag">TODAY</span>' : ''}
         </span>
         <span class="v2-cal-day-num">${esc(d.dateNum)}</span>
       `;
@@ -3508,6 +3507,7 @@ function renderCalendarFullBodyHtml(items: CalendarEventItem[]): {
             })
             .join('')}</div>`;
       return `<div class="v2-cal-day ${d.isToday ? 'is-today' : ''} ${isRest ? 'is-rest' : ''} ${hasSpecial ? 'has-special' : ''}">
+        ${d.isToday ? '<div class="v2-cal-day-crown" aria-hidden="true"><span>TODAY</span><span class="v2-cal-crown-jp">今日</span></div>' : ''}
         ${headHtml}
         ${body}
       </div>`;
@@ -3522,7 +3522,7 @@ function renderCalendarFullBodyHtml(items: CalendarEventItem[]): {
           <span class="v2-cal-focus-text">${esc(selected.show)}</span>
         </span>
         <span class="v2-cal-focus-right">
-          <span class="v2-cal-focus-time">${selDay?.isToday ? '<span class="v2-cal-inline-today">TODAY</span> ' : ''}${esc(selDay ? `${selDay.key} ${selDay.dateNum}` : selected.day)}  ${esc(selected.localTimeLabel)} ${esc(selected.localTzShort)}</span>
+          <span class="v2-cal-focus-time">${selDay?.isToday ? '<span class="v2-cal-today-word">TODAY</span> — ' : ''}${esc(selDay ? `${selDay.key} ${selDay.dateNum}` : selected.day)}  ${esc(selected.localTimeLabel)} ${esc(selected.localTzShort)}</span>
           <span class="v2-cal-focus-hint">DETAILS</span>
         </span>
       </button>`
@@ -3537,15 +3537,15 @@ function renderCompactDayDetailHtml(items: CalendarEventItem[], dayKey: string):
   const activeDayMeta = days.find((d) => d.key === dayKey) || days[todayIdx];
   const starSvg = `<svg class="v2-star4-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 L14.4 9.6 L22.5 12 L14.4 14.4 L12 22.5 L9.6 14.4 L1.5 12 L9.6 9.6 Z"/></svg>`;
 
-  const todayBadge = activeDayMeta.isToday ? '<span class="v2-cal-inline-today">TODAY</span>' : '';
+  const todayLead = activeDayMeta.isToday ? '<span class="v2-cal-today-word">TODAY</span> — ' : '';
   if (activeDayList.length === 0) {
-    return `<div class="v2-cal-rest-row"><span class="v2-cal-rest-row-main">${todayBadge}${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  NO STREAMS</span><span class="v2-cal-rest-row-sub">休  DAY OFF</span></div>`;
+    return `<div class="v2-cal-rest-row"><span class="v2-cal-rest-row-main">${todayLead}${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  NO STREAMS</span><span class="v2-cal-rest-row-sub">休  DAY OFF</span></div>`;
   }
   return activeDayList
     .map(
       (ev) => `<button type="button" class="v2-cal-event is-selected is-compact-card ${ev.isSpecial ? 'is-special' : ''}" data-cal-ev="${esc(ev.key)}" style="--ev-a:${esc(ev.accentA)};--ev-warm:${esc(ev.accentWarm)}" aria-haspopup="dialog">
         <span class="v2-cal-ev-top">
-          <span class="v2-cal-ev-time">${todayBadge}${ev.isSpecial ? starSvg : ''}${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  ${esc(ev.localTimeLabel)} ${esc(ev.localTzShort)}</span>
+          <span class="v2-cal-ev-time">${todayLead}${ev.isSpecial ? starSvg : ''}${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  ${esc(ev.localTimeLabel)} ${esc(ev.localTzShort)}</span>
           <span class="v2-cal-ev-who">${ev.isSpecial ? esc(ev.specialBadge) : 'DETAILS'}</span>
         </span>
         <span class="v2-cal-ev-show">${esc(ev.show)}</span>
@@ -3625,8 +3625,8 @@ function renderAnimeCalendarHtml(
       const hasSpecial = dayList.some((e) => e.isSpecial);
       const isSel = d.key === defaultDay;
       return `<button type="button" class="v2-cal-pill-day ${cnt > 0 ? 'has-show' : ''} ${hasSpecial ? 'is-special' : ''} ${d.isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" data-cal-day="${esc(d.key)}" aria-pressed="${isSel}" ${cnt > 0 ? 'aria-haspopup="dialog"' : ''}>
+        ${d.isToday ? '<span class="v2-cal-today-blade" aria-hidden="true">TODAY</span>' : ''}
         ${hasSpecial ? `<span class="v2-cal-pill-star" aria-hidden="true">${starSvg}</span>` : ''}
-        ${d.isToday ? '<span class="v2-cal-pill-today">TODAY</span>' : ''}
         <span class="v2-cal-pill-en">${esc(d.key)}</span>
         <span class="v2-cal-pill-num">${esc(d.dateNum)}</span>
         <span class="v2-cal-pill-jp" aria-hidden="true">${esc(d.jp)}</span>
@@ -3643,10 +3643,6 @@ function renderAnimeCalendarHtml(
         <div class="v2-cal-title-grp">
           <span class="v2-cal-label">WEEKLY CALENDAR</span>
           <span class="v2-cal-range">${esc(rangeLabel)}</span>
-          <button type="button" class="v2-cal-today-jump" data-cal-jump-today="${esc(todayKey)}" title="Jump to today (${esc(todayMeta.full)})">
-            <span class="v2-cal-today-dot" aria-hidden="true"></span>
-            <span>TODAY · ${esc(todayMeta.key)} ${esc(todayMeta.dateNum)}</span>
-          </button>
         </div>
         <span class="v2-cal-tz">${esc(tz)}</span>
       </div>
@@ -3787,25 +3783,6 @@ function wireAnimeCalendar(items: CalendarEventItem[] = []): void {
         stageRenderer.triggerRipple(ox / Math.max(1, window.innerWidth), oy / Math.max(1, window.innerHeight), 0.55);
       }
     });
-  });
-
-  // Quick jump-to-today button in compact calendar bar (focuses today's preview cleanly in-place!)
-  wrap.querySelector<HTMLButtonElement>('[data-cal-jump-today]')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget as HTMLButtonElement;
-    const dayKey = btn.dataset.calJumpToday || '';
-    if (!dayKey) return;
-    compactCalDay = dayKey;
-    wrap.querySelectorAll<HTMLButtonElement>('[data-cal-day]').forEach((x) => {
-      const hit = x.dataset.calDay === dayKey;
-      x.classList.toggle('is-selected', hit);
-      x.setAttribute('aria-pressed', String(hit));
-    });
-    const detailWrap = wrap.querySelector<HTMLElement>('[data-cal-compact-detail]');
-    if (detailWrap) {
-      detailWrap.innerHTML = renderCompactDayDetailHtml(items, dayKey);
-      bindCalendarInteractiveSlots(wrap, items);
-    }
-    stepCalendarShader(elapsed, true);
   });
 
   bindCalendarInteractiveSlots(wrap, items);
