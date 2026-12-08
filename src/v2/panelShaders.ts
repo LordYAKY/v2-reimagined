@@ -499,7 +499,7 @@ export class PopupHazeShader {
     }
     try {
       const gl = canvas.getContext('webgl2', {
-        alpha: false,
+        alpha: true,
         antialias: false,
         depth: false,
         stencil: false,
@@ -618,6 +618,8 @@ export class PopupHazeShader {
     this.stop();
     if (this.disposed) return;
     this.disposed = true;
+    // Hide canvas before losing WebGL2 context so Chromium never flashes an uninitialized white swapchain frame!
+    this.canvas.style.visibility = 'hidden';
     this.ro?.disconnect();
     this.ro = null;
     if (this.gl) {

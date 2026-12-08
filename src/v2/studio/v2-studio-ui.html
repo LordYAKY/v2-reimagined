@@ -10,7 +10,7 @@
       --panel: #111322;
       --panel-2: #171a2d;
       --ink: #f4efe6;
-      --muted: rgba(244, 239, 230, 0.56);
+      --muted: rgba(244, 239, 230, 0.58);
       --line: rgba(244, 239, 230, 0.10);
       --accent: #8276d4;
       --warm: #f2cf84;
@@ -28,23 +28,34 @@
     }
     header {
       position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 14px 24px;
-      background: rgba(10, 11, 20, 0.92);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 12px 22px;
+      background: rgba(10, 11, 20, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
     .pill {
-      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 800;
       letter-spacing: 0.12em; text-transform: uppercase;
       background: rgba(130, 118, 212, 0.24); color: var(--warm);
     }
+    .ws-switch {
+      display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+    }
+    .ws-btn {
+      border-radius: 7px; padding: 6px 13px; font-size: 12px; font-weight: 700;
+      background: transparent; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .ws-btn.active {
+      background: linear-gradient(130deg, #7f72d4, #5c50ad); color: #fff;
+    }
     .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     button, .btn {
-      appearance: none; border: none; border-radius: 999px; cursor: pointer;
-      padding: 8px 16px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em;
+      appearance: none; border: none; border-radius: 10px; cursor: pointer;
+      padding: 8px 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
       text-transform: uppercase; text-decoration: none;
       background: var(--panel-2); color: var(--ink);
       transition: background 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
@@ -55,66 +66,83 @@
     button.primary:hover:not(:disabled) { background: linear-gradient(130deg, #9184e4, #6c5fc0); }
     button.gold { background: linear-gradient(130deg, #ecc97b, #cfa148); color: #16110a; }
     button.danger { background: rgba(224, 104, 120, 0.16); color: #ff9ca8; }
-    button.sm { padding: 5px 11px; font-size: 11px; }
+    button.sm { padding: 5px 10px; font-size: 11px; }
 
-    .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: calc(100vh - 59px); }
+    .layout { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: calc(100vh - 59px); }
     aside {
       padding: 18px 14px; border-right: 1px solid var(--line);
       display: flex; flex-direction: column; gap: 6px;
     }
+    .nav-section-lbl {
+      padding: 8px 12px 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--warm); opacity: 0.85;
+    }
     .nav-item {
-      width: 100%; text-align: left; border-radius: 14px; padding: 10px 14px;
-      background: transparent; color: var(--muted); font-size: 13px; letter-spacing: 0.05em;
+      width: 100%; text-align: left; border-radius: 10px; padding: 10px 13px;
+      background: transparent; color: var(--muted); font-size: 12.5px; letter-spacing: 0.04em;
     }
     .nav-item.active { background: rgba(130, 118, 212, 0.22); color: #fff; }
-    .nav-note { margin-top: auto; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); font-size: 12px; color: var(--muted); }
-    main { padding: 24px clamp(18px, 3vw, 40px) 84px; max-width: 1160px; width: 100%; }
+    .nav-note { margin-top: auto; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); font-size: 12px; color: var(--muted); }
+    main { padding: 22px clamp(18px, 3vw, 40px) 84px; max-width: 1160px; width: 100%; }
+
+    .ws-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 14px; margin-bottom: 18px;
+      background: rgba(130, 118, 212, 0.11); border: 1px solid rgba(130, 118, 212, 0.28);
+      font-size: 13px; color: rgba(244, 239, 230, 0.88);
+    }
+    .ws-banner.is-live {
+      background: rgba(92, 212, 155, 0.08); border-color: rgba(92, 212, 155, 0.28);
+    }
+    .ws-banner strong { color: #fff; }
 
     .card {
-      background: var(--panel); border-radius: 20px; padding: 20px 22px; margin-bottom: 18px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: var(--panel); border-radius: 18px; padding: 20px 22px; margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .card h2 { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm); margin-bottom: 14px; }
     .card-head h2 { margin-bottom: 0; }
-    .card h3 { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+    .card h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 11px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: var(--muted); }
     input[type="text"], input[type="url"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="number"], select, textarea {
-      width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line);
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
       background: #0a0b15; color: var(--ink); font: inherit; font-size: 13.5px;
     }
     input:disabled, select:disabled, textarea:disabled { opacity: 0.45; cursor: not-allowed; }
     textarea { min-height: 76px; resize: vertical; }
     textarea.tall { min-height: 116px; }
-    input[type="color"] { width: 52px; height: 36px; border: none; border-radius: 10px; background: transparent; cursor: pointer; }
-    .check-row { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); cursor: pointer; font-size: 13px; }
+    input[type="color"] { width: 52px; height: 36px; border: none; border-radius: 8px; background: transparent; cursor: pointer; }
+    .check-row { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); cursor: pointer; font-size: 13px; }
     .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
     .check-row.disabled { opacity: 0.45; cursor: not-allowed; }
     .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .day-chip {
-      padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.05);
+      padding: 6px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.05);
       color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; border: none;
     }
     .day-chip.on { background: rgba(242, 207, 132, 0.28); color: #fff4d1; }
 
     .talent-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-    .talent-chip { border-radius: 999px; padding: 7px 15px; background: var(--panel); color: var(--muted); }
+    .talent-chip { border-radius: 8px; padding: 7px 14px; background: var(--panel); color: var(--muted); }
     .talent-chip.active { background: var(--accent); color: #fff; }
     .bar-sep { flex: 1 1 auto; }
 
     .row-card {
-      background: rgba(8, 9, 18, 0.74); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
+      background: rgba(8, 9, 18, 0.74); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
     .row-card.special { border-color: rgba(242, 207, 132, 0.45); background: rgba(46, 36, 22, 0.28); }
     .row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .row-head-actions { display: flex; align-items: center; gap: 6px; }
     .row-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; align-items: end; }
+    .input-with-btn { display: flex; gap: 6px; align-items: stretch; }
+    .input-with-btn input { flex: 1 1 auto; min-width: 0; }
     .toast {
       position: fixed; right: 22px; bottom: 22px; z-index: 50;
-      padding: 11px 18px; border-radius: 999px; background: #191d34; color: #fff;
+      padding: 11px 18px; border-radius: 10px; background: #191d34; color: #fff;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); font-size: 13px; font-weight: 600;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
@@ -123,13 +151,16 @@
     .toast.err { border: 1px solid var(--danger); }
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .lock-banner {
-      padding: 10px 14px; border-radius: 14px; margin-bottom: 14px;
+      padding: 10px 14px; border-radius: 10px; margin-bottom: 14px;
       background: rgba(242, 207, 132, 0.10); color: #f6e1ad; font-size: 12.5px;
     }
-    @media (max-width: 820px) {
+    .step-list { padding-left: 18px; color: rgba(244, 239, 230, 0.86); }
+    .step-list li { margin-bottom: 6px; }
+    code { background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+    @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
       aside { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); }
-      .nav-note { display: none; }
+      .nav-note, .nav-section-lbl { display: none; }
     }
   </style>
 </head>
@@ -139,9 +170,14 @@
       <h1>VTuber Stage v2 Studio</h1>
       <span id="edition-pill" class="pill">MASTER</span>
     </div>
+    <div class="ws-switch" role="tablist" aria-label="Editor workspace">
+      <button type="button" class="ws-btn" id="ws-setup" data-ws="setup">First-Time Setup</button>
+      <button type="button" class="ws-btn" id="ws-live" data-ws="live">After Going Live</button>
+    </div>
     <div class="actions">
-      <a class="btn" href="http://localhost:3000/v2.html" target="_blank" rel="noopener">Open v2 Live</a>
+      <button type="button" id="btn-preview">Live Preview</button>
       <button type="button" id="btn-pack">Pack Models</button>
+      <button type="button" class="gold" id="btn-build">Build Website</button>
       <button type="button" class="primary" id="btn-save">Save Changes</button>
     </div>
   </header>
@@ -151,6 +187,7 @@
     <main id="app"><div class="card">Loading site data...</div></main>
   </div>
   <div id="toast" class="toast" role="status"></div>
+  <input type="file" id="hidden-file-picker" hidden />
 
   <script>
     const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
@@ -167,6 +204,12 @@
       { value: 'angry', label: 'Angry Pop' },
       { value: 'sparkle', label: 'Twin Sparkle' }
     ];
+    const EXP_CATS = [
+      { value: '', label: 'Auto Detect' },
+      { value: 'face', label: 'FACE' },
+      { value: 'eyes', label: 'EYES' },
+      { value: 'outfit', label: 'OUTFIT' }
+    ];
     const TIMEZONES = [
       'UTC', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Taipei', 'Asia/Singapore',
       'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
@@ -181,6 +224,7 @@
         isClient: false,
         edition: 'master',
         tier: null,
+        defaultWorkspace: 'setup',
         permissions: {
           allowPhaseSwitch: true,
           allowThemeColors: true,
@@ -193,15 +237,21 @@
       },
       siteData: null,
       models: [],
+      distExists: false,
+      workspace: 'setup', // 'setup' (First-Time Setup) | 'live' (After Going Live)
       tab: 'site',
       talentIdx: 0,
+      liveScheduleTarget: 'talent', // 'talent' | 'duo'
       exportForm: {
         clientName: 'client-site',
         lockMode: 'agency',
         lockPhase: 'live',
+        defaultWorkspace: 'auto',
         hideDemoToggles: true,
         keepCreatorNotch: false,
         includeEditor: true,
+        clientDomainNote: '',
+        clientCustomNote: '',
         permissions: {
           allowPhaseSwitch: true,
           allowThemeColors: true,
@@ -223,7 +273,7 @@
       el.textContent = msg;
       el.className = `toast show ${kind}`;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function activeMode() {
@@ -246,15 +296,13 @@
       }
       const mNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       const mm = s.toUpperCase().match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/);
-      const dd = s.replace(/\b20\d{2}\b/, '').match(/\b(\d{1,2})\b/);
-      const yy = s.match(/\b(20\d{2})\b/);
+      const now = new Date();
       if (mm) {
-        const y = yy ? yy[1] : String(new Date().getFullYear());
+        const y = (s.match(/\b(20\d{2})\b/) || [])[1] || String(now.getFullYear());
         const m = pad2(mNames.indexOf(mm[1]) + 1);
-        const day = pad2(dd ? Number(dd[1]) : 1);
+        const day = pad2(Number((s.replace(/\b20\d{2}\b/, '').match(/\b(\d{1,2})\b/) || [])[1] || 1));
         return `${y}-${m}-${day}`;
       }
-      const now = new Date();
       return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
     }
 
@@ -265,6 +313,7 @@
     }
 
     function ensureDefaults(d) {
+      if (typeof d.siteTitle !== 'string') d.siteTitle = 'VTuber Stage v2 — Official Interactive Showcase';
       if (!d.scheduleSettings) d.scheduleSettings = {};
       if (typeof d.scheduleSettings.enableSpecials !== 'boolean') d.scheduleSettings.enableSpecials = true;
       if (typeof d.scheduleSettings.autoDetectSpecials !== 'boolean') d.scheduleSettings.autoDetectSpecials = true;
@@ -288,37 +337,121 @@
       for (const t of d.agency.talents) {
         if (!t.media) t.media = { voiceCues: [] };
         if (!Array.isArray(t.media.voiceCues)) t.media.voiceCues = [];
-        for (const k of ['bio', 'specs', 'traits', 'hashtags', 'credits', 'schedule', 'links']) {
+        for (const k of ['bio', 'specs', 'traits', 'hashtags', 'credits', 'schedule', 'links', 'expressions']) {
           if (!Array.isArray(t[k])) t[k] = [];
         }
       }
       return d;
     }
 
+    function pickAndUpload(kind, onDone) {
+      const inp = $('#hidden-file-picker');
+      inp.accept = kind === 'audio' ? 'audio/*' : 'image/*';
+      inp.value = '';
+      inp.onchange = () => {
+        const file = inp.files?.[0];
+        if (!file) return;
+        if (file.size > 12 * 1024 * 1024) {
+          toast('File must be under 12 MB.', 'err');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            toast(`Uploading ${file.name}...`, 'ok');
+            const r = await fetch('/api/upload-asset', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ kind, filename: file.name, dataBase64: String(reader.result || '') })
+            });
+            const j = await r.json();
+            if (!j.ok) throw new Error(j.error || 'Upload failed');
+            toast(`Uploaded to ${j.url}`, 'ok');
+            onDone(j.url);
+          } catch (err) {
+            toast(err.message, 'err');
+          }
+        };
+        reader.readAsDataURL(file);
+      };
+      inp.click();
+    }
+
+    async function openFolder(target) {
+      try {
+        const r = await fetch('/api/open-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target })
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Could not open folder');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function getTabsForWorkspace() {
+      const mode = activeMode();
+      if (state.workspace === 'live') {
+        const tabs = [
+          { id: 'live-schedule', label: 'Weekly Schedule' },
+          { id: 'live-media', label: 'Video & Voice' }
+        ];
+        if (!state.edition.isClient || mode === 'agency') {
+          tabs.push({ id: 'live-news', label: 'News & Auditions' });
+        }
+        tabs.push({ id: 'publish', label: 'Rebuild & Publish' });
+        if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client' });
+        return tabs;
+      }
+
+      const tabs = [
+        { id: 'site', label: '1. Site & Launch' },
+        { id: 'talents', label: mode === 'solo' ? '2. Talent & Model' : mode === 'duo' ? '2. Partners & Models' : '2. Talents & Models' }
+      ];
+      if (!state.edition.isClient || mode === 'duo') tabs.push({ id: 'duo', label: '3. Duo Unit' });
+      if (!state.edition.isClient || mode === 'agency') tabs.push({ id: 'agency', label: '3. Agency Brand' });
+      tabs.push({ id: 'publish', label: 'Build & Publish' });
+      if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client' });
+      return tabs;
+    }
+
     function renderNav() {
       const mode = activeMode();
-      const tabs = [
-        { id: 'site', label: 'Site & Schedule' },
-        { id: 'talents', label: mode === 'solo' ? 'Talent Profile' : mode === 'duo' ? 'Duo Partners' : 'Talents & Roster' }
-      ];
-      if (!state.edition.isClient || mode === 'duo') tabs.push({ id: 'duo', label: 'Duo Unit' });
-      if (!state.edition.isClient || mode === 'agency') tabs.push({ id: 'agency', label: 'Agency & News' });
-      if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client' });
-      if (!tabs.some((t) => t.id === state.tab)) state.tab = 'site';
+      const tabs = getTabsForWorkspace();
+      if (!tabs.some((t) => t.id === state.tab)) state.tab = tabs[0].id;
 
+      $('#ws-setup').classList.toggle('active', state.workspace === 'setup');
+      $('#ws-live').classList.toggle('active', state.workspace === 'live');
       $('#edition-pill').textContent = state.edition.isClient ? `${mode.toUpperCase()} CLIENT` : `MASTER (${mode.toUpperCase()})`;
       const packBtn = $('#btn-pack');
       if (packBtn) packBtn.hidden = !can('allowModelSwap');
 
+      const sectionTitle = state.workspace === 'live' ? 'Day-to-Day Updates' : 'Initial Brand Setup';
       $('#nav').innerHTML =
+        `<div class="nav-section-lbl">${esc(sectionTitle)}</div>` +
         tabs
           .map((t) => `<button type="button" class="nav-item ${state.tab === t.id ? 'active' : ''}" data-tab="${t.id}">${esc(t.label)}</button>`)
           .join('') +
-        `<div class="nav-note"><strong>${state.edition.isClient ? `${esc(mode.toUpperCase())} Edition` : 'Master Studio'}</strong><br/>Press <code>Ctrl+S</code> anytime to save directly to <code>site-data.json</code>.</div>`;
+        `<div class="nav-note"><strong>${state.edition.isClient ? `${esc(mode.toUpperCase())} Edition` : 'Master Studio'}</strong><br/>Both workspaces edit the exact same <code>site-data.json</code>. Press <code>Ctrl+S</code> anytime to save.</div>`;
 
       $('#nav').querySelectorAll('[data-tab]').forEach((b) => {
         b.onclick = () => { state.tab = b.dataset.tab; render(); };
       });
+    }
+
+    function renderWorkspaceBanner() {
+      if (state.workspace === 'live') {
+        return `<div class="ws-banner is-live">
+          <div><strong>After Going Live Mode</strong> — Fast weekly updates for schedules, videos, voice clips, and announcements. Your brand setup stays safely out of the way.</div>
+          <button type="button" class="sm" data-switch-ws="setup">Switch to First-Time Setup</button>
+        </div>`;
+      }
+      return `<div class="ws-banner">
+        <div><strong>First-Time Setup Mode</strong> — Configure your site title, debut countdown, Live2D models &amp; expressions, full brand identity, and first publish.</div>
+        <button type="button" class="sm" data-switch-ws="live">Switch to After Going Live</button>
+      </div>`;
     }
 
     function renderScheduleRows(list, ownerPrefix) {
@@ -408,12 +541,17 @@
           <div class="row-card row-inline" data-crow="${i}">
             <div class="field"><label>Label</label><input type="text" data-cf="label" value="${esc(c.label || '')}" /></div>
             <div class="field"><label>Icon Style</label><select data-cf="icon">${iconOpts(c.icon)}</select></div>
-            <div class="field"><label>Audio Path / URL</label><input type="text" data-cf="audioUrl" placeholder="/audio/greeting.mp3" value="${esc(c.audioUrl || '')}" /></div>
+            <div class="field"><label>Audio File / URL</label>
+              <div class="input-with-btn">
+                <input type="text" data-cf="audioUrl" placeholder="/audio/greeting.mp3" value="${esc(c.audioUrl || '')}" />
+                <button type="button" class="sm" data-cupload="${i}">Upload</button>
+              </div>
+            </div>
             <div class="field"><label>ID</label><input type="text" data-cf="id" value="${esc(c.id || '')}" /></div>
             <button type="button" class="danger sm" data-cdel="${i}">Remove</button>
           </div>`).join('')}
         <button type="button" class="sm" data-cadd="${prefix}">+ Add Voice Sample</button>
-        <p class="hint">Supports unlimited samples: 1–3 display in a row, 4 in a 2x2 grid, 5–6 compact, and 7+ scroll smoothly without crowding the schedule.</p>
+        <p class="hint">Supports unlimited voice samples. Click Upload to copy an MP3/WAV/OGG straight into <code>public/audio/</code>.</p>
       `;
     }
 
@@ -427,6 +565,12 @@
             const k = inp.dataset.cf;
             if (k === 'icon' && !inp.value) delete list[i].icon;
             else list[i][k] = inp.value;
+          });
+        });
+        row.querySelector('[data-cupload]')?.addEventListener('click', () => {
+          pickAndUpload('audio', (url) => {
+            list[i].audioUrl = url;
+            rerender();
           });
         });
         row.querySelector('[data-cdel]').onclick = () => { list.splice(i, 1); rerender(); };
@@ -445,14 +589,14 @@
         ${(list || []).map((sp, i) => `
           <div class="row-card row-inline" data-sprow="${i}">
             <div class="field"><label>Label</label><input type="text" data-spf="label" placeholder="LANGUAGES" value="${esc(sp.label || '')}" /></div>
-            <div class="field"><label>Value (comma = pills)</label><input type="text" data-spf="value" placeholder="ENGLISH, JAPANESE" value="${esc(sp.value || '')}" /></div>
+            <div class="field"><label>Value</label><input type="text" data-spf="value" placeholder="ENGLISH, JAPANESE" value="${esc(sp.value || '')}" /></div>
             <div class="field"><label>Reveal Phase</label>
               <select data-spf="revealPhase">
                 <option value="predebut" ${(sp.revealPhase || 'predebut') === 'predebut' ? 'selected' : ''}>Always Visible</option>
                 <option value="live" ${sp.revealPhase === 'live' ? 'selected' : ''}>Sealed Until Live</option>
               </select>
             </div>
-            <label class="check-row"><input type="checkbox" data-spf="featured" ${sp.featured ? 'checked' : ''} /><span>Highlight Pill</span></label>
+            <label class="check-row"><input type="checkbox" data-spf="featured" ${sp.featured ? 'checked' : ''} /><span>Highlight</span></label>
             <button type="button" class="danger sm" data-spdel="${i}">Remove</button>
           </div>`).join('')}
         <button type="button" class="sm" data-spadd="${prefix}">+ Add Spec</button>
@@ -499,6 +643,57 @@
       if (addBtn) addBtn.onclick = () => { list.push({ label: 'YOUTUBE', url: 'https://youtube.com' }); rerender(); };
     }
 
+    function renderExpressionsEditor(t) {
+      const matchedModel = state.models.find((m) => m.folder === t.folderMatch);
+      const discovered = matchedModel?.expressions || [];
+      const curMap = new Map((t.expressions || []).map((e) => [String(e.id || '').toLowerCase(), e]));
+      const merged = discovered.length > 0
+        ? discovered.map((d) => {
+            const hit = curMap.get(String(d.id || '').toLowerCase());
+            return { id: d.id, label: hit?.label || d.id.toUpperCase(), category: hit?.category || '', file: hit?.file || d.file || '' };
+          })
+        : (t.expressions || []);
+
+      if (merged.length === 0) {
+        return `<p class="hint">No Live2D expression files detected for <code>${esc(t.folderMatch || 'unassigned')}</code> yet. Pack your model to populate expressions.</p>`;
+      }
+
+      return `
+        <p class="hint" style="margin-bottom:10px;">Rename expression buttons and assign them to FACE, EYES, or OUTFIT groups.</p>
+        ${merged.map((ex, i) => `
+          <div class="row-card row-inline" data-exrow="${i}" data-exid="${esc(ex.id)}" data-exfile="${esc(ex.file || '')}">
+            <div class="field"><label>Model File ID</label><input type="text" value="${esc(ex.id)}" disabled /></div>
+            <div class="field"><label>Display Label</label><input type="text" data-exf="label" value="${esc(ex.label || '')}" /></div>
+            <div class="field"><label>Category</label>
+              <select data-exf="category">
+                ${EXP_CATS.map((c) => `<option value="${c.value}" ${(ex.category || '') === c.value ? 'selected' : ''}>${c.label}</option>`).join('')}
+              </select>
+            </div>
+          </div>`).join('')}
+      `;
+    }
+
+    function bindExpressionsEditor(container, t) {
+      if (!container) return;
+      const syncFromDom = () => {
+        const rows = [];
+        container.querySelectorAll('[data-exrow]').forEach((row) => {
+          const id = row.dataset.exid || '';
+          const file = row.dataset.exfile || '';
+          const label = row.querySelector('[data-exf="label"]')?.value?.trim() || id;
+          const cat = row.querySelector('[data-exf="category"]')?.value || '';
+          const entry = { id, label };
+          if (cat) entry.category = cat;
+          if (file) entry.file = file;
+          rows.push(entry);
+        });
+        t.expressions = rows;
+      };
+      container.querySelectorAll('[data-exf]').forEach((inp) => {
+        inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', syncFromDom);
+      });
+    }
+
     function renderSiteTab() {
       const d = state.siteData;
       const sc = d.scheduleSettings;
@@ -507,9 +702,14 @@
       const allowSp = can('allowSpecialToggle');
       const tzOpts = TIMEZONES.map((z) => `<option value="${esc(z)}" ${z === sc.sourceTimeZone ? 'selected' : ''}>${esc(z)}</option>`).join('');
       return `
+        ${renderWorkspaceBanner()}
         <div class="card">
-          <h2>Site Mode & Debut Timer</h2>
+          <h2>Site Identity, Mode &amp; Debut Timer</h2>
           <div class="grid">
+            <div class="field">
+              <label>Browser Tab Title</label>
+              <input type="text" id="f-title" value="${esc(d.siteTitle || '')}" placeholder="My VTuber — Official Site" />
+            </div>
             <div class="field">
               <label>Site Mode</label>
               <select id="f-mode" ${locked ? 'disabled' : ''}>
@@ -523,11 +723,11 @@
               <select id="f-phase" ${allowPhase ? '' : 'disabled'}>
                 <option value="auto" ${d.phase === 'auto' ? 'selected' : ''}>Auto (switches at Debut Time)</option>
                 <option value="live" ${d.phase === 'live' ? 'selected' : ''}>Live (Public)</option>
-                <option value="predebut" ${d.phase === 'predebut' ? 'selected' : ''}>Pre-Debut (Sealed & Countdown)</option>
+                <option value="predebut" ${d.phase === 'predebut' ? 'selected' : ''}>Pre-Debut (Sealed &amp; Countdown)</option>
               </select>
             </div>
             <div class="field">
-              <label>Debut Date & Time (${esc(localTz)})</label>
+              <label>Debut Date &amp; Time (${esc(localTz)})</label>
               <input type="datetime-local" id="f-debut" value="${esc(isoToLocalInput(d.debutTimestamp))}" />
               <span class="hint">Stored in UTC so debut countdowns match everywhere worldwide.</span>
             </div>
@@ -540,7 +740,7 @@
             </div>
           </div>
           ${locked ? '' : `
-          <h3>Master Preview Controls & Creator Credit</h3>
+          <h3>Master Preview Controls &amp; Creator Credit</h3>
           <div class="grid">
             <label class="check-row"><input type="checkbox" id="f-tog-mode" ${d.showModePreviewToggle ? 'checked' : ''} /><span>Show Mode Switcher Button</span></label>
             <label class="check-row"><input type="checkbox" id="f-tog-phase" ${d.showPhasePreviewToggle ? 'checked' : ''} /><span>Show Phase Switcher Button</span></label>
@@ -555,12 +755,12 @@
         </div>
 
         <div class="card">
-          <h2>Worldwide Schedule & Special Streams</h2>
+          <h2>Worldwide Schedule Settings</h2>
           <div class="grid">
             <div class="field">
               <label>Default Schedule Timezone</label>
               <select id="f-tz">${tzOpts}</select>
-              <span class="hint">Visitors in every country automatically see streams converted to their own day, clock, and DST.</span>
+              <span class="hint">Visitors in every country see streams converted to their own day, clock, and DST.</span>
             </div>
             <div class="field">
               <label>Visitor Clock Style</label>
@@ -572,7 +772,7 @@
             </div>
           </div>
           <div class="grid" style="margin-top:12px;">
-            <label class="check-row ${allowSp ? '' : 'disabled'}"><input type="checkbox" id="f-sp-on" ${sc.enableSpecials ? 'checked' : ''} ${allowSp ? '' : 'disabled'} /><span>Enable Special Stream Shader & Gacha Popup</span></label>
+            <label class="check-row ${allowSp ? '' : 'disabled'}"><input type="checkbox" id="f-sp-on" ${sc.enableSpecials ? 'checked' : ''} ${allowSp ? '' : 'disabled'} /><span>Enable Special Stream Shader &amp; Popup</span></label>
             <label class="check-row ${allowSp ? '' : 'disabled'}"><input type="checkbox" id="f-sp-auto" ${sc.autoDetectSpecials ? 'checked' : ''} ${allowSp ? '' : 'disabled'} /><span>Auto-Highlight Event Titles (Unarchived, Collab, Debut...)</span></label>
             <label class="check-row"><input type="checkbox" id="f-pd-sched" ${sc.showScheduleInPredebut ? 'checked' : ''} /><span>Show Weekly Schedule Early During Pre-Debut</span></label>
           </div>
@@ -580,7 +780,6 @@
           <div class="day-chips" id="f-sp-days">
             ${DAYS.map((day) => `<button type="button" class="day-chip ${sc.specialDays.includes(day) ? 'on' : ''}" data-spday="${day}" ${allowSp ? '' : 'disabled'}>${day}</button>`).join('')}
           </div>
-          <p class="hint">Leave all days off to control Special streams individually inside each talent's schedule.</p>
         </div>
       `;
     }
@@ -588,12 +787,18 @@
     function bindSiteTab() {
       const d = state.siteData;
       const sc = d.scheduleSettings;
+      $('#f-title')?.addEventListener('input', (e) => { d.siteTitle = e.target.value; });
       $('#f-mode')?.addEventListener('change', (e) => { d.mode = e.target.value; renderNav(); });
       $('#f-phase')?.addEventListener('change', (e) => { d.phase = e.target.value; });
       $('#f-mob')?.addEventListener('change', (e) => { d.mobile.deckSize = e.target.value; });
       $('#f-debut')?.addEventListener('change', (e) => {
         const dt = new Date(e.target.value);
-        if (!Number.isNaN(dt.getTime())) d.debutTimestamp = dt.toISOString();
+        if (!Number.isNaN(dt.getTime())) {
+          const iso = dt.toISOString();
+          d.debutTimestamp = iso;
+          if (activeMode() === 'duo' && d.duo) d.duo.debutTimestamp = iso;
+          if (activeMode() === 'solo' && d.agency?.talents?.[0]) d.agency.talents[0].debutTimestamp = iso;
+        }
       });
       $('#f-tog-mode')?.addEventListener('change', (e) => { d.showModePreviewToggle = e.target.checked; });
       $('#f-tog-phase')?.addEventListener('change', (e) => { d.showPhasePreviewToggle = e.target.checked; });
@@ -641,7 +846,7 @@
       const allowModels = can('allowModelSwap');
 
       if (!t) {
-        return `<div class="card">No talents configured yet. ${canManageRoster ? '<button type="button" class="primary sm" id="t-add-talent">+ Add Talent</button>' : ''}</div>`;
+        return `${renderWorkspaceBanner()}<div class="card">No talents configured yet. ${canManageRoster ? '<button type="button" class="primary sm" id="t-add-talent">+ Add Talent</button>' : ''}</div>`;
       }
 
       const modelOptions = state.models.some((m) => m.folder === t.folderMatch)
@@ -649,6 +854,7 @@
         : [...state.models, ...(t.folderMatch ? [{ folder: t.folderMatch }] : [])];
 
       return `
+        ${renderWorkspaceBanner()}
         <div class="talent-bar">
           ${visible.map((x, i) => `<button type="button" class="talent-chip ${i === state.talentIdx ? 'active' : ''}" data-tidx="${i}">${esc(x.firstName || x.id)}</button>`).join('')}
           ${canManageRoster ? `<span class="bar-sep"></span>
@@ -659,7 +865,10 @@
         </div>
 
         <div class="card">
-          <h2>Identity — ${esc(t.firstName)} ${esc(t.lastName || '')}</h2>
+          <div class="card-head">
+            <h2>Identity &amp; Live2D Model — ${esc(t.firstName)} ${esc(t.lastName || '')}</h2>
+            ${allowModels ? '<button type="button" class="sm" id="t-open-models">Open Models Folder</button>' : ''}
+          </div>
           <div class="grid">
             <div class="field"><label>First Name</label><input type="text" data-tf="firstName" value="${esc(t.firstName || '')}" /></div>
             <div class="field"><label>Last Name</label><input type="text" data-tf="lastName" value="${esc(t.lastName || '')}" /></div>
@@ -671,11 +880,16 @@
                 ${modelOptions.map((m) => `<option value="${esc(m.folder)}" ${m.folder === t.folderMatch ? 'selected' : ''}>${esc(m.folder)}</option>`).join('')}
               </select>
             </div>
-            <div class="field"><label>Accent Color A</label><input type="color" data-tf="accentA" value="${esc(t.accentA || '#695fb4')}" ${allowColors ? '' : 'disabled'} /></div>
-            <div class="field"><label>Accent Color B</label><input type="color" data-tf="accentB" value="${esc(t.accentB || '#ae5174')}" ${allowColors ? '' : 'disabled'} /></div>
+            <div class="field"><label>Fallback Accent A</label><input type="color" data-tf="accentA" value="${esc(t.accentA || '#695fb4')}" ${allowColors ? '' : 'disabled'} /></div>
+            <div class="field"><label>Fallback Accent B</label><input type="color" data-tf="accentB" value="${esc(t.accentB || '#ae5174')}" ${allowColors ? '' : 'disabled'} /></div>
           </div>
-          <div class="field" style="margin-top:12px;"><label>Pre-Debut Form Teaser Line</label>
-            <input type="text" data-tf="predebutLine" value="${esc(t.predebutLine || '')}" placeholder="Expressions unlock at debut." />
+          <div class="grid" style="margin-top:12px;">
+            <div class="field"><label>Pre-Debut Form Teaser Line</label>
+              <input type="text" data-tf="predebutLine" value="${esc(t.predebutLine || '')}" placeholder="Expressions unlock at debut." />
+            </div>
+            <div class="field"><label>Talent Debut Override (optional)</label>
+              <input type="datetime-local" id="t-debut" value="${esc(isoToLocalInput(t.debutTimestamp))}" />
+            </div>
           </div>
           <div class="field" style="margin-top:12px;"><label>Bio</label>
             <textarea id="t-bio">${esc((t.bio || []).join('\n\n'))}</textarea>
@@ -683,13 +897,18 @@
         </div>
 
         <div class="card">
-          <h2>Identity Specs & Pill Tags</h2>
+          <h2>Live2D Expressions (Names &amp; Categories)</h2>
+          <div id="t-exps">${renderExpressionsEditor(t)}</div>
+        </div>
+
+        <div class="card">
+          <h2>Identity Specs &amp; Tags</h2>
           <div id="t-specs">${renderSpecsEditor(t.specs, 'talent')}</div>
         </div>
 
         <div class="card">
-          <h2>Traits, Hashtags & Credits</h2>
-          <h3>Traits & Notes</h3>
+          <h2>Traits, Hashtags &amp; Credits</h2>
+          <h3>Traits &amp; Notes</h3>
           <div id="t-traits">
             ${(t.traits || []).map((tr, i) => `
               <div class="row-card row-inline" data-trrow="${i}">
@@ -730,7 +949,7 @@
         </div>
 
         <div class="card">
-          <h2>Video & Voice Samples</h2>
+          <h2>Video &amp; Voice Samples</h2>
           <div class="grid">
             <div class="field"><label>Pre-Debut Video Title</label><input type="text" data-tm="videoTitle" value="${esc(t.media?.videoTitle || '')}" /></div>
             <div class="field"><label>Live Video Title</label><input type="text" data-tm="liveVideoTitle" value="${esc(t.media?.liveVideoTitle || '')}" /></div>
@@ -742,7 +961,7 @@
         </div>
 
         <div class="card">
-          <h2>Weekly Schedule & Special Streams</h2>
+          <h2>Weekly Schedule &amp; Special Streams</h2>
           <div id="t-sched">${renderScheduleRows(t.schedule, 'talent')}</div>
         </div>
 
@@ -775,6 +994,7 @@
           traits: [],
           hashtags: [],
           credits: [],
+          expressions: [],
           media: { videoTitle: 'DEBUT TEASER', liveVideoTitle: 'ORIGIN PV', videoUrl: '', youtubeId: '', voiceCues: [{ id: 'greet', label: 'GREETING', audioUrl: '' }] },
           schedule: [],
           links: [{ label: 'YOUTUBE', url: 'https://youtube.com' }]
@@ -784,6 +1004,7 @@
       });
 
       if (!t) return;
+      $('#t-open-models')?.addEventListener('click', () => openFolder('models'));
       document.querySelectorAll('[data-tidx]').forEach((b) => {
         b.onclick = () => { state.talentIdx = Number(b.dataset.tidx); render(); };
       });
@@ -802,11 +1023,20 @@
       });
 
       document.querySelectorAll('[data-tf]').forEach((inp) => {
-        inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', () => { t[inp.dataset.tf] = inp.value; });
+        inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', () => {
+          t[inp.dataset.tf] = inp.value;
+          if (inp.dataset.tf === 'folderMatch') render();
+        });
+      });
+      $('#t-debut')?.addEventListener('change', (e) => {
+        if (!e.target.value) { delete t.debutTimestamp; return; }
+        const dt = new Date(e.target.value);
+        if (!Number.isNaN(dt.getTime())) t.debutTimestamp = dt.toISOString();
       });
       $('#t-bio')?.addEventListener('input', (e) => {
         t.bio = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
       });
+      bindExpressionsEditor($('#t-exps'), t);
       bindSpecsEditor($('#t-specs'), t.specs, render);
 
       $('#t-traits')?.querySelectorAll('[data-trrow]').forEach((row) => {
@@ -847,8 +1077,9 @@
       const talOpts = (sel) => talents.map((x) => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.firstName)} ${esc(x.lastName || '')}</option>`).join('');
 
       return `
+        ${renderWorkspaceBanner()}
         <div class="card">
-          <h2>Duo Unit Profile & 2-Slot Pairing</h2>
+          <h2>Duo Unit Profile &amp; 2-Slot Pairing</h2>
           <div class="grid">
             <div class="field"><label>Partner Slot 1</label><select id="d-p1" ${lockedPartners ? 'disabled' : ''}>${talOpts(p1)}</select></div>
             <div class="field"><label>Partner Slot 2</label><select id="d-p2" ${lockedPartners ? 'disabled' : ''}>${talOpts(p2)}</select></div>
@@ -857,13 +1088,14 @@
             <div class="field"><label>Japanese First</label><input type="text" data-df="nativeFirst" value="${esc(duo.nativeFirst || '')}" /></div>
             <div class="field"><label>Japanese Last</label><input type="text" data-df="nativeLast" value="${esc(duo.nativeLast || '')}" /></div>
             <div class="field"><label>Unit Subtitle</label><input type="text" data-df="unitTitle" value="${esc(duo.unitTitle || '')}" /></div>
-            <div class="field"><label>Pre-Debut Line</label><input type="text" data-df="predebutLine" value="${esc(duo.predebutLine || '')}" /></div>
+            <div class="field"><label>Duo Debut Date &amp; Time</label><input type="datetime-local" id="d-debut" value="${esc(isoToLocalInput(duo.debutTimestamp || state.siteData.debutTimestamp))}" /></div>
           </div>
+          <div class="field" style="margin-top:12px;"><label>Pre-Debut Line</label><input type="text" data-df="predebutLine" value="${esc(duo.predebutLine || '')}" /></div>
           <div class="field" style="margin-top:12px;"><label>Unit Bio</label><textarea id="d-bio">${esc((duo.bio || []).join('\n\n'))}</textarea></div>
         </div>
 
         <div class="card">
-          <h2>Duo Specs & Hashtags</h2>
+          <h2>Duo Specs &amp; Hashtags</h2>
           <div id="d-specs">${renderSpecsEditor(duo.specs, 'duo')}</div>
           <h3>Duo Hashtags</h3>
           <div id="d-tags">
@@ -878,7 +1110,7 @@
         </div>
 
         <div class="card">
-          <h2>Duo Video & Voice Samples</h2>
+          <h2>Duo Video &amp; Voice Samples</h2>
           <div class="grid">
             <div class="field"><label>Pre-Debut Video Title</label><input type="text" data-dm="videoTitle" value="${esc(duo.media?.videoTitle || '')}" /></div>
             <div class="field"><label>Live Video Title</label><input type="text" data-dm="liveVideoTitle" value="${esc(duo.media?.liveVideoTitle || '')}" /></div>
@@ -906,6 +1138,13 @@
       const syncPair = () => { duo.partnerIds = [$('#d-p1')?.value || '', $('#d-p2')?.value || ''].filter(Boolean); };
       $('#d-p1')?.addEventListener('change', syncPair);
       $('#d-p2')?.addEventListener('change', syncPair);
+      $('#d-debut')?.addEventListener('change', (e) => {
+        const dt = new Date(e.target.value);
+        if (!Number.isNaN(dt.getTime())) {
+          duo.debutTimestamp = dt.toISOString();
+          if (activeMode() === 'duo') state.siteData.debutTimestamp = duo.debutTimestamp;
+        }
+      });
       document.querySelectorAll('[data-df]').forEach((inp) => inp.addEventListener('input', () => { duo[inp.dataset.df] = inp.value; }));
       document.querySelectorAll('[data-dm]').forEach((inp) => inp.addEventListener('input', () => { duo.media[inp.dataset.dm] = inp.value; }));
       $('#d-bio')?.addEventListener('input', (e) => { duo.bio = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); });
@@ -921,68 +1160,19 @@
       bindLinksEditor($('#d-links'), duo.links, render);
     }
 
-    function renderAgencyTab() {
-      const ag = state.siteData.agency;
+    function renderNewsAndAuditionsCards(ag) {
       const allowAud = can('allowAuditions');
       const allowNews = can('allowNews');
       return `
         <div class="card">
-          <h2>Agency About & Overview</h2>
-          <div class="grid">
-            <div class="field"><label>Agency Name</label><input type="text" data-af="name" value="${esc(ag.name || '')}" /></div>
-            <div class="field"><label>Subtitle</label><input type="text" data-af="introSubtitle" value="${esc(ag.introSubtitle || '')}" /></div>
-            <div class="field"><label>Overview Heading</label><input type="text" data-af="overviewHeading" value="${esc(ag.overviewHeading || '')}" /></div>
-            <div class="field"><label>Trailer Title</label><input type="text" id="a-vtitle" value="${esc(ag.media?.videoTitle || '')}" /></div>
-            <div class="field"><label>Trailer URL</label><input type="url" id="a-vurl" value="${esc(ag.media?.videoUrl || '')}" /></div>
-            <div class="field"><label>YouTube Video ID (optional)</label><input type="text" id="a-vyt" value="${esc(ag.media?.youtubeId || '')}" /></div>
-          </div>
-          <div class="field" style="margin-top:12px;"><label>Agency Overview Copy</label><textarea id="a-bio">${esc((ag.introSummary || []).join('\n\n'))}</textarea></div>
-
-          <h3>Key Agency Facts (Displayed Inside About Card)</h3>
-          <div id="a-facts">
-            ${(ag.overviewSpecs || []).map((sp, i) => `
-              <div class="row-card row-inline" data-frow="${i}">
-                <div class="field"><label>Label</label><input type="text" data-ff="label" value="${esc(sp.label || '')}" /></div>
-                <div class="field"><label>Value</label><input type="text" data-ff="value" value="${esc(sp.value || '')}" /></div>
-                <label class="check-row"><input type="checkbox" data-ff="featured" ${sp.featured ? 'checked' : ''} /><span>Highlight</span></label>
-                <button type="button" class="danger sm" data-fdel="${i}">Remove</button>
-              </div>`).join('')}
-            <button type="button" class="sm" id="a-add-fact">+ Add Fact</button>
-          </div>
-
-          <h3>Core Pillars</h3>
-          <div id="a-pillars">
-            ${(ag.pillars || []).map((p, i) => `
-              <div class="row-card row-inline" data-prow="${i}">
-                <div class="field"><label>Pillar Title</label><input type="text" data-pf="label" value="${esc(p.label || '')}" /></div>
-                <div class="field"><label>Description</label><input type="text" data-pf="value" value="${esc(p.value || '')}" /></div>
-                <button type="button" class="danger sm" data-pdel="${i}">Remove</button>
-              </div>`).join('')}
-            <button type="button" class="sm" id="a-add-pillar">+ Add Pillar</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Second Generation / Talent Auditions</h2>
-          ${allowAud ? '' : '<div class="lock-banner">Auditions editing is locked by your package agreement.</div>'}
-          <div class="grid">
-            <div class="field"><label>Heading</label><input type="text" data-af="auditionTitle" value="${esc(ag.auditionTitle || '')}" ${allowAud ? '' : 'disabled'} /></div>
-            <div class="field"><label>Role Pills (slash separated)</label><input type="text" data-af="auditionRoles" value="${esc(ag.auditionRoles || '')}" ${allowAud ? '' : 'disabled'} /></div>
-            <div class="field"><label>Button Label</label><input type="text" data-af="auditionCtaLabel" value="${esc(ag.auditionCtaLabel || '')}" ${allowAud ? '' : 'disabled'} /></div>
-            <div class="field"><label>Application URL</label><input type="url" data-af="auditionUrl" value="${esc(ag.auditionUrl || '')}" ${allowAud ? '' : 'disabled'} /></div>
-          </div>
-          <div class="field" style="margin-top:10px;"><label>Description</label><textarea data-af="auditionBody" ${allowAud ? '' : 'disabled'}>${esc(ag.auditionBody || '')}</textarea></div>
-        </div>
-
-        <div class="card">
           <div class="card-head">
-            <h2>Broadcast News & Article Publisher</h2>
+            <h2>Broadcast News &amp; Article Publisher</h2>
             ${allowNews ? '<button type="button" class="primary sm" id="a-add-news">+ New Article</button>' : ''}
           </div>
           ${allowNews ? '' : '<div class="lock-banner">News publishing is locked by your package agreement.</div>'}
           <div class="field" style="margin-bottom:14px;">
-            <label>Reactions Backend Endpoint (Optional — leave blank for built-in browser 1-vote-per-visitor)</label>
-            <input type="text" data-af="reactionsApiUrl" placeholder="/api/news-react (for server IP-enforced counts)" value="${esc(ag.reactionsApiUrl || '')}" ${allowNews ? '' : 'disabled'} />
+            <label>Reactions Backend Endpoint (Optional — leave blank for built-in browser reactions)</label>
+            <input type="text" data-af="reactionsApiUrl" placeholder="/api/news-react" value="${esc(ag.reactionsApiUrl || '')}" ${allowNews ? '' : 'disabled'} />
           </div>
           <div id="a-news">
             ${(ag.news || []).map((n, i) => {
@@ -1024,9 +1214,14 @@
                   <label style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Article Gallery Images (${galList.length})</label>
                   ${galList.map((g, gi) => `
                     <div class="row-inline" style="margin-bottom:6px;" data-ngal="${gi}">
-                      <div class="field"><label>Image URL / Path</label><input type="text" data-ngf="url" placeholder="/images/announcement-1.jpg" value="${esc(g.url || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                      <div class="field"><label>Image Path / URL</label>
+                        <div class="input-with-btn">
+                          <input type="text" data-ngf="url" placeholder="/images/announcement-1.jpg" value="${esc(g.url || '')}" ${allowNews ? '' : 'disabled'} />
+                          ${allowNews ? `<button type="button" class="sm" data-ngup="${gi}">Upload</button>` : ''}
+                        </div>
+                      </div>
                       <div class="field"><label>Caption (optional)</label><input type="text" data-ngf="caption" placeholder="Optional caption" value="${esc(g.caption || '')}" ${allowNews ? '' : 'disabled'} /></div>
-                      ${allowNews ? `<button type="button" class="danger sm" data-ngdel="${gi}">Remove Photo</button>` : ''}
+                      ${allowNews ? `<button type="button" class="danger sm" data-ngdel="${gi}">Remove</button>` : ''}
                     </div>`).join('')}
                   ${allowNews ? `<button type="button" class="sm" data-ngadd="${i}">+ Add Gallery Picture</button>` : ''}
                 </div>
@@ -1040,54 +1235,21 @@
         </div>
 
         <div class="card">
-          <h2>Direct Inquiries</h2>
-          <div id="a-inq">
-            ${(ag.inquiries || []).map((iq, i) => `
-              <div class="row-card" data-iqrow="${i}">
-                <div class="row-inline">
-                  <div class="field"><label>Inquiry Title</label><input type="text" data-iqf="title" value="${esc(iq.title || '')}" /></div>
-                  <div class="field"><label>Contact (Email or Handle)</label><input type="text" data-iqf="contact" value="${esc(iq.contact || '')}" /></div>
-                  <div class="field"><label>Action URL (optional)</label><input type="url" data-iqf="url" placeholder="mailto:... or https://..." value="${esc(iq.url || '')}" /></div>
-                  <button type="button" class="danger sm" data-iqdel="${i}">Remove</button>
-                </div>
-                <div class="field" style="margin-top:8px;"><label>Description</label><input type="text" data-iqf="body" value="${esc(iq.body || '')}" /></div>
-              </div>`).join('')}
-            <button type="button" class="sm" id="a-add-inq">+ Add Inquiry Card</button>
+          <h2>Second Generation / Talent Auditions</h2>
+          ${allowAud ? '' : '<div class="lock-banner">Auditions editing is locked by your package agreement.</div>'}
+          <div class="grid">
+            <div class="field"><label>Heading</label><input type="text" data-af="auditionTitle" value="${esc(ag.auditionTitle || '')}" ${allowAud ? '' : 'disabled'} /></div>
+            <div class="field"><label>Role List (slash separated)</label><input type="text" data-af="auditionRoles" value="${esc(ag.auditionRoles || '')}" ${allowAud ? '' : 'disabled'} /></div>
+            <div class="field"><label>Button Label</label><input type="text" data-af="auditionCtaLabel" value="${esc(ag.auditionCtaLabel || '')}" ${allowAud ? '' : 'disabled'} /></div>
+            <div class="field"><label>Application URL</label><input type="url" data-af="auditionUrl" value="${esc(ag.auditionUrl || '')}" ${allowAud ? '' : 'disabled'} /></div>
           </div>
-        </div>
-
-        <div class="card">
-          <h2>Official Agency Channels</h2>
-          <div id="a-links">${renderLinksEditor(ag.officialLinks, 'agency')}</div>
+          <div class="field" style="margin-top:10px;"><label>Description</label><textarea data-af="auditionBody" ${allowAud ? '' : 'disabled'}>${esc(ag.auditionBody || '')}</textarea></div>
         </div>
       `;
     }
 
-    function bindAgencyTab() {
-      const ag = state.siteData.agency;
+    function bindNewsAndAuditions(ag) {
       document.querySelectorAll('[data-af]').forEach((inp) => inp.addEventListener('input', () => { ag[inp.dataset.af] = inp.value; }));
-      $('#a-vtitle')?.addEventListener('input', (e) => { ag.media.videoTitle = e.target.value; ag.media.liveVideoTitle = e.target.value; });
-      $('#a-vurl')?.addEventListener('input', (e) => { ag.media.videoUrl = e.target.value; });
-      $('#a-vyt')?.addEventListener('input', (e) => { ag.media.youtubeId = e.target.value; });
-      $('#a-bio')?.addEventListener('input', (e) => { ag.introSummary = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); });
-
-      $('#a-facts')?.querySelectorAll('[data-frow]').forEach((row) => {
-        const i = Number(row.dataset.frow);
-        row.querySelectorAll('[data-ff]').forEach((inp) => {
-          const ev = inp.type === 'checkbox' ? 'change' : 'input';
-          inp.addEventListener(ev, () => { ag.overviewSpecs[i][inp.dataset.ff] = inp.type === 'checkbox' ? inp.checked : inp.value; });
-        });
-        row.querySelector('[data-fdel]').onclick = () => { ag.overviewSpecs.splice(i, 1); render(); };
-      });
-      $('#a-add-fact')?.addEventListener('click', () => { ag.overviewSpecs.push({ label: 'BASE', value: 'GLOBAL', featured: false }); render(); });
-
-      $('#a-pillars')?.querySelectorAll('[data-prow]').forEach((row) => {
-        const i = Number(row.dataset.prow);
-        row.querySelectorAll('[data-pf]').forEach((inp) => inp.addEventListener('input', () => { ag.pillars[i][inp.dataset.pf] = inp.value; }));
-        row.querySelector('[data-pdel]').onclick = () => { ag.pillars.splice(i, 1); render(); };
-      });
-      $('#a-add-pillar')?.addEventListener('click', () => { ag.pillars.push({ label: 'PRODUCTION', value: 'Full creative direction and release support.' }); render(); });
-
       $('#a-news')?.querySelectorAll('[data-nrow]').forEach((row) => {
         const i = Number(row.dataset.nrow);
         const ensureGal = () => {
@@ -1114,6 +1276,13 @@
             inp.addEventListener('input', () => {
               const gal = ensureGal();
               if (gal[gi]) gal[gi][inp.dataset.ngf] = inp.value;
+            });
+          });
+          gr.querySelector('[data-ngup]')?.addEventListener('click', () => {
+            pickAndUpload('image', (url) => {
+              const gal = ensureGal();
+              if (gal[gi]) gal[gi].url = url;
+              render();
             });
           });
           gr.querySelector('[data-ngdel]')?.addEventListener('click', () => {
@@ -1147,6 +1316,98 @@
         });
         render();
       });
+    }
+
+    function renderAgencyTab() {
+      const ag = state.siteData.agency;
+      return `
+        ${renderWorkspaceBanner()}
+        <div class="card">
+          <h2>Agency About &amp; Overview</h2>
+          <div class="grid">
+            <div class="field"><label>Agency Name</label><input type="text" data-af="name" value="${esc(ag.name || '')}" /></div>
+            <div class="field"><label>Subtitle</label><input type="text" data-af="introSubtitle" value="${esc(ag.introSubtitle || '')}" /></div>
+            <div class="field"><label>Overview Heading</label><input type="text" data-af="overviewHeading" value="${esc(ag.overviewHeading || '')}" /></div>
+            <div class="field"><label>Trailer Title</label><input type="text" id="a-vtitle" value="${esc(ag.media?.videoTitle || '')}" /></div>
+            <div class="field"><label>Trailer URL</label><input type="url" id="a-vurl" value="${esc(ag.media?.videoUrl || '')}" /></div>
+            <div class="field"><label>YouTube Video ID (optional)</label><input type="text" id="a-vyt" value="${esc(ag.media?.youtubeId || '')}" /></div>
+          </div>
+          <div class="field" style="margin-top:12px;"><label>Agency Overview Copy</label><textarea id="a-bio">${esc((ag.introSummary || []).join('\n\n'))}</textarea></div>
+
+          <h3>Key Agency Facts</h3>
+          <div id="a-facts">
+            ${(ag.overviewSpecs || []).map((sp, i) => `
+              <div class="row-card row-inline" data-frow="${i}">
+                <div class="field"><label>Label</label><input type="text" data-ff="label" value="${esc(sp.label || '')}" /></div>
+                <div class="field"><label>Value</label><input type="text" data-ff="value" value="${esc(sp.value || '')}" /></div>
+                <label class="check-row"><input type="checkbox" data-ff="featured" ${sp.featured ? 'checked' : ''} /><span>Highlight</span></label>
+                <button type="button" class="danger sm" data-fdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="a-add-fact">+ Add Fact</button>
+          </div>
+
+          <h3>Core Pillars</h3>
+          <div id="a-pillars">
+            ${(ag.pillars || []).map((p, i) => `
+              <div class="row-card row-inline" data-prow="${i}">
+                <div class="field"><label>Pillar Title</label><input type="text" data-pf="label" value="${esc(p.label || '')}" /></div>
+                <div class="field"><label>Description</label><input type="text" data-pf="value" value="${esc(p.value || '')}" /></div>
+                <button type="button" class="danger sm" data-pdel="${i}">Remove</button>
+              </div>`).join('')}
+            <button type="button" class="sm" id="a-add-pillar">+ Add Pillar</button>
+          </div>
+        </div>
+
+        ${renderNewsAndAuditionsCards(ag)}
+
+        <div class="card">
+          <h2>Direct Inquiries</h2>
+          <div id="a-inq">
+            ${(ag.inquiries || []).map((iq, i) => `
+              <div class="row-card" data-iqrow="${i}">
+                <div class="row-inline">
+                  <div class="field"><label>Inquiry Title</label><input type="text" data-iqf="title" value="${esc(iq.title || '')}" /></div>
+                  <div class="field"><label>Contact (Email or Handle)</label><input type="text" data-iqf="contact" value="${esc(iq.contact || '')}" /></div>
+                  <div class="field"><label>Action URL (optional)</label><input type="url" data-iqf="url" placeholder="mailto:... or https://..." value="${esc(iq.url || '')}" /></div>
+                  <button type="button" class="danger sm" data-iqdel="${i}">Remove</button>
+                </div>
+                <div class="field" style="margin-top:8px;"><label>Description</label><input type="text" data-iqf="body" value="${esc(iq.body || '')}" /></div>
+              </div>`).join('')}
+            <button type="button" class="sm" id="a-add-inq">+ Add Inquiry Card</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Official Agency Channels</h2>
+          <div id="a-links">${renderLinksEditor(ag.officialLinks, 'agency')}</div>
+        </div>
+      `;
+    }
+
+    function bindAgencyTab() {
+      const ag = state.siteData.agency;
+      bindNewsAndAuditions(ag);
+      $('#a-vtitle')?.addEventListener('input', (e) => { ag.media.videoTitle = e.target.value; ag.media.liveVideoTitle = e.target.value; });
+      $('#a-vurl')?.addEventListener('input', (e) => { ag.media.videoUrl = e.target.value; });
+      $('#a-vyt')?.addEventListener('input', (e) => { ag.media.youtubeId = e.target.value; });
+      $('#a-bio')?.addEventListener('input', (e) => { ag.introSummary = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); });
+
+      $('#a-facts')?.querySelectorAll('[data-frow]').forEach((row) => {
+        const i = Number(row.dataset.frow);
+        row.querySelectorAll('[data-ff]').forEach((inp) => {
+          const ev = inp.type === 'checkbox' ? 'change' : 'input';
+          inp.addEventListener(ev, () => { ag.overviewSpecs[i][inp.dataset.ff] = inp.type === 'checkbox' ? inp.checked : inp.value; });
+        });
+        row.querySelector('[data-fdel]').onclick = () => { ag.overviewSpecs.splice(i, 1); render(); };
+      });
+      $('#a-add-fact')?.addEventListener('click', () => { ag.overviewSpecs.push({ label: 'BASE', value: 'GLOBAL', featured: false }); render(); });
+
+      $('#a-pillars')?.querySelectorAll('[data-prow]').forEach((row) => {
+        const i = Number(row.dataset.prow);
+        row.querySelectorAll('[data-pf]').forEach((inp) => inp.addEventListener('input', () => { ag.pillars[i][inp.dataset.pf] = inp.value; }));
+        row.querySelector('[data-pdel]').onclick = () => { ag.pillars.splice(i, 1); render(); };
+      });
+      $('#a-add-pillar')?.addEventListener('click', () => { ag.pillars.push({ label: 'PRODUCTION', value: 'Full creative direction and release support.' }); render(); });
 
       $('#a-inq')?.querySelectorAll('[data-iqrow]').forEach((row) => {
         const i = Number(row.dataset.iqrow);
@@ -1161,6 +1422,189 @@
       bindLinksEditor($('#a-links'), ag.officialLinks, render);
     }
 
+    /* ==================== AFTER GOING LIVE WORKSPACE VIEWS ==================== */
+    function renderLiveScheduleTab() {
+      const mode = activeMode();
+      const visible = getVisibleTalents();
+      if (state.talentIdx >= visible.length) state.talentIdx = 0;
+      const sc = state.siteData.scheduleSettings;
+      const allowSp = can('allowSpecialToggle');
+      const tzOpts = TIMEZONES.map((z) => `<option value="${esc(z)}" ${z === sc.sourceTimeZone ? 'selected' : ''}>${esc(z)}</option>`).join('');
+      const isDuoShared = mode === 'duo' && state.liveScheduleTarget === 'duo';
+      const activeTalent = visible[state.talentIdx];
+      const activeList = isDuoShared ? state.siteData.duo.schedule : (activeTalent?.schedule || []);
+      const heading = isDuoShared ? 'Shared Duo Weekly Schedule' : `${activeTalent?.firstName || 'Talent'} Weekly Schedule`;
+
+      return `
+        ${renderWorkspaceBanner()}
+        <div class="talent-bar">
+          ${visible.map((x, i) => `<button type="button" class="talent-chip ${!isDuoShared && i === state.talentIdx ? 'active' : ''}" data-ltidx="${i}">${esc(x.firstName || x.id)}</button>`).join('')}
+          ${mode === 'duo' ? `<button type="button" class="talent-chip ${isDuoShared ? 'active' : ''}" id="ls-duo">Shared Duo Schedule</button>` : ''}
+        </div>
+
+        <div class="card">
+          <h2>${esc(heading)}</h2>
+          <div id="ls-rows">${renderScheduleRows(activeList, isDuoShared ? 'duo' : 'talent')}</div>
+        </div>
+
+        <div class="card">
+          <h2>Timezone &amp; Special Stream Controls</h2>
+          <div class="grid">
+            <div class="field"><label>Default Schedule Timezone</label><select id="ls-tz">${tzOpts}</select></div>
+            <label class="check-row ${allowSp ? '' : 'disabled'}"><input type="checkbox" id="ls-sp-on" ${sc.enableSpecials ? 'checked' : ''} ${allowSp ? '' : 'disabled'} /><span>Special Stream Shader &amp; Popup</span></label>
+          </div>
+          <h3>Highlight Entire Days As Special (Optional)</h3>
+          <div class="day-chips" id="ls-sp-days">
+            ${DAYS.map((day) => `<button type="button" class="day-chip ${sc.specialDays.includes(day) ? 'on' : ''}" data-spday="${day}" ${allowSp ? '' : 'disabled'}>${day}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindLiveScheduleTab() {
+      const mode = activeMode();
+      const visible = getVisibleTalents();
+      const sc = state.siteData.scheduleSettings;
+      const isDuoShared = mode === 'duo' && state.liveScheduleTarget === 'duo';
+      const activeList = isDuoShared ? state.siteData.duo.schedule : (visible[state.talentIdx]?.schedule || []);
+
+      document.querySelectorAll('[data-ltidx]').forEach((b) => {
+        b.onclick = () => { state.liveScheduleTarget = 'talent'; state.talentIdx = Number(b.dataset.ltidx); render(); };
+      });
+      $('#ls-duo')?.addEventListener('click', () => { state.liveScheduleTarget = 'duo'; render(); });
+      bindScheduleRows($('#ls-rows'), activeList, render);
+      $('#ls-tz')?.addEventListener('change', (e) => { sc.sourceTimeZone = e.target.value; });
+      $('#ls-sp-on')?.addEventListener('change', (e) => { sc.enableSpecials = e.target.checked; });
+      $('#ls-sp-days')?.querySelectorAll('[data-spday]').forEach((b) => {
+        b.onclick = () => {
+          if (!can('allowSpecialToggle')) return;
+          const day = b.dataset.spday;
+          const idx = sc.specialDays.indexOf(day);
+          if (idx >= 0) sc.specialDays.splice(idx, 1);
+          else sc.specialDays.push(day);
+          b.classList.toggle('on', idx < 0);
+        };
+      });
+    }
+
+    function renderLiveMediaTab() {
+      const mode = activeMode();
+      const visible = getVisibleTalents();
+      if (state.talentIdx >= visible.length) state.talentIdx = 0;
+      const isDuoShared = mode === 'duo' && state.liveScheduleTarget === 'duo';
+      const targetMedia = isDuoShared ? state.siteData.duo.media : visible[state.talentIdx]?.media;
+      const ag = state.siteData.agency;
+
+      return `
+        ${renderWorkspaceBanner()}
+        <div class="talent-bar">
+          ${visible.map((x, i) => `<button type="button" class="talent-chip ${!isDuoShared && i === state.talentIdx ? 'active' : ''}" data-lmidx="${i}">${esc(x.firstName || x.id)}</button>`).join('')}
+          ${mode === 'duo' ? `<button type="button" class="talent-chip ${isDuoShared ? 'active' : ''}" id="lm-duo">Shared Duo Media</button>` : ''}
+        </div>
+
+        ${targetMedia ? `
+        <div class="card">
+          <h2>${isDuoShared ? 'Duo Featured Video &amp; Voice Samples' : `${esc(visible[state.talentIdx]?.firstName || 'Talent')} — Video &amp; Voice`}</h2>
+          <div class="grid">
+            <div class="field"><label>Live Video Title</label><input type="text" data-lm="liveVideoTitle" value="${esc(targetMedia.liveVideoTitle || '')}" /></div>
+            <div class="field"><label>Pre-Debut Teaser Title</label><input type="text" data-lm="videoTitle" value="${esc(targetMedia.videoTitle || '')}" /></div>
+            <div class="field"><label>Video URL (YouTube / Twitch / MP4)</label><input type="url" data-lm="videoUrl" value="${esc(targetMedia.videoUrl || '')}" /></div>
+            <div class="field"><label>YouTube Video ID (optional)</label><input type="text" data-lm="youtubeId" value="${esc(targetMedia.youtubeId || '')}" /></div>
+          </div>
+          <h3>Voice Samples</h3>
+          <div id="lm-cues">${renderVoiceCueRows(targetMedia.voiceCues, 'live')}</div>
+        </div>` : ''}
+
+        ${mode === 'agency' ? `
+        <div class="card">
+          <h2>Agency Broadcast Featured Trailer</h2>
+          <div class="grid">
+            <div class="field"><label>Trailer Title</label><input type="text" id="lm-avtitle" value="${esc(ag.media?.videoTitle || '')}" /></div>
+            <div class="field"><label>Trailer URL</label><input type="url" id="lm-avurl" value="${esc(ag.media?.videoUrl || '')}" /></div>
+            <div class="field"><label>YouTube Video ID (optional)</label><input type="text" id="lm-avyt" value="${esc(ag.media?.youtubeId || '')}" /></div>
+          </div>
+        </div>` : ''}
+      `;
+    }
+
+    function bindLiveMediaTab() {
+      const mode = activeMode();
+      const visible = getVisibleTalents();
+      const isDuoShared = mode === 'duo' && state.liveScheduleTarget === 'duo';
+      const targetMedia = isDuoShared ? state.siteData.duo.media : visible[state.talentIdx]?.media;
+      const ag = state.siteData.agency;
+
+      document.querySelectorAll('[data-lmidx]').forEach((b) => {
+        b.onclick = () => { state.liveScheduleTarget = 'talent'; state.talentIdx = Number(b.dataset.lmidx); render(); };
+      });
+      $('#lm-duo')?.addEventListener('click', () => { state.liveScheduleTarget = 'duo'; render(); });
+      if (targetMedia) {
+        document.querySelectorAll('[data-lm]').forEach((inp) => {
+          inp.addEventListener('input', () => { targetMedia[inp.dataset.lm] = inp.value; });
+        });
+        bindVoiceCueRows($('#lm-cues'), targetMedia.voiceCues, render);
+      }
+      $('#lm-avtitle')?.addEventListener('input', (e) => { ag.media.videoTitle = e.target.value; ag.media.liveVideoTitle = e.target.value; });
+      $('#lm-avurl')?.addEventListener('input', (e) => { ag.media.videoUrl = e.target.value; });
+      $('#lm-avyt')?.addEventListener('input', (e) => { ag.media.youtubeId = e.target.value; });
+    }
+
+    function renderLiveNewsTab() {
+      return `${renderWorkspaceBanner()}${renderNewsAndAuditionsCards(state.siteData.agency)}`;
+    }
+
+    function bindLiveNewsTab() {
+      bindNewsAndAuditions(state.siteData.agency);
+    }
+
+    function renderPublishTab() {
+      const d = state.siteData;
+      const allowPhase = can('allowPhaseSwitch');
+      return `
+        ${renderWorkspaceBanner()}
+        <div class="card">
+          <h2>Build &amp; Publish Website</h2>
+          <p class="hint" style="margin-bottom:14px;">Saves your changes, packs Live2D models into protected <code>.pak</code> bundles, builds the optimized website into <code>dist/</code>, and strips raw rigs out of <code>dist/</code>.</p>
+          <div class="grid" style="margin-bottom:16px;">
+            <div class="field">
+              <label>Current Release Phase</label>
+              <select id="pub-phase" ${allowPhase ? '' : 'disabled'}>
+                <option value="live" ${d.phase === 'live' ? 'selected' : ''}>Live (Public)</option>
+                <option value="predebut" ${d.phase === 'predebut' ? 'selected' : ''}>Pre-Debut (Countdown &amp; Sealed)</option>
+                <option value="auto" ${d.phase === 'auto' ? 'selected' : ''}>Auto (Unlocks at Debut Time)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Build Status</label>
+              <input type="text" value="${state.distExists ? 'dist/ folder is built and ready to upload' : 'Not built yet — click Build Website'}" disabled />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="primary" id="pub-preview">1. Live Preview</button>
+            <button type="button" class="gold" id="pub-build">2. Build Website (dist/)</button>
+            <button type="button" id="pub-open-dist">3. Open dist/ Folder</button>
+            <span id="pub-out" class="hint"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>How To Deploy Your Built <code>dist/</code> Folder</h2>
+          <ol class="step-list">
+            <li><strong>Cloudflare Pages (Free, Recommended):</strong> Open <code>dash.cloudflare.com</code> → Workers &amp; Pages → Create → Pages → Direct Upload → upload the <code>dist</code> folder.</li>
+            <li><strong>Netlify Drop (Free):</strong> Open <code>app.netlify.com/drop</code> and drag-and-drop your <code>dist</code> folder.</li>
+            <li><strong>Updating Later:</strong> Open <code>Setup-v2.bat</code>, use <strong>After Going Live</strong> mode, click <strong>Build Website</strong>, and re-upload <code>dist</code>.</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    function bindPublishTab() {
+      $('#pub-phase')?.addEventListener('change', (e) => { state.siteData.phase = e.target.value; });
+      $('#pub-preview')?.addEventListener('click', launchPreview);
+      $('#pub-build')?.addEventListener('click', () => runBuild($('#pub-out')));
+      $('#pub-open-dist')?.addEventListener('click', () => openFolder('dist'));
+    }
+
     function renderExportTab() {
       const ex = state.exportForm;
       const p = ex.permissions;
@@ -1168,7 +1612,7 @@
       return `
         <div class="card">
           <h2>Export Standalone v2 Client Package</h2>
-          <p class="hint" style="margin-bottom:14px;">Creates a clean, tier-locked v2 folder inside <code>exports/</code> with <code>v2.html</code> set as the primary <code>index.html</code>, only that tier's models packed, and a client-scoped <code>Setup-v2.bat</code> editor enforcing your creator-to-client agreement.</p>
+          <p class="hint" style="margin-bottom:14px;">Creates a clean, tier-locked v2 folder inside <code>exports/</code> with a standalone v2-only <code>vite.config.ts</code>, ready-to-upload <code>dist/</code> (raw rigs pruned), tailored <code>GUIDE.html</code> &amp; <code>GUIDE.txt</code>, and a client-scoped <code>Setup-v2.bat</code> editor with First-Time Setup &amp; After Going Live modes.</p>
           <div class="grid">
             <div class="field"><label>Client Folder Name</label><input type="text" id="ex-name" value="${esc(ex.clientName)}" /></div>
             <div class="field"><label>Purchased Client Tier</label>
@@ -1185,9 +1629,22 @@
                 <option value="auto" ${ex.lockPhase === 'auto' ? 'selected' : ''}>Auto (Debut Countdown)</option>
               </select>
             </div>
+            <div class="field"><label>Default Client Editor Mode</label>
+              <select id="ex-ws">
+                <option value="auto" ${ex.defaultWorkspace === 'auto' ? 'selected' : ''}>Auto (Setup if Pre-Debut, Live if Live)</option>
+                <option value="setup" ${ex.defaultWorkspace === 'setup' ? 'selected' : ''}>Always Open First-Time Setup</option>
+                <option value="live" ${ex.defaultWorkspace === 'live' ? 'selected' : ''}>Always Open After Going Live</option>
+              </select>
+            </div>
           </div>
 
-          <h3>Delivery & Branding Policy</h3>
+          <h3>Guide &amp; Delivery Notes (Included in Client GUIDE.html / GUIDE.txt)</h3>
+          <div class="grid">
+            <div class="field"><label>Client Domain Note (optional)</label><input type="text" id="ex-domain" placeholder="e.g. myvtuber.com" value="${esc(ex.clientDomainNote)}" /></div>
+            <div class="field"><label>Custom Delivery Note (optional)</label><input type="text" id="ex-note" placeholder="Thank you for commissioning!" value="${esc(ex.clientCustomNote)}" /></div>
+          </div>
+
+          <h3>Delivery &amp; Branding Policy</h3>
           <div class="grid">
             <label class="check-row"><input type="checkbox" id="ex-hide" ${ex.hideDemoToggles ? 'checked' : ''} /><span>Hide Demo Mode/Phase Toggles</span></label>
             <label class="check-row"><input type="checkbox" id="ex-credit" ${ex.keepCreatorNotch ? 'checked' : ''} /><span>Lock Top-Left Creator Credit ON</span></label>
@@ -1197,8 +1654,8 @@
           <h3>Creator-to-Client Edit Permissions</h3>
           <div class="grid">
             <label class="check-row"><input type="checkbox" data-exp="allowPhaseSwitch" ${p.allowPhaseSwitch ? 'checked' : ''} /><span>Allow Switching Pre-Debut / Live</span></label>
-            <label class="check-row"><input type="checkbox" data-exp="allowThemeColors" ${p.allowThemeColors ? 'checked' : ''} /><span>Allow Editing Accent Colors</span></label>
-            <label class="check-row"><input type="checkbox" data-exp="allowModelSwap" ${p.allowModelSwap ? 'checked' : ''} /><span>Allow Swapping & Packing Live2D Models</span></label>
+            <label class="check-row"><input type="checkbox" data-exp="allowThemeColors" ${p.allowThemeColors ? 'checked' : ''} /><span>Allow Editing Fallback Accent Colors</span></label>
+            <label class="check-row"><input type="checkbox" data-exp="allowModelSwap" ${p.allowModelSwap ? 'checked' : ''} /><span>Allow Swapping &amp; Packing Live2D Models</span></label>
             <label class="check-row"><input type="checkbox" data-exp="allowSpecialToggle" ${p.allowSpecialToggle ? 'checked' : ''} /><span>Allow Toggling Special Stream Effects</span></label>
             ${isAgency ? `
               <label class="check-row"><input type="checkbox" data-exp="allowAddTalents" ${p.allowAddTalents ? 'checked' : ''} /><span>Allow Adding / Removing Roster Talents</span></label>
@@ -1207,8 +1664,9 @@
             ` : ''}
           </div>
 
-          <div style="margin-top:18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div style="margin-top:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <button type="button" class="gold" id="btn-export">Export Client Package</button>
+            <button type="button" id="btn-open-exports">Open exports/ Folder</button>
             <span id="ex-out" class="hint"></span>
           </div>
         </div>
@@ -1220,15 +1678,19 @@
       $('#ex-name').oninput = (e) => { ex.clientName = e.target.value; };
       $('#ex-mode').onchange = (e) => { ex.lockMode = e.target.value; render(); };
       $('#ex-phase').onchange = (e) => { ex.lockPhase = e.target.value; };
+      $('#ex-ws').onchange = (e) => { ex.defaultWorkspace = e.target.value; };
+      $('#ex-domain').oninput = (e) => { ex.clientDomainNote = e.target.value; };
+      $('#ex-note').oninput = (e) => { ex.clientCustomNote = e.target.value; };
       $('#ex-hide').onchange = (e) => { ex.hideDemoToggles = e.target.checked; };
       $('#ex-credit').onchange = (e) => { ex.keepCreatorNotch = e.target.checked; };
       $('#ex-ed').onchange = (e) => { ex.includeEditor = e.target.checked; };
       document.querySelectorAll('[data-exp]').forEach((cb) => {
         cb.onchange = () => { ex.permissions[cb.dataset.exp] = cb.checked; };
       });
+      $('#btn-open-exports').onclick = () => openFolder('exports');
       $('#btn-export').onclick = async () => {
         const out = $('#ex-out');
-        out.textContent = 'Exporting & packing tier models...';
+        out.textContent = 'Exporting, packing tier models & preparing dist/...';
         try {
           const r = await fetch('/api/export-v2-client', {
             method: 'POST',
@@ -1237,7 +1699,7 @@
           });
           const j = await r.json();
           if (!j.ok) throw new Error(j.error || 'Export failed');
-          out.textContent = `Exported to ${j.exportPath}`;
+          out.textContent = `Exported to ${j.exportPath}${j.distIncluded ? ' (ready-to-upload dist/ included)' : ''}`;
           toast(`Exported ${j.exportPath}`, 'ok');
         } catch (err) {
           out.textContent = err.message;
@@ -1253,7 +1715,15 @@
       else if (state.tab === 'talents') { app.innerHTML = renderTalentsTab(); bindTalentsTab(); }
       else if (state.tab === 'duo') { app.innerHTML = renderDuoTab(); bindDuoTab(); }
       else if (state.tab === 'agency') { app.innerHTML = renderAgencyTab(); bindAgencyTab(); }
+      else if (state.tab === 'live-schedule') { app.innerHTML = renderLiveScheduleTab(); bindLiveScheduleTab(); }
+      else if (state.tab === 'live-media') { app.innerHTML = renderLiveMediaTab(); bindLiveMediaTab(); }
+      else if (state.tab === 'live-news') { app.innerHTML = renderLiveNewsTab(); bindLiveNewsTab(); }
+      else if (state.tab === 'publish') { app.innerHTML = renderPublishTab(); bindPublishTab(); }
       else if (state.tab === 'export') { app.innerHTML = renderExportTab(); bindExportTab(); }
+
+      app.querySelectorAll('[data-switch-ws]').forEach((btn) => {
+        btn.onclick = () => { state.workspace = btn.dataset.switchWs; render(); };
+      });
     }
 
     async function save() {
@@ -1266,11 +1736,51 @@
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || 'Save failed');
         toast('Saved to public/site-data.json', 'ok');
+        return true;
+      } catch (err) {
+        toast(err.message, 'err');
+        return false;
+      }
+    }
+
+    async function launchPreview() {
+      await save();
+      toast('Starting Live Preview...', 'ok');
+      try {
+        const r = await fetch('/api/start-preview', { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Preview failed');
+        window.open(j.url, '_blank', 'noopener');
       } catch (err) {
         toast(err.message, 'err');
       }
     }
 
+    async function runBuild(statusEl) {
+      if (statusEl) statusEl.textContent = 'Saving, packing models & building dist/...';
+      toast('Building production website (dist/)...', 'ok');
+      try {
+        const r = await fetch('/api/build-site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ siteData: state.siteData })
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Build failed');
+        state.distExists = Boolean(j.distExists);
+        if (statusEl) statusEl.textContent = 'Build complete — dist/ is ready to upload!';
+        toast('Website built into dist/', 'ok');
+        if (state.tab === 'publish') render();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message;
+        toast(err.message, 'err');
+      }
+    }
+
+    $('#ws-setup').onclick = () => { state.workspace = 'setup'; render(); };
+    $('#ws-live').onclick = () => { state.workspace = 'live'; render(); };
+    $('#btn-preview').onclick = launchPreview;
+    $('#btn-build').onclick = () => runBuild();
     $('#btn-save').onclick = save;
     $('#btn-pack').onclick = async () => {
       toast('Packing Live2D models...', 'ok');
@@ -1278,24 +1788,39 @@
         const r = await fetch('/api/pack-models', { method: 'POST' });
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || 'Pack failed');
-        toast(`Packed ${j.count} model(s)`, 'ok');
+        toast(`Packed ${j.count} model(s) cleanly.`, 'ok');
+        await boot();
       } catch (err) {
         toast(err.message, 'err');
       }
     };
     window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        save();
+      }
     });
 
-    (async () => {
+    async function boot() {
       const r = await fetch('/api/state');
       const j = await r.json();
-      state.edition = j.edition || state.edition;
-      state.models = j.models || [];
+      if (!j.ok) {
+        $('#app').innerHTML = `<div class="card">Failed to load: ${esc(j.error)}</div>`;
+        return;
+      }
+      state.edition = j.edition;
       state.siteData = ensureDefaults(j.siteData || {});
-      state.exportForm.lockMode = state.siteData.mode || 'agency';
+      state.models = j.models || [];
+      state.distExists = Boolean(j.distExists);
+      // Choose smart initial workspace for clients: First-Time Setup for Pre-Debut/Auto, After Going Live when Live!
+      if (state.edition.isClient) {
+        const pref = state.edition.defaultWorkspace;
+        if (pref === 'live' || pref === 'setup') state.workspace = pref;
+        else state.workspace = state.siteData.phase === 'live' ? 'live' : 'setup';
+      }
       render();
-    })();
+    }
+    boot();
   </script>
 </body>
 </html>

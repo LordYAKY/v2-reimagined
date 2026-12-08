@@ -2720,7 +2720,11 @@ function isAnyDialogOpen(): boolean {
   return Boolean(streamDialogEl?.open || mediaDialogEl?.open || newsDialogEl?.open);
 }
 
-function setupModalDialogBehavior(dialog: HTMLDialogElement, onAfterClose?: () => void): void {
+function setupModalDialogBehavior(
+  dialog: HTMLDialogElement,
+  onAfterClose?: () => void,
+  onStartClose?: () => void
+): void {
   if (!dialog) return;
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -2742,7 +2746,22 @@ function setupModalDialogBehavior(dialog: HTMLDialogElement, onAfterClose?: () =
   }
   dialog.addEventListener('close', () => {
     dialog.removeAttribute('data-closing');
-    onAfterClose?.();
+    onStartClose?.();
+    if (!onAfterClose) return;
+    // Wait until allow-discrete exit fade completes before losing WebGL contexts or clearing innerHTML (eliminates 1-frame white flash!)
+    const finish = () => {
+      if (dialog.open) return;
+      onAfterClose();
+    };
+    const anims = typeof dialog.getAnimations === 'function' ? dialog.getAnimations({ subtree: true }) : [];
+    if (anims.length > 0) {
+      void Promise.race([
+        Promise.allSettled(anims.map((a) => a.finished)),
+        new Promise<void>((r) => window.setTimeout(r, 520))
+      ]).then(finish);
+    } else {
+      finish();
+    }
   });
 }
 
@@ -4675,6 +4694,14 @@ async function loadSiteDataAndCatalog(): Promise<PakCatalog | null> {
   ]);
 
   if (siteRes) {
+    const metaRes = siteRes as Partial<SiteConfig> & { siteTitle?: string; siteDescription?: string };
+    if (typeof metaRes.siteTitle === 'string' && metaRes.siteTitle.trim()) {
+      document.title = metaRes.siteTitle.trim();
+    }
+    if (typeof metaRes.siteDescription === 'string' && metaRes.siteDescription.trim()) {
+      const md = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+      if (md) md.content = metaRes.siteDescription.trim();
+    }
     if (siteRes.mode) SITE_CONFIG.mode = siteRes.mode;
     if (typeof siteRes.showModePreviewToggle === 'boolean') SITE_CONFIG.showModePreviewToggle = siteRes.showModePreviewToggle;
     if (siteRes.phase) SITE_CONFIG.phase = siteRes.phase;
@@ -6832,18 +6859,37 @@ window.addEventListener(
   { passive: true }
 );
 
-setupModalDialogBehavior(streamDialogEl, () => {
-  disposePopupShader();
-  stopGachaPopupFx();
-});
-setupModalDialogBehavior(mediaDialogEl, () => {
-  stopInlineVideo(false);
-  mediaDialogEl.innerHTML = '';
-});
-setupModalDialogBehavior(newsDialogEl, () => {
-  disposeNewsShader();
-  newsDialogEl.innerHTML = '';
-});
+setupModalDialogBehavior(
+  streamDialogEl,
+  () => {
+    disposePopupShader();
+    stopGachaPopupFx();
+  },
+  () => {
+    activePopupShader?.stop();
+    stopGachaPopupFx();
+  }
+);
+setupModalDialogBehavior(
+  mediaDialogEl,
+  () => {
+    stopInlineVideo(false);
+    mediaDialogEl.innerHTML = '';
+  },
+  () => {
+    stopInlineVideo(false);
+  }
+);
+setupModalDialogBehavior(
+  newsDialogEl,
+  () => {
+    disposeNewsShader();
+    newsDialogEl.innerHTML = '';
+  },
+  () => {
+    activeNewsShader?.stop();
+  }
+);
 
 window.addEventListener('keydown', (e) => {
   if (!bootReady || isAnyDialogOpen()) return;
