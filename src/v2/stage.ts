@@ -1577,9 +1577,9 @@ export class AnimeStudioStage {
 
     if (this.isPortrait) {
       const asp = W / H;
-      const wF = 0.92;
-      const hF = Math.min(0.36, (wF * asp) / 2.0);
-      const rect: [number, number, number, number] = [(1 - wF) * 0.5, 0.12, wF, hF];
+      const wF = 0.88;
+      const hF = Math.min(0.24, Math.max(0.165, (wF * asp) / 2.25));
+      const rect: [number, number, number, number] = [(1 - wF) * 0.5, 0.066, wF, hF];
       return { en: rect, jp: rect, padX, padY };
     }
 
@@ -1666,31 +1666,84 @@ export class AnimeStudioStage {
     this.typeIsStacked = words.length >= 2;
 
     if (this.isPortrait) {
-      // Compact centered dual-language lockup above shoulders on narrow portrait screens
-      ctx.textAlign = 'center';
+      // Aspect-compensated editorial header lockup cleanly framing above the character's crown (ZERO stretching or face collision!)
+      const kx = texAsp / Math.max(0.4, enAsp);
+      const vw = tw / kx;
+      const maxEnW = vw * 0.88;
+      const maxJpW = vw * 0.78;
+      const drawTrackedCentered = (txt: string, sz: number, trackPx: number, yPx: number) => {
+        ctx.font = `700 ${sz}px "Barlow Condensed", "M PLUS 1", sans-serif`;
+        const chars = Array.from(txt);
+        const ws = chars.map((ch) => ctx.measureText(ch).width);
+        const tot = ws.reduce((a, b) => a + b, 0) + Math.max(0, chars.length - 1) * trackPx;
+        let x = vw * 0.5 - tot * 0.5;
+        ctx.textAlign = 'left';
+        for (let i = 0; i < chars.length; i++) {
+          ctx.fillText(chars[i], x, yPx);
+          x += ws[i] + trackPx;
+        }
+      };
+
+      ctx.save();
+      ctx.scale(kx, 1);
+
       if (cleanJp) {
-        let jSz = 260;
-        ctx.font = `900 ${jSz}px "Zen Kaku Gothic New", "M PLUS 1", sans-serif`;
+        let jSz = Math.round(th * 0.185);
+        ctx.font = `700 ${jSz}px "Shippori Mincho B1", "Zen Kaku Gothic New", serif`;
         const mj = ctx.measureText(cleanJp).width;
-        if (mj > tw * 0.84) {
-          jSz = Math.floor(jSz * ((tw * 0.84) / mj));
-          ctx.font = `900 ${jSz}px "Zen Kaku Gothic New", "M PLUS 1", sans-serif`;
+        if (mj > maxJpW) {
+          jSz = Math.max(48, Math.floor(jSz * (maxJpW / mj)));
+          ctx.font = `700 ${jSz}px "Shippori Mincho B1", "Zen Kaku Gothic New", serif`;
         }
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#ff0000';
-        ctx.fillText(cleanJp, tw * 0.5, th * 0.30);
+        ctx.fillText(cleanJp, vw * 0.5, th * (words.length >= 2 ? 0.16 : 0.22));
       }
+
       if (cleanEn) {
-        let eSz = 390;
-        ctx.font = `italic 800 ${eSz}px "Barlow Condensed", "M PLUS 1", sans-serif`;
-        const me = ctx.measureText(cleanEn).width;
-        if (me > tw * 0.88) {
-          eSz = Math.floor(eSz * ((tw * 0.88) / me));
-          ctx.font = `italic 800 ${eSz}px "Barlow Condensed", "M PLUS 1", sans-serif`;
-        }
         ctx.fillStyle = '#00ff00';
-        ctx.fillText(cleanEn, tw * 0.5, th * 0.64);
+        if (words.length >= 2) {
+          const line1 = words[0];
+          const line2 = words.slice(1).join(' ');
+          let s1 = Math.round(th * 0.44);
+          ctx.font = `italic 800 ${s1}px "Barlow Condensed", "M PLUS 1", sans-serif`;
+          const m1 = ctx.measureText(line1).width;
+          if (m1 > maxEnW) {
+            s1 = Math.max(110, Math.floor(s1 * (maxEnW / m1)));
+            ctx.font = `italic 800 ${s1}px "Barlow Condensed", "M PLUS 1", sans-serif`;
+          }
+          ctx.textAlign = 'center';
+          ctx.fillText(line1, vw * 0.5, th * 0.51);
+
+          let s2 = Math.round(th * 0.205);
+          let trk = s2 * 0.34;
+          ctx.font = `700 ${s2}px "Barlow Condensed", "M PLUS 1", sans-serif`;
+          const chars2 = Array.from(line2);
+          const w2 = chars2.reduce((acc, ch) => acc + ctx.measureText(ch).width, 0) + Math.max(0, chars2.length - 1) * trk;
+          if (w2 > maxEnW * 0.84) {
+            const sc = (maxEnW * 0.84) / w2;
+            s2 = Math.max(54, Math.floor(s2 * sc));
+            trk *= sc;
+          }
+          drawTrackedCentered(line2, s2, trk, th * 0.81);
+        } else {
+          let eSz = Math.round(th * 0.48);
+          ctx.font = `italic 800 ${eSz}px "Barlow Condensed", "M PLUS 1", sans-serif`;
+          const me = ctx.measureText(cleanEn).width;
+          if (me > maxEnW) {
+            eSz = Math.max(120, Math.floor(eSz * (maxEnW / me)));
+            ctx.font = `italic 800 ${eSz}px "Barlow Condensed", "M PLUS 1", sans-serif`;
+          }
+          ctx.textAlign = 'center';
+          ctx.fillText(cleanEn, vw * 0.5, th * 0.62);
+        }
       }
-      this.wingCutL.w = 0;
+      ctx.restore();
+
+      (this.typeMat.uniforms.uEnLine.value as THREE.Vector4).set(0.08, 0.92, 0.92, words.length >= 2 ? 1.0 : 0.0);
+      (this.typeMat.uniforms.uJpLine.value as THREE.Vector4).set(0.15, 0.15, 0.15, 0.0);
+      // Feather background halftone dots cleanly around the portrait upper editorial header
+      this.wingCutL.set(0.5, 1.0 - (wings.en[1] + wings.en[3] * 0.5), wings.en[2] * 0.48, wings.en[3] * 0.48);
       this.wingCutR.w = 0;
     } else {
       // 1) TOP-LEFT WING: Monumental flush-left italic FIRSTNAME + airy wide-tracked LASTNAME (paired with live analytic Katana weave!)
@@ -2163,9 +2216,9 @@ export class AnimeStudioStage {
     this.viewH = h;
     this.isPortrait = w <= 860 || h > w * 1.08;
     const rawDpr = window.devicePixelRatio || 1;
-    // Adaptive DPR: crisp 1.75x HiDPI on desktop, lightweight 1.15x cap on low-power/mobile GPUs!
-    const maxDpr = this.isPortrait ? 1.15 : this.isLowPower ? 1.2 : 1.75;
-    const maxPxW = this.isPortrait ? 960 : this.isLowPower ? 1440 : 2560;
+    // Crisp Retina DPR across desktop, vertical monitors & mobile phones (never drops to muddy 1.15x pixels!)
+    const maxDpr = this.isPortrait ? 1.65 : this.isLowPower ? 1.35 : 1.75;
+    const maxPxW = this.isPortrait ? 1280 : this.isLowPower ? 1600 : 2560;
     const scale = Math.min(rawDpr, maxDpr, maxPxW / w);
     this.renderer.setPixelRatio(scale);
     this.renderer.setSize(w, h, false);
@@ -2238,9 +2291,8 @@ export class AnimeStudioStage {
       this.arrowRightGroup.visible = false;
     }
 
-    // Smart adaptive frame pacing across desktop, vertical screens & mobile phones (ZERO visual change!):
-    // - High-refresh displays (>75Hz, including 120Hz phones & 144Hz/240Hz vertical/desktop monitors): cap settled background to ~60Hz
-    // - Mobile / low-power GPUs when settled (slow ambient fog only): pace background to ~30Hz while Live2D stays smooth!
+    // Smart high-refresh pacing: on >80Hz displays (120Hz phones, 144Hz/240Hz monitors), cap calm idle backdrop to ~60Hz;
+    // 60Hz phones & desktops ALWAYS stay at smooth native 60fps (never halve to 30fps after loading!)
     const isCalmIdle =
       st.settled &&
       !hasActiveRipple &&
@@ -2251,13 +2303,8 @@ export class AnimeStudioStage {
       Math.abs(this.typeSmoothAlpha - this.typeTargetAlpha) < 0.01 &&
       this.smoothHoverL < 0.01 &&
       this.smoothHoverR < 0.01;
-    if (isCalmIdle) {
-      if ((this.isLowPower || this.isPortrait) && this.smoothDt < 0.024 && (this.frameIdx & 1) === 1) {
-        return this.capsuleBounds;
-      }
-      if (this.smoothDt < 0.0132 && (this.frameIdx & 1) === 1) {
-        return this.capsuleBounds;
-      }
+    if (isCalmIdle && this.smoothDt < 0.0125 && (this.frameIdx & 1) === 1) {
+      return this.capsuleBounds;
     }
 
     const colDamp = 1 - Math.exp(-st.dt * 11.5);
@@ -2301,7 +2348,7 @@ export class AnimeStudioStage {
       (tu.uRectEn.value as THREE.Vector4).set(wings.en[0], wings.en[1], wings.en[2], wings.en[3]);
       (tu.uRectJp.value as THREE.Vector4).set(wings.jp[0], wings.jp[1], wings.jp[2], wings.jp[3]);
       tu.uWingMode.value = this.isPortrait ? 0.0 : 1.0;
-      tu.uLowPower.value = this.isLowPower || this.isPortrait ? 1.0 : 0.0;
+      tu.uLowPower.value = 0.0;
       tu.uOuterPadX.value = wings.padX;
       tu.uOuterPadY.value = wings.padY;
       tu.uTime.value = st.time;

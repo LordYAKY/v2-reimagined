@@ -643,7 +643,7 @@ export class AtelierLive2DManager {
     this.dpr = this.computeLive2dDpr();
     this.silhouetteFilter = Filter.from({
       gl: { vertex: defaultFilterVert, fragment: PREDEBUT_SILHOUETTE_FRAG },
-      resolution: Math.min(this.dpr, 1.0),
+      resolution: this.dpr,
       antialias: 'off',
       resources: {
         silUniforms: {
@@ -657,7 +657,7 @@ export class AtelierLive2DManager {
     });
     this.frontCapsuleFilter = Filter.from({
       gl: { vertex: defaultFilterVert, fragment: FRONT_CAPSULE_FRAG },
-      resolution: Math.min(this.dpr, 1.0),
+      resolution: this.dpr,
       antialias: 'off',
       resources: {
         frontUniforms: {
@@ -818,6 +818,8 @@ export class AtelierLive2DManager {
     if (!this.pixiApp?.renderer) return;
     this.dpr = this.computeLive2dDpr();
     this.pixiApp.renderer.resolution = this.dpr;
+    this.silhouetteFilter.resolution = this.dpr;
+    this.frontCapsuleFilter.resolution = this.dpr;
     this.pixiApp.renderer.resize(window.innerWidth, window.innerHeight);
     if (this.mainLayer) {
       this.mainLayer.filterArea = new Rectangle(0, 0, window.innerWidth, window.innerHeight);
@@ -1694,8 +1696,8 @@ export class AtelierLive2DManager {
     const W = Math.max(1, window.innerWidth);
     const H = Math.max(1, window.innerHeight);
     // Larger commanding full-body hero presence with strict top/bottom safe caps so tall rigs never clip!
-    let standHeadFrac = portrait ? 0.068 : 0.056;
-    let standFeetFrac = portrait ? 0.772 : 0.942;
+    let standHeadFrac = portrait ? 0.115 : 0.056;
+    let standFeetFrac = portrait ? 0.725 : 0.942;
 
     // Smooth zero-overlap directional slide-in & fade for the incoming model
     const fadeRate = this.reduceMotion ? 40 : 10.5;
@@ -1856,12 +1858,13 @@ export class AtelierLive2DManager {
         const allowMobZoom = SITE_CONFIG.mobile?.expressionZoom !== false;
 
         const wideDeskTrim = !portrait && activeSlot.widthAspect > 0.90 ? clamp(0.90 / activeSlot.widthAspect, 0.80, 1.0) : 1.0;
+        const isPortraitForm = portrait && Math.abs(opts.smoothStage - 1) < 0.35;
         const baseZoom = portrait
-          ? 1.44 * mobScale
+          ? (isPortraitForm ? 1.50 : 1.42) * mobScale
           : lerp(2.22, 1.82, Math.min(1, Math.abs(opts.smoothStage - 1))) * wideDeskTrim;
         const baseScalePx = activeSlot.baseScale * baseZoom;
         const baseX = this.getSlotModelX(activeSlot, W * (portrait ? 0.50 : deskTargetXFrac) + this.slotSlidePx, baseScalePx);
-        const baseHeadY = portrait ? H * ((hasDuoRail ? 0.092 : 0.074) + mobOffY) : H * 0.082;
+        const baseHeadY = portrait ? H * ((hasDuoRail ? 0.088 : isPortraitForm ? 0.066 : 0.072) + mobOffY) : H * 0.082;
         const baseY = this.getSlotModelYForHead(activeSlot, baseHeadY, baseScalePx);
 
         const wantExpZoom =
@@ -1894,16 +1897,16 @@ export class AtelierLive2DManager {
           // Dimensionally exact screen-space mesh span (fixes prior raw-4096/8192 Cubism unit mismatch!)
           const spanAtBasePx = Math.max(20, this.focusSpan * activeSlot.baseScale);
           const targetZoomF = portrait
-            ? clamp((H * 0.36) / spanAtBasePx, 1.80, 3.85)
+            ? clamp((H * 0.34) / spanAtBasePx, 1.72, 3.40)
             : clamp((H * 0.50) / spanAtBasePx, 1.78, 5.15) * wideDeskTrim;
           const targetScalePx = activeSlot.baseScale * targetZoomF;
           const blendedScale = Math.exp(lerp(Math.log(Math.max(1e-5, baseScalePx)), Math.log(Math.max(1e-5, targetScalePx)), this.expZoomBlend));
           const focalX = W * (portrait ? 0.50 : leftAnchor);
-          const focalY = H * (portrait ? 0.29 : 0.48);
+          const focalY = H * (portrait ? 0.315 : 0.48);
           const headOffsetY = (activeSlot.headTopFrac - 0.20) * (activeSlot.origHeight * blendedScale);
           const rawZoomY = focalY - this.focusLY * blendedScale;
           // Prevent tiny upper-hat meshes from pushing the top of the model's head way down below viewport top
-          const clampedZoomY = Math.min(rawZoomY, H * 0.28 - headOffsetY);
+          const clampedZoomY = Math.min(rawZoomY, H * (portrait ? 0.24 : 0.28) - headOffsetY);
           const zoomX = focalX - this.focusLX * blendedScale;
           const px = lerp(baseX, zoomX, this.expZoomBlend);
           const py = lerp(baseY, clampedZoomY, this.expZoomBlend);
@@ -1926,8 +1929,7 @@ export class AtelierLive2DManager {
     const dtMs = opts.dt * 1000;
     this.cubismDtAccum += dtMs;
     const isHighRefresh = this.smoothDt < 0.0125;
-    const minInterval =
-      (portrait && activeSlot.isHeavyRig) || isHighRefresh || (isLowPowerDevice && activeSlot.isHeavyRig) ? 15.5 : 0;
+    const minInterval = isHighRefresh ? 15.0 : 0;
     let cubismUpdated = false;
     if (wasHidden || minInterval <= 0 || this.cubismDtAccum >= minInterval) {
       const step = Math.min(80, this.cubismDtAccum);

@@ -1363,7 +1363,7 @@ function renderCountdownUnitsHtml(parts = getCountdownParts()): string {
 function syncPredebutTimerPlacement(forcePaint = false): void {
   const portrait = isPortraitViewport();
   const hideOnForm = !isHubView() && targetStage === 1; // FORM already shows the huge hero inline countdown
-  const inlineHubHeader = !portrait && isHubView() && targetStage > 0; // Broadcast & Agency host countdown right inside their header!
+  const inlineHubHeader = isHubView() && targetStage > 0; // Broadcast & Agency host countdown right inside their header!
   const hideOnCinema = inlineVideoExpanded;
   const showOverlay = activePhase === 'predebut' && !hideOnForm && !inlineHubHeader && !hideOnCinema;
 
@@ -4339,20 +4339,23 @@ function renderOrbitalArc(): void {
 
   if (portrait) {
     stageRenderer.setArcLayout(0, 0, false);
-    const cy = H * 0.43;
-    const rxRail = Math.min(W * 0.45, 212);
-    const ryRail = Math.min(H * 0.305, 260);
-    const thick = Math.max(48, Math.min(64, Math.round(Math.min(W * 0.14, H * 0.082))));
-    const railGap = 5;
-    const spread = 1.02;
+    const thick = Math.max(42, Math.min(58, Math.round(Math.min(W * 0.125, H * 0.070))));
+    const railGap = 4.5;
+    const spread = 1.24;
+    const sideMargin = Math.max(14, W * 0.045);
+    const maxRxRail = (W * 0.5 - sideMargin) / Math.sin(spread) - (thick + railGap + 4);
+    const rxRail = Math.max(82, Math.min(maxRxRail, Math.min(W * 0.37, 176)));
+    const ryRail = Math.min(H * 0.275, Math.max(rxRail * 1.38, 165));
+    const arcBottomY = H - Math.max(108, H * 0.135);
+    const cy = arcBottomY - (ryRail + railGap + thick);
     const toAngle = (u: number) => Math.PI * 0.5 - u;
 
-    const spine = buildTaperedSpine(cx, cy, rxRail, ryRail, -spread - 0.10, spread + 0.10, toAngle, 2.4, 0.4, 44);
+    const spine = buildTaperedSpine(cx, cy, rxRail, ryRail, -spread - 0.10, spread + 0.10, toAngle, 2.4, 0.4, 48);
     backSvgParts.push(`<path class="v2-arc-rail-glow" d="${spine.centerD}" />`);
     backSvgParts.push(`<path class="v2-arc-spine" d="${spine.fillD}" />`);
 
     const lut = makeArcLut(cx, cy, rxRail, ryRail, railGap, -spread, spread, toAngle);
-    const gapPx = 6;
+    const gapPx = 5;
     const slotLen = (lut.totalLen - gapPx * (MAX_PER_SIDE - 1)) / MAX_PER_SIDE;
 
     for (let slotIdx = 0; slotIdx < MAX_PER_SIDE; slotIdx++) {
@@ -4857,11 +4860,14 @@ function renderTopBar(): void {
         { label: 'LINKS', stage: 3 }
       ];
 
+  topnavEl.classList.toggle('has-back', !isHubView() && activeMode === 'agency');
   topnavEl.innerHTML = navItems
-    .map(
-      (it) =>
-        `<button type="button" class="v2-nav-btn v2-aura-btn ${it.isBack ? 'is-back' : ''} ${!it.isBack && targetStage === it.stage ? 'is-active' : ''}" data-nav-stage="${it.stage}"><span class="v2-aura-label">${esc(it.label)}</span></button>`
-    )
+    .map((it) => {
+      const innerLabel = it.isBack
+        ? `<span class="v2-back-arrow" aria-hidden="true">←</span><span class="v2-back-prefix">ALL </span>TALENTS`
+        : esc(it.label);
+      return `<button type="button" class="v2-nav-btn v2-aura-btn ${it.isBack ? 'is-back' : ''} ${!it.isBack && targetStage === it.stage ? 'is-active' : ''}" data-nav-stage="${it.stage}"><span class="v2-aura-label">${innerLabel}</span></button>`;
+    })
     .join('');
   registerAuraElements(creatorEl);
   registerAuraElements(topnavEl);
@@ -6012,18 +6018,22 @@ function renderStageUi(animateSwitch = false): void {
 
   const isRightCol = !portrait && !isHubView() && (targetStage === 1 || targetStage === 3);
   const hasRail = !portrait && activeMode === 'duo' && !isHubView();
-  const isWide = !portrait && isHubView() && targetStage > 0;
+  const isHubSheet = isHubView() && targetStage > 0;
+  const isWide = !portrait && isHubSheet;
+  const isFormStage = !isHubView() && targetStage === 1;
 
   stageUiEl.classList.remove('is-picker');
   stageUiEl.classList.toggle('is-right', isRightCol);
   stageUiEl.classList.toggle('has-rail', isRightCol && hasRail);
   stageUiEl.classList.toggle('is-wide', isWide);
+  stageUiEl.classList.toggle('is-hub', isHubSheet);
+  stageUiEl.classList.toggle('is-form-stage', isFormStage);
 
   const paint = () => {
     activeCalCanvas = null;
     if (isHubView()) {
       const hubTimerSlot =
-        activePhase === 'predebut' && !portrait
+        activePhase === 'predebut'
           ? `<div class="v2-hub-inline-timer" id="v2-hub-inline-timer"><span class="v2-bg-timer-kicker">DEBUT COUNTDOWN</span>${renderCountdownUnitsHtml(getCountdownParts())}</div>`
           : '';
 
@@ -6536,11 +6546,16 @@ function goToStage(next: number): void {
     stopVoiceCue();
   }
   targetStage = clamped;
+  // Snap smoothStage cleanly when entering/leaving Agency Hub Stage 0 so the TALENTS model never lingers half-faded behind Broadcast/Agency!
+  if (isHubView() && (prevStage === 0 || clamped === 0)) {
+    smoothStage = clamped;
+  }
   const standNow = isAgencyStandView() ? 1 : 0;
   stageRenderer.snapStageTransition(standNow, standNow);
   renderTopBar();
   renderRosterStrip();
   renderStageUi(false);
+  stageUiEl.scrollTop = 0;
   syncPredebutTimerPlacement(true);
 }
 
@@ -6988,6 +7003,8 @@ window.addEventListener('resize', () => {
   stageRenderer.resize(window.innerWidth, window.innerHeight);
   live2d.resize();
   bgNeedsOnePaint = true;
+  renderTopBar();
+  renderRosterStrip();
   renderStageUi(false);
   syncPredebutTimerPlacement(false);
   syncUiSheetCutout();
@@ -7167,8 +7184,8 @@ function tick(now: number): void {
     : {
         charCenterX: isHubView() ? 0.5 : 0.67,
         charCenterY: 0.47,
-        standHeadFrac: portraitNow ? 0.068 : 0.056,
-        standFeetFrac: portraitNow ? 0.772 : 0.942,
+        standHeadFrac: portraitNow ? 0.115 : 0.056,
+        standFeetFrac: portraitNow ? 0.725 : 0.942,
         floatNorm: 0,
         visible: false
       };

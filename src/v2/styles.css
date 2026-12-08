@@ -1402,6 +1402,10 @@ textarea,
   background: color-mix(in srgb, var(--accent-a) 14%, rgba(16, 18, 34, 0.44));
 }
 
+.v2-back-arrow {
+  display: none;
+}
+
 @keyframes v2BlockIn {
   from {
     opacity: 0;
@@ -5267,29 +5271,59 @@ textarea,
   .v2-open-profile {
     left: 50%;
     right: auto;
-    bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
-    padding: 11px 28px;
-    font-size: 18px;
+    padding: 9px 24px;
+    font-size: 16px;
   }
 
   .v2-open-profile:hover { transform: translate3d(-50%, -2px, 0) scale(1.03); }
   .v2-open-profile:active { transform: translate3d(-50%, 0, 0) scale(0.95); }
 
-  .v2-topbar { padding: 10px 14px; }
+  .v2-topbar {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
   .v2-credit { display: none; }
   .v2-topnav {
     width: 100%;
+    max-width: 100%;
     justify-content: space-between;
-    gap: 6px;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .v2-topnav.has-back {
+    gap: 3px;
   }
 
   .v2-nav-btn {
-    padding: 7px 13px;
-    font-size: 15.5px;
-    letter-spacing: 0.12em;
+    padding: 6px clamp(7px, 2.2vw, 12px);
+    font-size: clamp(11.5px, 3.2vw, 15px);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
+  .v2-topnav.has-back .v2-nav-btn {
+    padding: 6px clamp(5px, 1.65vw, 10px);
+    font-size: clamp(10.5px, 2.85vw, 14px);
+    letter-spacing: 0.05em;
+  }
+
+  .v2-back-prefix {
+    display: none;
+  }
+
+  .v2-back-arrow {
+    display: inline;
+    margin-right: 3px;
+  }
+
+  /* Portrait character stages (PROFILE, MEDIA, LINKS): crisp rounded bottom sheet leaving the upper half clear for the Live2D model! */
   .v2-stage-ui,
   .v2-stage-ui.is-right,
   .v2-stage-ui.is-right.has-rail,
@@ -5299,14 +5333,76 @@ textarea,
     left: 0;
     right: 0;
     width: 100%;
-    max-height: min(58dvh, 510px);
+    max-height: min(48dvh, 420px);
     transform: translate3d(0, 0, 0);
-    padding: 28px 22px calc(58px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(180deg, transparent 0%, rgba(7, 8, 13, 0.84) 16%, rgba(7, 8, 13, 0.96) 40%);
-    gap: 12px;
+    border-radius: 22px 22px 0 0;
+    border-top: 1px solid color-mix(in srgb, var(--accent-warm) 18%, rgba(255, 255, 255, 0.12));
+    padding: 16px 18px calc(58px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(10, 12, 24, 0.88) 0%, rgba(7, 8, 15, 0.96) 28%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 -16px 42px rgba(2, 3, 10, 0.62);
+    gap: 10px;
   }
 
-  .v2-stage-ui.is-compact-deck { max-height: min(48dvh, 420px); }
+  .v2-stage-ui.is-compact-deck { max-height: min(42dvh, 360px); }
+
+  /* Portrait FORM / Expressions: ultra-compact lower deck so the Live2D model stays fully visible while tapping expressions! */
+  .v2-stage-ui.is-form-stage {
+    max-height: min(38dvh, 320px);
+    padding: 12px 16px calc(54px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  .v2-stage-ui.is-form-stage .v2-kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+  }
+
+  .v2-stage-ui.is-form-stage .v2-title,
+  .v2-stage-ui.is-form-stage .v2-title-plate {
+    font-size: clamp(22px, 6vw, 28px);
+  }
+
+  .v2-stage-ui.is-form-stage .v2-exp-groups {
+    gap: 10px;
+  }
+
+  .v2-stage-ui.is-form-stage .v2-exp-cat {
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+
+  .v2-stage-ui.is-form-stage .v2-exp-grid {
+    gap: 6px 7px;
+  }
+
+  .v2-stage-ui.is-form-stage .v2-exp-btn {
+    padding: 6px 12px;
+    font-size: clamp(12.5px, 3.4vw, 15px);
+    letter-spacing: 0.05em;
+  }
+
+  .v2-stage-ui.is-form-stage .v2-reset-exp-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  /* Portrait & vertical-screen Agency Hub (BROADCAST & AGENCY before picking a talent): starts cleanly right below topbar with ZERO empty gap! */
+  .v2-stage-ui.is-hub {
+    top: calc(54px + env(safe-area-inset-top, 0px));
+    bottom: 0;
+    max-height: none;
+    border-radius: 0;
+    border-top: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 16px clamp(16px, 4.5vw, 28px) calc(64px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(7, 8, 14, 0.34) 0%, rgba(7, 8, 14, 0.72) 22%, rgba(7, 8, 14, 0.92) 100%);
+    gap: 14px;
+  }
+
   .v2-stage-ui.is-switching {
     opacity: 0;
     transform: translate3d(0, 10px, 0);
@@ -5331,7 +5427,7 @@ textarea,
   }
 
   .v2-hub-inline-timer {
-    display: none;
+    align-items: flex-start;
   }
 
   .v2-bcast-aud-card {
@@ -5361,13 +5457,13 @@ textarea,
   .v2-title.is-profile-name,
   .v2-hub-title,
   .v2-title-plate.v2-hub-title {
-    font-size: clamp(42px, 11.2vw, 66px);
+    font-size: clamp(28px, 7.6vw, 44px);
   }
   .v2-native-inline {
-    font-size: clamp(22px, 6.2vw, 34px);
+    font-size: clamp(17px, 4.6vw, 24px);
   }
   .v2-pv-title {
-    font-size: clamp(22px, 6.2vw, 34px);
+    font-size: clamp(18px, 5.2vw, 26px);
   }
   .v2-theater-aperture {
     width: 64px;
