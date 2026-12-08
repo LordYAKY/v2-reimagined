@@ -80,6 +80,7 @@ uniform vec3 uAccentA;
 uniform vec3 uAccentB;
 uniform vec3 uAccentWarm;
 uniform float uMotionScale;
+uniform float uFastMode;
 
 out vec4 fragColor;
 
@@ -89,18 +90,20 @@ float hash12(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-// Fast silky 3-layer curl-wave field
+// Fast silky curl-wave field (2 crisp octaves on mobile GPUs to prevent thermal throttling, 3 on desktop)
 float animeFlow(vec2 p, float t) {
   float v = 0.0;
   float a = 0.55;
   mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  int octs = uFastMode > 0.5 ? 2 : 3;
   for (int i = 0; i < 3; i++) {
+    if (i >= octs) break;
     vec2 q = p + vec2(sin(p.y * 1.4 - t * 0.72), cos(p.x * 1.2 + t * 0.48)) * 0.44;
     v += a * (0.5 + 0.5 * sin(q.x * 2.0 + sin(q.y * 1.75 - t * 0.98)));
     p = rot * p * 1.82 + vec2(0.0, -t * 0.38);
     a *= 0.48;
   }
-  return v;
+  return uFastMode > 0.5 ? v * 1.14 : v;
 }
 
 // Unified 45° Japanese screentone that organically morphs dots -> crisp 4-point anime ink diamonds on energy crests!
@@ -1368,7 +1371,8 @@ export class AnimeStudioStage {
         uAccentA: { value: this.colA.clone() },
         uAccentB: { value: this.colB.clone() },
         uAccentWarm: { value: this.colWarm.clone() },
-        uMotionScale: { value: this.reduceMotion ? 0.15 : 1.0 }
+        uMotionScale: { value: this.reduceMotion ? 0.15 : 1.0 },
+        uFastMode: { value: this.isTouchMobile ? 1.0 : 0.0 }
       }
     });
     this.bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.bgMat));
@@ -2216,15 +2220,16 @@ export class AnimeStudioStage {
     this.viewH = h;
     this.isPortrait = w <= 860 || h > w * 1.08;
     const rawDpr = window.devicePixelRatio || 1;
-    // Crisp Retina DPR across desktop, vertical monitors & mobile phones (never drops to muddy 1.15x pixels!)
-    const maxDpr = this.isPortrait ? 1.65 : this.isLowPower ? 1.35 : 1.75;
-    const maxPxW = this.isPortrait ? 1280 : this.isLowPower ? 1600 : 2560;
+    // Balanced Retina DPR: sharp on phones without saturating mobile GPU fill-rate & triggering thermal throttling!
+    const maxDpr = this.isPortrait ? (this.isTouchMobile ? 1.32 : 1.55) : this.isLowPower ? 1.3 : 1.75;
+    const maxPxW = this.isPortrait ? 1120 : this.isLowPower ? 1600 : 2560;
     const scale = Math.min(rawDpr, maxDpr, maxPxW / w);
     this.renderer.setPixelRatio(scale);
     this.renderer.setSize(w, h, false);
     this.perspCam.aspect = w / h;
     this.perspCam.updateProjectionMatrix();
     (this.bgMat.uniforms.uResolution.value as THREE.Vector2).set(w * scale, h * scale);
+    this.bgMat.uniforms.uFastMode.value = this.isTouchMobile || this.isPortrait ? 1.0 : 0.0;
     (this.typeMat.uniforms.uResolution.value as THREE.Vector2).set(w * scale, h * scale);
     this.lastHeadFrac = -1;
     this.lastFeetFrac = -1;

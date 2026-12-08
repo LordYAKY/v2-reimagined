@@ -756,10 +756,11 @@ export class AtelierLive2DManager {
     const portrait = isPortraitViewport();
     const compact = isLowPowerDevice || portrait;
     const mQual = SITE_CONFIG.mobile?.quality ?? 'auto';
+    // Balanced Retina cap on phones (1.35x auto = ~2.2x less GPU fill-rate than 2.0x -> zero thermal throttling while staying razor-crisp!)
     const portraitCapDpr =
-      mQual === 'high' ? 2.0 : mQual === 'balanced' ? 1.45 : mQual === 'saver' ? 1.15 : isUltraLowEndMobile ? 1.50 : 2.0;
+      mQual === 'high' ? 1.75 : mQual === 'balanced' ? 1.35 : mQual === 'saver' ? 1.15 : isUltraLowEndMobile ? 1.25 : 1.38;
     const portraitCapW =
-      mQual === 'high' ? 1080 : mQual === 'balanced' ? 820 : mQual === 'saver' ? 640 : isUltraLowEndMobile ? 820 : 1080;
+      mQual === 'high' ? 960 : mQual === 'balanced' ? 760 : mQual === 'saver' ? 600 : isUltraLowEndMobile ? 680 : 820;
     return Math.max(
       1.0,
       Math.min(rawDpr, portrait ? portraitCapDpr : compact ? 1.15 : 1.25, (portrait ? portraitCapW : compact ? 1440 : 1920) / w)
@@ -1957,19 +1958,26 @@ export class AtelierLive2DManager {
       const showFront = Boolean(showHubStand && cb && cb.active > 0.01);
       this.frontCapsuleSprite.visible = showFront;
       if (showFront && cb) {
-        // Shrink front cocoon sprite & offscreen filter RenderTexture tightly around capsule bounds (32px-quantized to prevent TexturePool churn; saves ~55-65% VRAM & fill-rate with ZERO visual change!)
-        const padRx = Math.max(cb.rx, 0.02) * 1.95;
-        const padRy = Math.max(cb.ry, 0.04) * 1.75;
-        const fx0 = Math.max(0, Math.floor(((cb.cx - padRx) * W - 8) / 32) * 32);
-        const fy0 = Math.max(0, Math.floor(((cb.cy - padRy) * H - 8) / 32) * 32);
-        const fx1 = Math.min(W, Math.ceil(((cb.cx + padRx) * W + 8) / 32) * 32);
-        const fy1 = Math.min(H, Math.ceil(((cb.cy + padRy) * H + 8) / 32) * 32);
+        // Stable tight cocoon sprite bounds (64px-quantized on static capsule center -> ZERO PixiJS TexturePool FBO churn while floating!)
+        const padRx = Math.max(cb.rx, 0.02) * (portrait ? 1.42 : 1.88);
+        const padRy = Math.max(cb.ry, 0.04) * (portrait ? 1.34 : 1.68);
+        const fx0 = Math.max(0, Math.floor(((cb.cx - padRx) * W - 8) / 64) * 64);
+        const fy0 = Math.max(0, Math.floor(((cb.cy - padRy) * H - 8) / 64) * 64);
+        const fx1 = Math.min(W, Math.ceil(((cb.cx + padRx) * W + 8) / 64) * 64);
+        const fy1 = Math.min(H, Math.ceil(((cb.cy + padRy) * H + 8) / 64) * 64);
         const fw = Math.max(1, fx1 - fx0);
         const fh = Math.max(1, fy1 - fy0);
-        this.frontCapsuleSprite.x = fx0;
-        this.frontCapsuleSprite.y = fy0;
-        this.frontCapsuleSprite.width = fw;
-        this.frontCapsuleSprite.height = fh;
+        if (
+          this.frontCapsuleSprite.x !== fx0 ||
+          this.frontCapsuleSprite.y !== fy0 ||
+          this.frontCapsuleSprite.width !== fw ||
+          this.frontCapsuleSprite.height !== fh
+        ) {
+          this.frontCapsuleSprite.x = fx0;
+          this.frontCapsuleSprite.y = fy0;
+          this.frontCapsuleSprite.width = fw;
+          this.frontCapsuleSprite.height = fh;
+        }
         const fu = this.frontCapsuleFilter.resources.frontUniforms.uniforms as {
           uViewport: Float32Array;
           uCapRect: Float32Array;

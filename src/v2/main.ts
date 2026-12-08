@@ -303,8 +303,9 @@ let auraIdleDtAccum = 0;
 
 function stepAuraElements(dt: number, nowMs: number): void {
   if (reduceMotion) return;
+  const isTouchPhone = isLowPowerDevice && isPortraitViewport();
   auraIdleDtAccum += dt;
-  const doIdleTick = nowMs - auraIdleLastMs >= 33;
+  const doIdleTick = nowMs - auraIdleLastMs >= (isTouchPhone ? 66 : 33);
   const idleDt = doIdleTick ? auraIdleDtAccum : 0;
   if (doIdleTick) {
     auraIdleLastMs = nowMs;
@@ -326,6 +327,8 @@ function stepAuraElements(dt: number, nowMs: number): void {
       el.classList.contains('is-primary') ||
       el.classList.contains('is-playing') ||
       isTheater;
+    // On phones, skip idle CSS custom-property mutations on non-active pods/buttons (eliminates continuous DOM style-recalc + GPU thermal buildup!)
+    if (isTouchPhone && !st.hovered && !isHot) continue;
     const fastTrack = st.hovered || st.speed > 55;
     if (!fastTrack && !doIdleTick) continue;
     const stepDt = fastTrack ? dt : idleDt;
@@ -3655,6 +3658,43 @@ function renderAnimeCalendarHtml(
 
   const detailHtml = renderCompactDayDetailHtml(items, defaultDay);
 
+  // Vertical day-by-day broadcast agenda used strictly on portrait/phone viewports (full readable titles, zero cramped horizontal strips!)
+  const mobAgendaHtml = days
+    .map((d) => {
+      const list = byDay.get(d.key) ?? [];
+      const isRest = list.length === 0;
+      const hasSpecial = list.some((e) => e.isSpecial);
+      const headInner = `
+        <span class="v2-cal-day-name-wrap">
+          <span class="v2-cal-day-en">${esc(d.key)}</span>
+          <span class="v2-cal-day-jp">${esc(d.jp)}</span>
+        </span>
+        <span class="v2-cal-day-num">${esc(d.dateNum)}</span>
+      `;
+      const headHtml = isRest
+        ? `<div class="v2-cal-day-head">${headInner}</div>`
+        : `<button type="button" class="v2-cal-day-head is-clickable" data-cal-day-open="${esc(d.key)}" title="Open ${esc(d.full)} streams (${list.length})">${headInner}</button>`;
+      const body = isRest
+        ? `<div class="v2-cal-rest-mark"><span class="v2-cal-rest-kanji">休</span><span class="v2-cal-rest-lbl">DAY OFF</span></div>`
+        : `<div class="v2-cal-slots">${list
+            .map(
+              (ev) => `<button type="button" class="v2-cal-event ${ev.isSpecial ? 'is-special' : ''}" data-cal-ev="${esc(ev.key)}" style="--ev-a:${esc(ev.accentA)};--ev-warm:${esc(ev.accentWarm)}" aria-haspopup="dialog">
+                <span class="v2-cal-ev-top">
+                  <span class="v2-cal-ev-time">${ev.isSpecial ? starSvg : ''}${esc(ev.localTimeLabel)}</span>
+                  <span class="v2-cal-ev-who">${ev.isSpecial ? esc(ev.specialBadge) : esc(ev.category)}</span>
+                </span>
+                <span class="v2-cal-ev-show">${esc(ev.show)}</span>
+              </button>`
+            )
+            .join('')}</div>`;
+      return `<div class="v2-cal-day ${d.isToday ? 'is-today' : ''} ${isRest ? 'is-rest' : ''} ${hasSpecial ? 'has-special' : ''}">
+        ${d.isToday ? '<div class="v2-cal-day-crown" aria-hidden="true"><span>TODAY</span><span class="v2-cal-crown-jp">今日</span></div>' : ''}
+        ${headHtml}
+        ${body}
+      </div>`;
+    })
+    .join('');
+
   return `<section class="v2-cal-wrap is-compact" data-v2-cal data-today-col="${todayIdx}" data-special-cols="${esc(specialCols)}" aria-label="Weekly stream calendar">
     <canvas class="v2-cal-shader" aria-hidden="true"></canvas>
     <div class="v2-cal-inner">
@@ -3667,6 +3707,7 @@ function renderAnimeCalendarHtml(
       </div>
       <div class="v2-cal-strip">${stripHtml}</div>
       <div class="v2-cal-compact-detail" data-cal-compact-detail>${detailHtml}</div>
+      <div class="v2-cal-mob-agenda">${mobAgendaHtml}</div>
     </div>
   </section>`;
 }
@@ -4864,7 +4905,7 @@ function renderTopBar(): void {
   topnavEl.innerHTML = navItems
     .map((it) => {
       const innerLabel = it.isBack
-        ? `<span class="v2-back-arrow" aria-hidden="true">←</span><span class="v2-back-prefix">ALL </span>TALENTS`
+        ? `<span class="v2-back-prefix">ALL </span>TALENTS`
         : esc(it.label);
       return `<button type="button" class="v2-nav-btn v2-aura-btn ${it.isBack ? 'is-back' : ''} ${!it.isBack && targetStage === it.stage ? 'is-active' : ''}" data-nav-stage="${it.stage}"><span class="v2-aura-label">${innerLabel}</span></button>`;
     })
@@ -6438,7 +6479,8 @@ function renderStageUi(animateSwitch = false): void {
     } else if (targetStage === 2) {
       const media = activeMode === 'duo' ? SITE_CONFIG.duo.media : curP.media;
       const sched: ScheduleItem[] = activeMode === 'duo' ? SITE_CONFIG.duo.schedule : curP.schedule;
-      const theaterHtml = renderInlineTheaterHtml(media, 'DEBUT TEASER');
+      // On phones/portrait, open the video in the clean full-width Cinema Modal so it never gets cut inside the bottom sheet!
+      const theaterHtml = renderInlineTheaterHtml(media, 'DEBUT TEASER', portrait);
       const cuesList = (media.voiceCues ?? []) as Array<{ id: string; label: string; audioUrl?: string; icon?: string }>;
       const cuesCls = cuesList.length >= 7 ? 'is-scroll' : cuesList.length >= 5 ? 'is-many' : cuesList.length === 4 ? 'is-4' : '';
       const cuesHtml =
@@ -6489,7 +6531,7 @@ function renderStageUi(animateSwitch = false): void {
         ${cuesHtml}
         ${calHtml}
       `;
-      wireInlineTheater();
+      wireInlineTheater(stageUiEl, portrait ? { media, defaultTitle: 'DEBUT TEASER' } : undefined);
       if (showSchedNow) {
         wireAnimeCalendar(calItems);
       } else {

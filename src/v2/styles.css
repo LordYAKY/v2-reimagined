@@ -1402,10 +1402,6 @@ textarea,
   background: color-mix(in srgb, var(--accent-a) 14%, rgba(16, 18, 34, 0.44));
 }
 
-.v2-back-arrow {
-  display: none;
-}
-
 @keyframes v2BlockIn {
   from {
     opacity: 0;
@@ -1456,6 +1452,7 @@ textarea,
 }
 
 .v2-stage-ui::-webkit-scrollbar { display: none; }
+.v2-stage-ui > * { flex-shrink: 0; }
 
 .v2-stage-ui.is-right {
   left: auto;
@@ -4320,6 +4317,10 @@ textarea,
   padding-top: 9px;
 }
 
+.v2-cal-mob-agenda {
+  display: none;
+}
+
 .v2-cal-pill-day {
   position: relative;
   appearance: none;
@@ -5318,11 +5319,6 @@ textarea,
     display: none;
   }
 
-  .v2-back-arrow {
-    display: inline;
-    margin-right: 3px;
-  }
-
   /* Portrait character stages (PROFILE, MEDIA, LINKS): crisp rounded bottom sheet leaving the upper half clear for the Live2D model! */
   .v2-stage-ui,
   .v2-stage-ui.is-right,
@@ -5333,16 +5329,17 @@ textarea,
     left: 0;
     right: 0;
     width: 100%;
-    max-height: min(48dvh, 420px);
+    max-height: min(49dvh, 430px);
     transform: translate3d(0, 0, 0);
     border-radius: 22px 22px 0 0;
     border-top: 1px solid color-mix(in srgb, var(--accent-warm) 18%, rgba(255, 255, 255, 0.12));
-    padding: 16px 18px calc(58px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(180deg, rgba(10, 12, 24, 0.88) 0%, rgba(7, 8, 15, 0.96) 28%);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 -16px 42px rgba(2, 3, 10, 0.62);
-    gap: 10px;
+    padding: 16px 16px calc(74px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(10, 12, 24, 0.90) 0%, rgba(7, 8, 15, 0.97) 26%);
+    box-shadow: 0 -16px 42px rgba(2, 3, 10, 0.64);
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
   }
 
   .v2-stage-ui.is-compact-deck { max-height: min(42dvh, 360px); }
@@ -5435,13 +5432,162 @@ textarea,
     align-items: flex-start;
   }
 
-  .v2-cal-grid {
-    grid-template-columns: repeat(7, minmax(112px, 1fr));
+  /* Vertical Japanese Broadcast Agenda rework for phones (both Agency BROADCAST & Talent/Duo MEDIA!) */
+  .v2-cal-wrap,
+  .v2-cal-wrap.is-compact {
+    padding: 14px 12px;
+    border-radius: 18px 8px 18px 18px;
+  }
+
+  .v2-cal-bar {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .v2-cal-filters {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     padding-bottom: 2px;
   }
-  .v2-cal-grid::-webkit-scrollbar { display: none; }
+  .v2-cal-filters::-webkit-scrollbar { display: none; }
+
+  .v2-cal-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .v2-cal-strip,
+  .v2-cal-compact-detail,
+  .v2-cal-wrap:not(.is-compact) [data-cal-focus-slot] {
+    display: none;
+  }
+
+  .v2-cal-mob-agenda {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .v2-cal-day {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0 12px;
+    min-height: 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.028);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .v2-cal-day.is-today {
+    padding: 0 12px 11px;
+    border-radius: 3px 14px 14px 14px;
+    border-color: color-mix(in srgb, var(--accent-warm) 32%, var(--accent-a));
+  }
+
+  .v2-cal-day.is-today .v2-cal-day-crown {
+    grid-column: 1 / -1;
+    margin-left: -12px;
+    margin-bottom: 8px;
+    padding: 3px 18px 3px 12px;
+    font-size: 10px;
+  }
+
+  .v2-cal-day.is-rest {
+    padding: 7px 12px;
+    align-items: center;
+    background: rgba(4, 5, 11, 0.22);
+    border-color: rgba(255, 255, 255, 0.03);
+  }
+
+  .v2-cal-day.is-today.is-rest {
+    padding: 0 12px 9px;
+  }
+
+  .v2-cal-day-head {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    padding: 2px 10px 2px 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+  }
+
+  .v2-cal-day-en {
+    font-size: 15px;
+    letter-spacing: 0.08em;
+  }
+
+  .v2-cal-day-jp {
+    font-size: 11px;
+  }
+
+  .v2-cal-day-num {
+    font-size: 22px;
+    line-height: 1.05;
+  }
+
+  .v2-cal-slots {
+    gap: 7px;
+    justify-content: center;
+  }
+
+  .v2-cal-event {
+    padding: 9px 11px;
+    border-radius: 11px;
+    gap: 4px;
+  }
+
+  .v2-cal-ev-time {
+    font-size: 12.5px;
+  }
+
+  .v2-cal-ev-who {
+    font-size: 11px;
+  }
+
+  .v2-cal-ev-ava {
+    width: 17px;
+    height: 17px;
+  }
+
+  .v2-cal-ev-show {
+    font-size: 14px;
+    line-height: 1.24;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .v2-cal-rest-mark {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .v2-cal-rest-kanji {
+    font-size: 16px;
+  }
+
+  .v2-cal-rest-lbl {
+    font-size: 10.5px;
+    letter-spacing: 0.20em;
+  }
+
+  .v2-theater-poster {
+    min-height: 92px;
+    padding: 16px 18px;
+    gap: 14px;
+  }
 
   .v2-pillars-row {
     grid-template-columns: 1fr;
