@@ -583,16 +583,15 @@ void main() {
       );
       cresPulse = exp(-pow((cres.w - jpKnotS) * 4.0, 2.0)) * jpEnv;
       cresCol = mix(mix(uAccentA, uAccentB, 0.26), mix(uAccentWarm, vec3(1.0), 0.78), 0.44 + 0.56 * cresPulse);
-      // True 3D over/under interlock: one wing dips smoothly IN FRONT of lower serif, the other wraps BEHIND!
-      cresOver = smoothstep(0.36, 0.16, cres.w);
 
-      // BACK HALF of crescent & soft backlit eclipse corona (behind the solid kanji)
-      float backInk = max(cres.x * (1.0 - cresOver), cres.y * 0.54) * mJp;
-      float backGlow = cres.z * (0.28 + 0.24 * (1.0 - cresOver)) * mJp;
+      // Full orbital crescent stays strictly BEHIND the kanji and feathers cleanly where glyph ink meets it (ZERO letter clipping!)
+      float jpBehindFade = 1.0 - smoothstep(0.04, 0.50, aJp) * 0.72;
+      float backInk = max(cres.x, cres.y * 0.54) * mJp * jpBehindFade;
+      float backGlow = cres.z * 0.48 * mJp * (0.45 + 0.55 * jpBehindFade);
       if (backInk > 0.003 || backGlow > 0.003) {
         vec3 bgCol = mix(uAccentA, cresCol, clamp(backInk / max(backInk + backGlow, 1e-4), 0.0, 1.0));
         outRgb = bgCol;
-        outA = clamp(backInk * (0.58 + 0.36 * cresPulse + uAudioLevel * 0.12) + backGlow * 0.44, 0.0, 0.90);
+        outA = clamp(backInk * (0.64 + 0.34 * cresPulse + uAudioLevel * 0.12) + backGlow * 0.44, 0.0, 0.90);
       }
 
       // Delicate parallax 1px ghost-serif cel-contour echo peeking behind kanji near the crescent light (skipped on low-power GPUs)
@@ -642,10 +641,6 @@ void main() {
       vec3 jCol = mix(jBase, jMid, smoothstep(0.08, 0.60, diagLit));
       jCol = mix(jCol, jHigh, smoothstep(0.52, 0.98, diagLit) * 0.72);
 
-      // Soft cast shadow directly onto kanji stroke right where the front wing of the crescent passes OVER it!
-      float castSh = cres.z * cresOver * 0.58;
-      jCol *= (1.0 - castSh * 0.55);
-
       float rimKiss = cres.z * (0.45 + 0.75 * cresPulse);
       jCol += mix(uAccentWarm, vec3(1.0), 0.44) * (
         sweep * (0.13 + uAudioLevel * 0.14) +
@@ -660,18 +655,6 @@ void main() {
       float inv = 1.0 - jpAlpha;
       outRgb = (jCol * jpAlpha + outRgb * outA * inv) / max(jpAlpha + outA * inv, 1e-4);
       outA = jpAlpha + outA * inv;
-    }
-
-    // FRONT OVERLAP WING of the crescent gliding cleanly IN FRONT OF the lower kanji serif with pearlescent sheen!
-    if (uWingMode > 0.5 && jpMode > 0.5 && cresOver > 0.01) {
-      float frontInk = cres.x * cresOver * mJp;
-      if (frontInk > 0.004) {
-        float fA = clamp(frontInk * (0.76 + 0.22 * cresPulse), 0.0, 0.96);
-        vec3 fCol = mix(cresCol, vec3(1.0), 0.28 * aJp + 0.22 * cresPulse);
-        float inv = 1.0 - fA;
-        outRgb = (fCol * fA + outRgb * outA * inv) / max(fA + outA * inv, 1e-4);
-        outA = fA + outA * inv;
-      }
     }
   }
 
@@ -724,15 +707,14 @@ void main() {
       );
       eCresPulse = exp(-pow((eCres.w - enKnotS) * 4.0, 2.0)) * enEnv;
       eCresCol = mix(mix(uAccentB, uAccentA, 0.52), mix(uAccentWarm, vec3(1.0), 0.78), 0.44 + 0.56 * eCresPulse);
-      // True 3D over/under interlock matching JP: lower wing passes delicately IN FRONT, upper wing wraps BEHIND FIRSTNAME!
-      eCresOver = smoothstep(0.32, 0.14, eCres.w);
 
-      // BACK HALF of EN crescent + silky atmospheric corona
-      float backInkE = max(eCres.x * (1.0 - eCresOver), eCres.y * 0.52) * mEn;
-      float backGlowE = eCres.z * (0.26 + 0.22 * (1.0 - eCresOver)) * mEn;
+      // Full orbital crescent stays strictly BEHIND the English letters and fades gently behind solid glyphs (ZERO clipping on long names!)
+      float enBehindFade = 1.0 - smoothstep(0.04, 0.50, aEn) * 0.72;
+      float backInkE = max(eCres.x, eCres.y * 0.52) * mEn * enBehindFade;
+      float backGlowE = eCres.z * 0.46 * mEn * (0.45 + 0.55 * enBehindFade);
       if (backInkE > 0.003 || backGlowE > 0.003) {
         vec3 bgColE = mix(uAccentA, eCresCol, clamp(backInkE / max(backInkE + backGlowE, 1e-4), 0.0, 1.0));
-        float bgAE = clamp(backInkE * (0.56 + 0.36 * eCresPulse + uAudioLevel * 0.12) + backGlowE * 0.40, 0.0, 0.90);
+        float bgAE = clamp(backInkE * (0.62 + 0.34 * eCresPulse + uAudioLevel * 0.12) + backGlowE * 0.40, 0.0, 0.90);
         float inv = 1.0 - bgAE;
         outRgb = (bgColE * bgAE + outRgb * outA * inv) / max(bgAE + outA * inv, 1e-4);
         outA = bgAE + outA * inv;
@@ -793,9 +775,6 @@ void main() {
       vec3 lowerCol = mix(lowerBase, mix(uAccentWarm, vec3(1.0), 0.72), clamp(subGlow * 0.65, 0.0, 0.76));
       vec3 enCol = mix(lowerCol, upperCol, isUpper);
 
-      float castShE = eCres.z * eCresOver * 0.52;
-      enCol *= (1.0 - castShE * 0.48);
-
       float rimKissE = eCres.z * (0.42 + 0.72 * eCresPulse);
       enCol += mix(uAccentWarm, vec3(1.0), 0.46) * (
         sweep * (0.14 + uAudioLevel * 0.14) +
@@ -811,18 +790,6 @@ void main() {
       float inv = 1.0 - enAlpha;
       outRgb = (enCol * enAlpha + outRgb * outA * inv) / max(enAlpha + outA * inv, 1e-4);
       outA = enAlpha + outA * inv;
-    }
-
-    // FRONT OVERLAP WING gliding cleanly IN FRONT of lower trailing serif (matches JP 3D crescent interlock!)
-    if (uWingMode > 0.5 && exSpan > 0.06 && eCresOver > 0.01) {
-      float frontInkE = eCres.x * eCresOver * mEn;
-      if (frontInkE > 0.004) {
-        float fAE = clamp(frontInkE * (0.74 + 0.22 * eCresPulse), 0.0, 0.96);
-        vec3 fColE = mix(eCresCol, vec3(1.0), 0.28 * aEn + 0.22 * eCresPulse);
-        float inv = 1.0 - fAE;
-        outRgb = (fColE * fAE + outRgb * outA * inv) / max(fAE + outA * inv, 1e-4);
-        outA = fAE + outA * inv;
-      }
     }
   }
 
@@ -2176,6 +2143,17 @@ export class AnimeStudioStage {
     this.capsuleBounds.feetY = feetFrac;
     this.capsuleBounds.active = this.smoothStandMix;
     this.capsuleBounds.switchPulse = this.switchPulse;
+  }
+
+  /** Snap backdrop/typography/cocoon colors immediately (zero initial flash from default purple on boot!) */
+  public snapAccentColors(accentA: string, accentB: string, accentWarm: string): void {
+    this.targetColA.set(accentA || '#695fb4');
+    this.targetColB.set(accentB || '#ae5174');
+    this.targetColWarm.set(accentWarm || '#e1dde3');
+    this.colA.copy(this.targetColA);
+    this.colB.copy(this.targetColB);
+    this.colWarm.copy(this.targetColWarm);
+    this.frameIdx = 0;
   }
 
   public resize(width: number, height: number): void {

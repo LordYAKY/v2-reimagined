@@ -700,9 +700,24 @@ export class AtelierLive2DManager {
       this.primarySlot.model.visible = false;
       this.primarySlot.model.alpha = 0;
     }
-    // Kick a soft directional wind gust as the incoming character slides into the capsule
+    if (this.secondarySlot.model) {
+      this.secondarySlot.model.visible = false;
+      this.secondarySlot.model.alpha = 0;
+    }
+    // Kick a soft directional wind gust as the incoming character slides into the stage
     if (!this.reduceMotion) {
       this.stageWindPush = clamp(-direction * 0.85, -1, 1);
+    }
+  }
+
+  /** Reveal an already-loaded slot (e.g. Duo partner switch) with the same smooth directional slide-in & fade! */
+  public revealActiveSlot(direction: -1 | 1 = 1): void {
+    this.pendingSlideDir = direction;
+    this.slotHiddenForSwitch = false;
+    this.slotEntryAlpha = 0;
+    this.slotSlidePx = this.reduceMotion ? 0 : direction * 68;
+    if (!this.reduceMotion) {
+      this.stageWindPush = clamp(-direction * 0.72, -1, 1);
     }
   }
 
@@ -926,11 +941,11 @@ export class AtelierLive2DManager {
     return targetHeadScreenY - (slot.headTopFrac - 0.20) * (slot.origHeight * scalePx);
   }
 
-  public async loadSlot(slot: V2ModelSlot, talent: TalentProfile, token: number): Promise<boolean> {
+  public async loadSlot(slot: V2ModelSlot, talent: TalentProfile, token: number, revealOnLoad = true): Promise<boolean> {
     if (!this.pixiApp || !this.cubismPkg) return false;
 
     const activateCommitted = () => {
-      if (slot === this.primarySlot) {
+      if (revealOnLoad) {
         this.slotHiddenForSwitch = false;
         this.slotEntryAlpha = 0.0;
         this.slotSlidePx = this.reduceMotion ? 0 : this.pendingSlideDir * 68;
@@ -1273,7 +1288,7 @@ export class AtelierLive2DManager {
     }
     Object.assign(slot, staged);
     (this.mainLayer ?? this.pixiApp.stage).addChild(model);
-    if (slot === this.primarySlot) {
+    if (revealOnLoad) {
       this.slotHiddenForSwitch = false;
       this.slotEntryAlpha = 0.0;
       this.slotSlidePx = this.reduceMotion ? 0 : this.pendingSlideDir * 68;
@@ -1769,7 +1784,7 @@ export class AtelierLive2DManager {
     }
 
     const activeSlot =
-      opts.mode === 'duo' && !opts.isHub && opts.duoActiveIdx === 1 && this.secondarySlot.model
+      opts.mode === 'duo' && !opts.isHub && opts.duoActiveIdx === 1
         ? this.secondarySlot
         : this.primarySlot;
 
@@ -1785,15 +1800,15 @@ export class AtelierLive2DManager {
     let charCenterX = portrait || opts.isHub ? 0.5 : deskTargetXFrac;
     let charCenterY = opts.isHub ? (portrait ? 0.38 : 0.44) : portrait ? 0.30 : 0.48;
 
-    if (activeSlot.model && !(activeSlot === this.primarySlot && this.slotHiddenForSwitch)) {
-      const liveAlpha = clamp(activeSlot === this.primarySlot ? this.slotEntryAlpha : 1, 0, 1);
+    if (activeSlot.model && !this.slotHiddenForSwitch) {
+      const liveAlpha = clamp(this.slotEntryAlpha, 0, 1);
       if (this.primarySlot.model) {
         this.primarySlot.model.visible = activeSlot === this.primarySlot && liveAlpha > 0.004;
-        this.primarySlot.model.alpha = liveAlpha;
+        this.primarySlot.model.alpha = activeSlot === this.primarySlot ? liveAlpha : 0;
       }
       if (this.secondarySlot.model) {
         this.secondarySlot.model.visible = activeSlot === this.secondarySlot && liveAlpha > 0.004;
-        this.secondarySlot.model.alpha = liveAlpha;
+        this.secondarySlot.model.alpha = activeSlot === this.secondarySlot ? liveAlpha : 0;
       }
 
       if (opts.isHub) {
@@ -1845,7 +1860,7 @@ export class AtelierLive2DManager {
           ? 1.44 * mobScale
           : lerp(2.22, 1.82, Math.min(1, Math.abs(opts.smoothStage - 1))) * wideDeskTrim;
         const baseScalePx = activeSlot.baseScale * baseZoom;
-        const baseX = this.getSlotModelX(activeSlot, W * (portrait ? 0.50 : deskTargetXFrac), baseScalePx);
+        const baseX = this.getSlotModelX(activeSlot, W * (portrait ? 0.50 : deskTargetXFrac) + this.slotSlidePx, baseScalePx);
         const baseHeadY = portrait ? H * ((hasDuoRail ? 0.092 : 0.074) + mobOffY) : H * 0.082;
         const baseY = this.getSlotModelYForHead(activeSlot, baseHeadY, baseScalePx);
 

@@ -1134,18 +1134,67 @@ function syncAccentVars(): void {
   root.setProperty('--accent-warm', pal.accentWarm);
 }
 
-/** Pre-extract fast initial palette from each talent's portrait icon so colors shift instantly on switch before .pak finishes! */
-function primeTalentPaletteFromIcon(tal: TalentProfile): void {
-  if (!tal || dynamicPalettes.has(tal.id) || !tal.iconUrl) return;
-  void extractDynamicModelPalette(encodeAssetPath(tal.iconUrl), tal.accentA || '#695fb4', tal.accentB || '#ae5174').then(
-    (pal) => {
+// Persistent localStorage palette cache keyed by portrait/icon URL so repeat loads apply the model's real pixel colors in 0ms!
+const PAL_CACHE_KEY = 'v2_model_pal_cache_v1';
+let palettePrimed = false;
+let duoSecondaryPromise: Promise<boolean> | null = null;
+let duoSecondaryToken = 0;
+
+function readCachedIconPalette(iconKey: string): DynamicPalette | null {
+  if (!iconKey) return null;
+  try {
+    const raw = window.localStorage.getItem(PAL_CACHE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, DynamicPalette>;
+    const hit = map?.[iconKey];
+    if (hit && hit.accentA && hit.accentB && hit.accentWarm) return hit;
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function writeCachedIconPalette(iconKey: string, pal: DynamicPalette): void {
+  if (!iconKey) return;
+  try {
+    const raw = window.localStorage.getItem(PAL_CACHE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, DynamicPalette>) : {};
+    map[iconKey] = pal;
+    const keys = Object.keys(map);
+    if (keys.length > 24) delete map[keys[0]];
+    window.localStorage.setItem(PAL_CACHE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore quota/storage errors
+  }
+}
+
+/** Pre-extract fast initial palette directly from each talent's portrait pixels so colors match the model BEFORE .pak loads! */
+function primeTalentPaletteFromIcon(tal: TalentProfile): Promise<DynamicPalette | null> {
+  if (!tal) return Promise.resolve(null);
+  const existing = dynamicPalettes.get(tal.id);
+  if (existing) return Promise.resolve(existing);
+  if (!tal.iconUrl) return Promise.resolve(null);
+
+  const encUrl = encodeAssetPath(tal.iconUrl);
+  const stored = readCachedIconPalette(encUrl);
+  if (stored) {
+    dynamicPalettes.set(tal.id, stored);
+    syncPodPaletteVars(tal.id);
+    if (getActiveTalent()?.id === tal.id) syncAccentVars();
+    return Promise.resolve(stored);
+  }
+
+  return extractDynamicModelPalette(encUrl, tal.accentA || '#695fb4', tal.accentB || '#ae5174')
+    .then((pal) => {
       if (!dynamicPalettes.has(tal.id)) {
         dynamicPalettes.set(tal.id, pal);
+        writeCachedIconPalette(encUrl, pal);
         syncPodPaletteVars(tal.id);
-        if (getActiveTalent().id === tal.id) syncAccentVars();
+        if (getActiveTalent()?.id === tal.id) syncAccentVars();
       }
-    }
-  );
+      return dynamicPalettes.get(tal.id) ?? pal;
+    })
+    .catch(() => null);
 }
 
 function getActiveDebutTimestamp(): string {
@@ -3473,7 +3522,7 @@ function renderCalendarFullBodyHtml(items: CalendarEventItem[]): {
           <span class="v2-cal-focus-text">${esc(selected.show)}</span>
         </span>
         <span class="v2-cal-focus-right">
-          <span class="v2-cal-focus-time">${esc(selDay ? `${selDay.key} ${selDay.dateNum}` : selected.day)}  ${esc(selected.localTimeLabel)} ${esc(selected.localTzShort)}</span>
+          <span class="v2-cal-focus-time">${selDay?.isToday ? '<span class="v2-cal-inline-today">TODAY</span> ' : ''}${esc(selDay ? `${selDay.key} ${selDay.dateNum}` : selected.day)}  ${esc(selected.localTimeLabel)} ${esc(selected.localTzShort)}</span>
           <span class="v2-cal-focus-hint">DETAILS</span>
         </span>
       </button>`
@@ -3488,14 +3537,15 @@ function renderCompactDayDetailHtml(items: CalendarEventItem[], dayKey: string):
   const activeDayMeta = days.find((d) => d.key === dayKey) || days[todayIdx];
   const starSvg = `<svg class="v2-star4-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 L14.4 9.6 L22.5 12 L14.4 14.4 L12 22.5 L9.6 14.4 L1.5 12 L9.6 9.6 Z"/></svg>`;
 
+  const todayBadge = activeDayMeta.isToday ? '<span class="v2-cal-inline-today">TODAY</span>' : '';
   if (activeDayList.length === 0) {
-    return `<div class="v2-cal-rest-row"><span class="v2-cal-rest-row-main">${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  NO STREAMS</span><span class="v2-cal-rest-row-sub">休  DAY OFF</span></div>`;
+    return `<div class="v2-cal-rest-row"><span class="v2-cal-rest-row-main">${todayBadge}${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  NO STREAMS</span><span class="v2-cal-rest-row-sub">休  DAY OFF</span></div>`;
   }
   return activeDayList
     .map(
       (ev) => `<button type="button" class="v2-cal-event is-selected is-compact-card ${ev.isSpecial ? 'is-special' : ''}" data-cal-ev="${esc(ev.key)}" style="--ev-a:${esc(ev.accentA)};--ev-warm:${esc(ev.accentWarm)}" aria-haspopup="dialog">
         <span class="v2-cal-ev-top">
-          <span class="v2-cal-ev-time">${ev.isSpecial ? starSvg : ''}${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  ${esc(ev.localTimeLabel)} ${esc(ev.localTzShort)}</span>
+          <span class="v2-cal-ev-time">${todayBadge}${ev.isSpecial ? starSvg : ''}${esc(activeDayMeta.key)} ${esc(activeDayMeta.dateNum)}  ${esc(ev.localTimeLabel)} ${esc(ev.localTzShort)}</span>
           <span class="v2-cal-ev-who">${ev.isSpecial ? esc(ev.specialBadge) : 'DETAILS'}</span>
         </span>
         <span class="v2-cal-ev-show">${esc(ev.show)}</span>
@@ -3561,7 +3611,8 @@ function renderAnimeCalendarHtml(
     .filter((i) => i >= 0)
     .join(',');
 
-  const todayKey = days[todayIdx]?.key || 'MON';
+  const todayMeta = days[todayIdx] || days[0];
+  const todayKey = todayMeta?.key || 'MON';
   const defaultDay =
     (compactCalDay && days.some((d) => d.key === compactCalDay) && compactCalDay) ||
     ((byDay.get(todayKey)?.length ?? 0) > 0 ? todayKey : items[0]?.day || todayKey);
@@ -3575,6 +3626,7 @@ function renderAnimeCalendarHtml(
       const isSel = d.key === defaultDay;
       return `<button type="button" class="v2-cal-pill-day ${cnt > 0 ? 'has-show' : ''} ${hasSpecial ? 'is-special' : ''} ${d.isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" data-cal-day="${esc(d.key)}" aria-pressed="${isSel}" ${cnt > 0 ? 'aria-haspopup="dialog"' : ''}>
         ${hasSpecial ? `<span class="v2-cal-pill-star" aria-hidden="true">${starSvg}</span>` : ''}
+        ${d.isToday ? '<span class="v2-cal-pill-today">TODAY</span>' : ''}
         <span class="v2-cal-pill-en">${esc(d.key)}</span>
         <span class="v2-cal-pill-num">${esc(d.dateNum)}</span>
         <span class="v2-cal-pill-jp" aria-hidden="true">${esc(d.jp)}</span>
@@ -3591,6 +3643,10 @@ function renderAnimeCalendarHtml(
         <div class="v2-cal-title-grp">
           <span class="v2-cal-label">WEEKLY CALENDAR</span>
           <span class="v2-cal-range">${esc(rangeLabel)}</span>
+          <button type="button" class="v2-cal-today-jump" data-cal-jump-today="${esc(todayKey)}" title="Jump to today (${esc(todayMeta.full)})">
+            <span class="v2-cal-today-dot" aria-hidden="true"></span>
+            <span>TODAY · ${esc(todayMeta.key)} ${esc(todayMeta.dateNum)}</span>
+          </button>
         </div>
         <span class="v2-cal-tz">${esc(tz)}</span>
       </div>
@@ -3731,6 +3787,25 @@ function wireAnimeCalendar(items: CalendarEventItem[] = []): void {
         stageRenderer.triggerRipple(ox / Math.max(1, window.innerWidth), oy / Math.max(1, window.innerHeight), 0.55);
       }
     });
+  });
+
+  // Quick jump-to-today button in compact calendar bar (focuses today's preview cleanly in-place!)
+  wrap.querySelector<HTMLButtonElement>('[data-cal-jump-today]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const dayKey = btn.dataset.calJumpToday || '';
+    if (!dayKey) return;
+    compactCalDay = dayKey;
+    wrap.querySelectorAll<HTMLButtonElement>('[data-cal-day]').forEach((x) => {
+      const hit = x.dataset.calDay === dayKey;
+      x.classList.toggle('is-selected', hit);
+      x.setAttribute('aria-pressed', String(hit));
+    });
+    const detailWrap = wrap.querySelector<HTMLElement>('[data-cal-compact-detail]');
+    if (detailWrap) {
+      detailWrap.innerHTML = renderCompactDayDetailHtml(items, dayKey);
+      bindCalendarInteractiveSlots(wrap, items);
+    }
+    stepCalendarShader(elapsed, true);
   });
 
   bindCalendarInteractiveSlots(wrap, items);
@@ -3915,6 +3990,322 @@ function syncHeroBackgroundType(animate = false): void {
 /** Stationary 6-per-side angular gamey blade-teeth orbital selector fused along sculpted tapered vernier arcs (12 slots total).
  *  Sharp chamfered double-bevel armor silhouettes (NOT rounded pills!), zero tooth movement across hover/active,
  *  spoiler-free backlit silhouette split-shutters for Pre-Debut, and 100% static debossed '?' cartridge bays for vacant slots! */
+interface ArcToothGeom {
+  globalD: string;
+  localD: string;
+  crownD: string;
+  minX: number;
+  minY: number;
+  boxW: number;
+  boxH: number;
+  centX: number;
+  centY: number;
+  labelX: number;
+  labelY: number;
+  mediaW: number;
+  mediaH: number;
+  innerSegD: string;
+  claspD: string;
+}
+
+function buildTaperedSpine(
+  ccx: number,
+  ccy: number,
+  rx: number,
+  ry: number,
+  uStart: number,
+  uEnd: number,
+  toAngle: (u: number) => number,
+  wMax: number,
+  wTip: number,
+  steps = 56,
+  focusU: number | null = null,
+  swellPx = 0
+): { fillD: string; centerD: string; tipA: [number, number, number]; tipB: [number, number, number] } {
+  const outerPts: string[] = [];
+  const innerPts: string[] = [];
+  const midPts: string[] = [];
+  let tipA: [number, number, number] = [0, 0, 0];
+  let tipB: [number, number, number] = [0, 0, 0];
+
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps;
+    const u = uStart + (uEnd - uStart) * f;
+    const th = toAngle(u);
+    const cs = Math.cos(th);
+    const sn = Math.sin(th);
+    const nxR = cs / rx;
+    const nyR = sn / ry;
+    const nLen = Math.hypot(nxR, nyR) || 1;
+    const nx = nxR / nLen;
+    const ny = nyR / nLen;
+    const bx = ccx + cs * rx;
+    const by = ccy + sn * ry;
+    const bell = Math.pow(Math.sin(f * Math.PI), 0.72);
+    const activeSwell = focusU !== null && swellPx > 0 ? Math.exp(-Math.pow((u - focusU) / 0.28, 2)) * swellPx * bell : 0;
+    const hw = (wTip + (wMax - wTip) * bell + activeSwell) * 0.5;
+    outerPts.push(`${i === 0 ? 'M' : 'L'}${(bx + nx * hw).toFixed(2)} ${(by + ny * hw).toFixed(2)}`);
+    innerPts.push(`L${(bx - nx * hw).toFixed(2)} ${(by - ny * hw).toFixed(2)}`);
+    midPts.push(`${i === 0 ? 'M' : 'L'}${bx.toFixed(2)} ${by.toFixed(2)}`);
+    if (i === 0) tipA = [bx, by, th];
+    if (i === steps) tipB = [bx, by, th];
+  }
+  innerPts.reverse();
+  return { fillD: `${outerPts.join(' ')} ${innerPts.join(' ')} Z`, centerD: midPts.join(' '), tipA, tipB };
+}
+
+function buildHarmonicRibbon(
+  ccx: number,
+  ccy: number,
+  rx: number,
+  ry: number,
+  uSpineStart: number,
+  uSpineEnd: number,
+  uChordStart: number,
+  uChordEnd: number,
+  toAngle: (u: number) => number,
+  baseBow: number,
+  peakBow: number,
+  focusU: number | null,
+  steps = 56
+): { chordD: string; luneD: string; detourD: string } {
+  const chordOut: string[] = [];
+  const chordIn: string[] = [];
+  const luneSpine: string[] = [];
+  const luneChord: string[] = [];
+  const detourPts: string[] = [];
+
+  const evalSpine = (u: number): [number, number, number, number] => {
+    const th = toAngle(u);
+    const cs = Math.cos(th);
+    const sn = Math.sin(th);
+    const nxR = cs / rx;
+    const nyR = sn / ry;
+    const nLen = Math.hypot(nxR, nyR) || 1;
+    return [ccx + cs * rx, ccy + sn * ry, nxR / nLen, nyR / nLen];
+  };
+
+  const entrySteps = 10;
+  for (let i = 0; i < entrySteps; i++) {
+    const u = uSpineStart + (uChordStart - uSpineStart) * (i / entrySteps);
+    const [bx, by] = evalSpine(u);
+    detourPts.push(`${i === 0 ? 'M' : 'L'}${bx.toFixed(2)} ${by.toFixed(2)}`);
+  }
+
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps;
+    const u = uChordStart + (uChordEnd - uChordStart) * f;
+    const [bx, by, nx, ny] = evalSpine(u);
+    const arch = Math.pow(Math.sin(f * Math.PI), 1.45);
+    const pull = focusU !== null ? Math.exp(-Math.pow((u - focusU) / 0.42, 2)) : 0;
+    const inset = arch * (baseBow + peakBow * pull);
+    const cxP = bx - nx * inset;
+    const cyP = by - ny * inset;
+    const hw = (0.14 + (0.76 + 0.36 * pull) * Math.pow(Math.sin(f * Math.PI), 0.9)) * 0.5;
+
+    chordOut.push(`${i === 0 ? 'M' : 'L'}${(cxP + nx * hw).toFixed(2)} ${(cyP + ny * hw).toFixed(2)}`);
+    chordIn.push(`L${(cxP - nx * hw).toFixed(2)} ${(cyP - ny * hw).toFixed(2)}`);
+    luneSpine.push(`${i === 0 ? 'M' : 'L'}${bx.toFixed(2)} ${by.toFixed(2)}`);
+    luneChord.push(`L${cxP.toFixed(2)} ${cyP.toFixed(2)}`);
+    detourPts.push(`L${cxP.toFixed(2)} ${cyP.toFixed(2)}`);
+  }
+
+  const exitSteps = 10;
+  for (let i = 1; i <= exitSteps; i++) {
+    const u = uChordEnd + (uSpineEnd - uChordEnd) * (i / exitSteps);
+    const [bx, by] = evalSpine(u);
+    detourPts.push(`L${bx.toFixed(2)} ${by.toFixed(2)}`);
+  }
+
+  chordIn.reverse();
+  luneChord.reverse();
+  return {
+    chordD: `${chordOut.join(' ')} ${chordIn.join(' ')} Z`,
+    luneD: `${luneSpine.join(' ')} ${luneChord.join(' ')} Z`,
+    detourD: detourPts.join(' ')
+  };
+}
+
+function buildArcFinial(px: number, py: number, tx: number, ty: number, len = 17, hw = 1.65): string {
+  const tL = Math.hypot(tx, ty) || 1;
+  const ux = tx / tL;
+  const uy = ty / tL;
+  const nx = -uy;
+  const ny = ux;
+  return `M${(px + ux * len).toFixed(1)} ${(py + uy * len).toFixed(1)} L${(px + nx * hw).toFixed(1)} ${(py + ny * hw).toFixed(1)} L${(px - ux * len * 0.52).toFixed(1)} ${(py - uy * len * 0.52).toFixed(1)} L${(px - nx * hw).toFixed(1)} ${(py - ny * hw).toFixed(1)} Z`;
+}
+
+function makeArcLut(
+  ccx: number,
+  ccy: number,
+  rx: number,
+  ry: number,
+  railGap: number,
+  uStart: number,
+  uEnd: number,
+  toAngle: (u: number) => number
+) {
+  const N = 160;
+  const us = new Float64Array(N + 1);
+  const cum = new Float64Array(N + 1);
+  const evalNormalPt = (u: number, off: number): [number, number] => {
+    const th = toAngle(u);
+    const cs = Math.cos(th);
+    const sn = Math.sin(th);
+    const nxR = cs / rx;
+    const nyR = sn / ry;
+    const nLen = Math.hypot(nxR, nyR) || 1;
+    return [ccx + cs * rx + (nxR / nLen) * off, ccy + sn * ry + (nyR / nLen) * off];
+  };
+  let px = 0;
+  let py = 0;
+  for (let i = 0; i <= N; i++) {
+    const u = uStart + (uEnd - uStart) * (i / N);
+    us[i] = u;
+    const [x, y] = evalNormalPt(u, railGap);
+    if (i > 0) cum[i] = cum[i - 1] + Math.hypot(x - px, y - py);
+    px = x;
+    py = y;
+  }
+  const totalLen = cum[N] || 1;
+  const uAtS = (s: number): number => {
+    const target = Math.max(0, Math.min(totalLen, s));
+    let lo = 0;
+    let hi = N;
+    while (lo < hi - 1) {
+      const mid = (lo + hi) >> 1;
+      if (cum[mid] <= target) lo = mid;
+      else hi = mid;
+    }
+    const span = cum[hi] - cum[lo];
+    const frac = span > 1e-6 ? (target - cum[lo]) / span : 0;
+    return us[lo] + (us[hi] - us[lo]) * frac;
+  };
+  const evalS = (s: number, off: number): [number, number] => evalNormalPt(uAtS(s), off);
+  return { totalLen, uAtS, evalS };
+}
+
+function buildCurvedTooth(
+  lut: ReturnType<typeof makeArcLut>,
+  s0: number,
+  s1: number,
+  railGap: number,
+  thick: number,
+  labelPad: number,
+  isPortraitBar = false
+): ArcToothGeom {
+  const segIn = Math.max(14, s1 - s0);
+  const cIn = Math.min(5.5, segIn * 0.08, thick * 0.08);
+  const ch0Radial = isPortraitBar ? thick * 0.24 : Math.min(thick * 0.29, 25);
+  const ch0Arc = isPortraitBar ? segIn * 0.16 : segIn * 0.175;
+  const ch1Radial = isPortraitBar ? thick * 0.24 : Math.min(thick * 0.165, 14);
+  const ch1Arc = isPortraitBar ? segIn * 0.16 : segIn * 0.11;
+  const finLift = isPortraitBar ? 3.5 : 5.0;
+  const finRamp = segIn * 0.055;
+  const finA = s0 + ch0Arc + segIn * 0.075;
+  const finB = s1 - ch1Arc - segIn * 0.075;
+
+  const pts: Array<[number, number]> = [];
+  const push = (p: [number, number]) => {
+    pts.push(p);
+    return p;
+  };
+
+  push(lut.evalS(s0, railGap + cIn));
+  const inSteps = 12;
+  for (let i = 0; i <= inSteps; i++) {
+    const s = s0 + cIn + ((segIn - cIn * 2) * i) / inSteps;
+    push(lut.evalS(s, railGap));
+  }
+  push(lut.evalS(s1, railGap + cIn));
+
+  const crownPts: Array<[number, number]> = [];
+  crownPts.push(push(lut.evalS(s1, railGap + thick - ch1Radial)));
+  crownPts.push(push(lut.evalS(s1 - ch1Arc, railGap + thick)));
+
+  if (finB - finA > finRamp * 2.4) {
+    crownPts.push(push(lut.evalS(finB, railGap + thick)));
+    crownPts.push(push(lut.evalS(finB - finRamp, railGap + thick + finLift)));
+    const finSteps = 7;
+    for (let i = 1; i < finSteps; i++) {
+      const s = finB - finRamp - ((finB - finA - finRamp * 2) * i) / finSteps;
+      crownPts.push(push(lut.evalS(s, railGap + thick + finLift)));
+    }
+    crownPts.push(push(lut.evalS(finA + finRamp, railGap + thick + finLift)));
+    crownPts.push(push(lut.evalS(finA, railGap + thick)));
+  } else {
+    const midSteps = 6;
+    for (let i = 1; i < midSteps; i++) {
+      const s = s1 - ch1Arc - ((segIn - ch0Arc - ch1Arc) * i) / midSteps;
+      crownPts.push(push(lut.evalS(s, railGap + thick)));
+    }
+  }
+
+  crownPts.push(push(lut.evalS(s0 + ch0Arc, railGap + thick)));
+  crownPts.push(push(lut.evalS(s0, railGap + thick - ch0Radial)));
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [bx, by] of pts) {
+    if (bx < minX) minX = bx;
+    if (by < minY) minY = by;
+    if (bx > maxX) maxX = bx;
+    if (by > maxY) maxY = by;
+  }
+  const pad = 1;
+  minX = Math.floor(minX - pad);
+  minY = Math.floor(minY - pad);
+  const boxW = Math.ceil(maxX + pad - minX);
+  const boxH = Math.ceil(maxY + pad - minY);
+
+  const fmtPoly = (arr: Array<[number, number]>, ox: number, oy: number, close: boolean) =>
+    arr.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${(x - ox).toFixed(2)} ${(y - oy).toFixed(2)}`).join(' ') + (close ? ' Z' : '');
+
+  const sMid = (s0 + s1) * 0.5;
+  const [centX, centY] = lut.evalS(sMid, railGap + thick * 0.50);
+  const [labelX, labelY] = lut.evalS(sMid, railGap + thick + finLift + labelPad);
+
+  const segPts: string[] = [];
+  const claspOuter: string[] = [];
+  const claspInner: string[] = [];
+  const cSteps = 14;
+  for (let i = 0; i <= cSteps; i++) {
+    const f = i / cSteps;
+    const s = s0 + segIn * f;
+    const [rxP, ryP] = lut.evalS(s, 0);
+    segPts.push(`${i === 0 ? 'M' : 'L'}${rxP.toFixed(2)} ${ryP.toFixed(2)}`);
+    const endStep = f < 0.08 || f > 0.92 ? 1.2 : 3.4;
+    const [ox, oy] = lut.evalS(s, endStep * 0.55);
+    const [ix, iy] = lut.evalS(s, -endStep);
+    claspOuter.push(`${i === 0 ? 'M' : 'L'}${ox.toFixed(2)} ${oy.toFixed(2)}`);
+    claspInner.push(`L${ix.toFixed(2)} ${iy.toFixed(2)}`);
+  }
+  claspInner.reverse();
+
+  const mediaW = Math.ceil(Math.max(boxW, thick * 1.20));
+  const mediaH = Math.ceil(Math.max(boxH, thick * 1.20));
+
+  return {
+    globalD: fmtPoly(pts, 0, 0, true),
+    localD: fmtPoly(pts, minX, minY, true),
+    crownD: fmtPoly(crownPts, 0, 0, false),
+    minX,
+    minY,
+    boxW,
+    boxH,
+    centX,
+    centY,
+    labelX,
+    labelY,
+    mediaW,
+    mediaH,
+    innerSegD: segPts.join(' '),
+    claspD: `${claspOuter.join(' ')} ${claspInner.join(' ')} Z`
+  };
+}
+
 function renderOrbitalArc(): void {
   const show = isAgencyStandView();
   arcDockEl.hidden = !show;
@@ -3939,349 +4330,16 @@ function renderOrbitalArc(): void {
   const frontSvgParts: string[] = [];
   const defsExtra: string[] = [];
 
-  interface ToothGeom {
-    globalD: string;
-    localD: string;
-    crownD: string; // Outer stepped blade crest highlight ridge
-    minX: number;
-    minY: number;
-    boxW: number;
-    boxH: number;
-    centX: number;
-    centY: number;
-    labelX: number;
-    labelY: number;
-    mediaW: number;
-    mediaH: number;
-    innerSegD: string;
-    claspD: string; // Sculpted locking clasp bracket on the active rail base
-  }
-
   interface ToothNode {
     item: TalentProfile | null;
     idx: number;
     isLeft: boolean;
-    geom: ToothGeom;
+    geom: ArcToothGeom;
     thick: number;
   }
 
   const nodes: ToothNode[] = [];
   const cx = W * 0.50;
-
-  // Variable-width tapered crescent blade-spine polygon along the ellipse (organically swells beside the active talent!)
-  const buildTaperedSpine = (
-    ccx: number,
-    ccy: number,
-    rx: number,
-    ry: number,
-    uStart: number,
-    uEnd: number,
-    toAngle: (u: number) => number,
-    wMax: number,
-    wTip: number,
-    steps = 56,
-    focusU: number | null = null,
-    swellPx = 0
-  ): { fillD: string; centerD: string; tipA: [number, number, number]; tipB: [number, number, number] } => {
-    const outerPts: string[] = [];
-    const innerPts: string[] = [];
-    const midPts: string[] = [];
-    let tipA: [number, number, number] = [0, 0, 0];
-    let tipB: [number, number, number] = [0, 0, 0];
-
-    for (let i = 0; i <= steps; i++) {
-      const f = i / steps;
-      const u = uStart + (uEnd - uStart) * f;
-      const th = toAngle(u);
-      const cs = Math.cos(th);
-      const sn = Math.sin(th);
-      const nxR = cs / rx;
-      const nyR = sn / ry;
-      const nLen = Math.hypot(nxR, nyR) || 1;
-      const nx = nxR / nLen;
-      const ny = nyR / nLen;
-      const bx = ccx + cs * rx;
-      const by = ccy + sn * ry;
-      const bell = Math.pow(Math.sin(f * Math.PI), 0.72);
-      const activeSwell = focusU !== null && swellPx > 0 ? Math.exp(-Math.pow((u - focusU) / 0.28, 2)) * swellPx * bell : 0;
-      const hw = (wTip + (wMax - wTip) * bell + activeSwell) * 0.5;
-      outerPts.push(`${i === 0 ? 'M' : 'L'}${(bx + nx * hw).toFixed(2)} ${(by + ny * hw).toFixed(2)}`);
-      innerPts.push(`L${(bx - nx * hw).toFixed(2)} ${(by - ny * hw).toFixed(2)}`);
-      midPts.push(`${i === 0 ? 'M' : 'L'}${bx.toFixed(2)} ${by.toFixed(2)}`);
-      if (i === 0) tipA = [bx, by, th];
-      if (i === steps) tipB = [bx, by, th];
-    }
-    innerPts.reverse();
-    return { fillD: `${outerPts.join(' ')} ${innerPts.join(' ')} Z`, centerD: midPts.join(' '), tipA, tipB };
-  };
-
-  // Bowed inner silk companion chord + translucent crescent lune + single C1-smooth rail-switch pulse path!
-  // The traveling filament rides main spine [uSpineStart..uChordStart] -> branches smoothly onto bowed inner chord
-  // [uChordStart..uChordEnd] (zero-slope tangent C1 junction!) -> merges seamlessly back onto main spine [uChordEnd..uSpineEnd]!
-  const buildHarmonicRibbon = (
-    ccx: number,
-    ccy: number,
-    rx: number,
-    ry: number,
-    uSpineStart: number,
-    uSpineEnd: number,
-    uChordStart: number,
-    uChordEnd: number,
-    toAngle: (u: number) => number,
-    baseBow: number,
-    peakBow: number,
-    focusU: number | null,
-    steps = 56
-  ): { chordD: string; luneD: string; detourD: string } => {
-    const chordOut: string[] = [];
-    const chordIn: string[] = [];
-    const luneSpine: string[] = [];
-    const luneChord: string[] = [];
-    const detourPts: string[] = [];
-
-    const evalSpine = (u: number): [number, number, number, number] => {
-      const th = toAngle(u);
-      const cs = Math.cos(th);
-      const sn = Math.sin(th);
-      const nxR = cs / rx;
-      const nyR = sn / ry;
-      const nLen = Math.hypot(nxR, nyR) || 1;
-      return [ccx + cs * rx, ccy + sn * ry, nxR / nLen, nyR / nLen];
-    };
-
-    // 1) Entry segment along main outer arc spine (from top finial right to the inner chord's C1 split point!)
-    const entrySteps = 10;
-    for (let i = 0; i < entrySteps; i++) {
-      const u = uSpineStart + (uChordStart - uSpineStart) * (i / entrySteps);
-      const [bx, by] = evalSpine(u);
-      detourPts.push(`${i === 0 ? 'M' : 'L'}${bx.toFixed(2)} ${by.toFixed(2)}`);
-    }
-
-    // 2) Bowed inner harmonic silk chord (exponent 1.45 gives exact d(inset)/du = 0 C1 tangent merge at both ends!)
-    for (let i = 0; i <= steps; i++) {
-      const f = i / steps;
-      const u = uChordStart + (uChordEnd - uChordStart) * f;
-      const [bx, by, nx, ny] = evalSpine(u);
-
-      const arch = Math.pow(Math.sin(f * Math.PI), 1.45);
-      const pull = focusU !== null ? Math.exp(-Math.pow((u - focusU) / 0.42, 2)) : 0;
-      const inset = arch * (baseBow + peakBow * pull);
-      const cxP = bx - nx * inset;
-      const cyP = by - ny * inset;
-      const hw = (0.14 + (0.76 + 0.36 * pull) * Math.pow(Math.sin(f * Math.PI), 0.9)) * 0.5;
-
-      chordOut.push(`${i === 0 ? 'M' : 'L'}${(cxP + nx * hw).toFixed(2)} ${(cyP + ny * hw).toFixed(2)}`);
-      chordIn.push(`L${(cxP - nx * hw).toFixed(2)} ${(cyP - ny * hw).toFixed(2)}`);
-      luneSpine.push(`${i === 0 ? 'M' : 'L'}${bx.toFixed(2)} ${by.toFixed(2)}`);
-      luneChord.push(`L${cxP.toFixed(2)} ${cyP.toFixed(2)}`);
-      detourPts.push(`L${cxP.toFixed(2)} ${cyP.toFixed(2)}`);
-    }
-
-    // 3) Exit segment back along main outer arc spine (from C1 re-merge right out to bottom finial!)
-    const exitSteps = 10;
-    for (let i = 1; i <= exitSteps; i++) {
-      const u = uChordEnd + (uSpineEnd - uChordEnd) * (i / exitSteps);
-      const [bx, by] = evalSpine(u);
-      detourPts.push(`L${bx.toFixed(2)} ${by.toFixed(2)}`);
-    }
-
-    chordIn.reverse();
-    luneChord.reverse();
-    return {
-      chordD: `${chordOut.join(' ')} ${chordIn.join(' ')} Z`,
-      luneD: `${luneSpine.join(' ')} ${luneChord.join(' ')} Z`,
-      detourD: detourPts.join(' ')
-    };
-  };
-
-  // Sleek elongated feather-quill calligraphy needle finial sweeping naturally off each arc tip
-  const buildFinial = (px: number, py: number, tx: number, ty: number, len = 17, hw = 1.65): string => {
-    const tL = Math.hypot(tx, ty) || 1;
-    const ux = tx / tL;
-    const uy = ty / tL;
-    const nx = -uy;
-    const ny = ux;
-    return `M${(px + ux * len).toFixed(1)} ${(py + uy * len).toFixed(1)} L${(px + nx * hw).toFixed(1)} ${(py + ny * hw).toFixed(1)} L${(px - ux * len * 0.52).toFixed(1)} ${(py - uy * len * 0.52).toFixed(1)} L${(px - nx * hw).toFixed(1)} ${(py - ny * hw).toFixed(1)} Z`;
-  };
-
-  const makeArcLut = (
-    ccx: number,
-    ccy: number,
-    rx: number,
-    ry: number,
-    railGap: number,
-    uStart: number,
-    uEnd: number,
-    toAngle: (u: number) => number
-  ) => {
-    const N = 160;
-    const us = new Float64Array(N + 1);
-    const cum = new Float64Array(N + 1);
-    const evalNormalPt = (u: number, off: number): [number, number] => {
-      const th = toAngle(u);
-      const cs = Math.cos(th);
-      const sn = Math.sin(th);
-      const nxR = cs / rx;
-      const nyR = sn / ry;
-      const nLen = Math.hypot(nxR, nyR) || 1;
-      return [ccx + cs * rx + (nxR / nLen) * off, ccy + sn * ry + (nyR / nLen) * off];
-    };
-    let px = 0;
-    let py = 0;
-    for (let i = 0; i <= N; i++) {
-      const u = uStart + (uEnd - uStart) * (i / N);
-      us[i] = u;
-      const [x, y] = evalNormalPt(u, railGap);
-      if (i > 0) cum[i] = cum[i - 1] + Math.hypot(x - px, y - py);
-      px = x;
-      py = y;
-    }
-    const totalLen = cum[N] || 1;
-    const uAtS = (s: number): number => {
-      const target = Math.max(0, Math.min(totalLen, s));
-      let lo = 0;
-      let hi = N;
-      while (lo < hi - 1) {
-        const mid = (lo + hi) >> 1;
-        if (cum[mid] <= target) lo = mid;
-        else hi = mid;
-      }
-      const span = cum[hi] - cum[lo];
-      const frac = span > 1e-6 ? (target - cum[lo]) / span : 0;
-      return us[lo] + (us[hi] - us[lo]) * frac;
-    };
-    const evalS = (s: number, off: number): [number, number] => evalNormalPt(uAtS(s), off);
-    return { totalLen, uAtS, evalS };
-  };
-
-  // Sharp angular gamey armor-plate blade-tooth builder (asymmetric double-chamfered shoulders + stepped outer fin crest!)
-  const buildCurvedTooth = (
-    lut: ReturnType<typeof makeArcLut>,
-    s0: number,
-    s1: number,
-    railGap: number,
-    thick: number,
-    labelPad: number,
-    isPortraitBar = false
-  ): ToothGeom => {
-    const segIn = Math.max(14, s1 - s0);
-    const cIn = Math.min(5.5, segIn * 0.08, thick * 0.08);
-    // Asymmetric directional blade chamfers (swept katana-plate shoulder at s0, sharper counter-bevel at s1)
-    const ch0Radial = isPortraitBar ? thick * 0.24 : Math.min(thick * 0.29, 25);
-    const ch0Arc = isPortraitBar ? segIn * 0.16 : segIn * 0.175;
-    const ch1Radial = isPortraitBar ? thick * 0.24 : Math.min(thick * 0.165, 14);
-    const ch1Arc = isPortraitBar ? segIn * 0.16 : segIn * 0.11;
-    // Crisp micro-stepped armor fin jutting subtly outward across the middle crown (no pillowy curves!)
-    const finLift = isPortraitBar ? 3.5 : 5.0;
-    const finRamp = segIn * 0.055;
-    const finA = s0 + ch0Arc + segIn * 0.075;
-    const finB = s1 - ch1Arc - segIn * 0.075;
-
-    const pts: Array<[number, number]> = [];
-    const push = (p: [number, number]) => {
-      pts.push(p);
-      return p;
-    };
-
-    // Inner rail chamfer 0 -> curved inner arc hugging the orbital spine -> inner chamfer 1
-    push(lut.evalS(s0, railGap + cIn));
-    const inSteps = 12;
-    for (let i = 0; i <= inSteps; i++) {
-      const s = s0 + cIn + ((segIn - cIn * 2) * i) / inSteps;
-      push(lut.evalS(s, railGap));
-    }
-    push(lut.evalS(s1, railGap + cIn));
-
-    // Radial wall 1 -> crisp angular counter-bevel shoulder at s1
-    const crownPts: Array<[number, number]> = [];
-    crownPts.push(push(lut.evalS(s1, railGap + thick - ch1Radial)));
-    crownPts.push(push(lut.evalS(s1 - ch1Arc, railGap + thick)));
-
-    // Stepped outer armor fin crown (s1 -> s0 along curved outer ellipse)
-    if (finB - finA > finRamp * 2.4) {
-      crownPts.push(push(lut.evalS(finB, railGap + thick)));
-      crownPts.push(push(lut.evalS(finB - finRamp, railGap + thick + finLift)));
-      const finSteps = 7;
-      for (let i = 1; i < finSteps; i++) {
-        const s = finB - finRamp - ((finB - finA - finRamp * 2) * i) / finSteps;
-        crownPts.push(push(lut.evalS(s, railGap + thick + finLift)));
-      }
-      crownPts.push(push(lut.evalS(finA + finRamp, railGap + thick + finLift)));
-      crownPts.push(push(lut.evalS(finA, railGap + thick)));
-    } else {
-      const midSteps = 6;
-      for (let i = 1; i < midSteps; i++) {
-        const s = s1 - ch1Arc - ((segIn - ch0Arc - ch1Arc) * i) / midSteps;
-        crownPts.push(push(lut.evalS(s, railGap + thick)));
-      }
-    }
-
-    // Bold diagonal blade chamfer at s0 -> closes cleanly along radial wall 0
-    crownPts.push(push(lut.evalS(s0 + ch0Arc, railGap + thick)));
-    crownPts.push(push(lut.evalS(s0, railGap + thick - ch0Radial)));
-
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const [bx, by] of pts) {
-      if (bx < minX) minX = bx;
-      if (by < minY) minY = by;
-      if (bx > maxX) maxX = bx;
-      if (by > maxY) maxY = by;
-    }
-    const pad = 1;
-    minX = Math.floor(minX - pad);
-    minY = Math.floor(minY - pad);
-    const boxW = Math.ceil(maxX + pad - minX);
-    const boxH = Math.ceil(maxY + pad - minY);
-
-    const fmtPoly = (arr: Array<[number, number]>, ox: number, oy: number, close: boolean) =>
-      arr.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${(x - ox).toFixed(2)} ${(y - oy).toFixed(2)}`).join(' ') + (close ? ' Z' : '');
-
-    const sMid = (s0 + s1) * 0.5;
-    const [centX, centY] = lut.evalS(sMid, railGap + thick * 0.50);
-    const [labelX, labelY] = lut.evalS(sMid, railGap + thick + finLift + labelPad);
-
-    // Inner rail base arc segment + stepped locking clasp ribbon for active slot
-    const segPts: string[] = [];
-    const claspOuter: string[] = [];
-    const claspInner: string[] = [];
-    const cSteps = 14;
-    for (let i = 0; i <= cSteps; i++) {
-      const f = i / cSteps;
-      const s = s0 + segIn * f;
-      const [rxP, ryP] = lut.evalS(s, 0);
-      segPts.push(`${i === 0 ? 'M' : 'L'}${rxP.toFixed(2)} ${ryP.toFixed(2)}`);
-      const endStep = f < 0.08 || f > 0.92 ? 1.2 : 3.4;
-      const [ox, oy] = lut.evalS(s, endStep * 0.55);
-      const [ix, iy] = lut.evalS(s, -endStep);
-      claspOuter.push(`${i === 0 ? 'M' : 'L'}${ox.toFixed(2)} ${oy.toFixed(2)}`);
-      claspInner.push(`L${ix.toFixed(2)} ${iy.toFixed(2)}`);
-    }
-    claspInner.reverse();
-
-    const mediaW = Math.ceil(Math.max(boxW, thick * 1.20));
-    const mediaH = Math.ceil(Math.max(boxH, thick * 1.20));
-
-    return {
-      globalD: fmtPoly(pts, 0, 0, true),
-      localD: fmtPoly(pts, minX, minY, true),
-      crownD: fmtPoly(crownPts, 0, 0, false),
-      minX,
-      minY,
-      boxW,
-      boxH,
-      centX,
-      centY,
-      labelX,
-      labelY,
-      mediaW,
-      mediaH,
-      innerSegD: segPts.join(' '),
-      claspD: `${claspOuter.join(' ')} ${claspInner.join(' ')} Z`
-    };
-  };
 
   if (portrait) {
     stageRenderer.setArcLayout(0, 0, false);
@@ -4380,8 +4438,8 @@ function renderOrbitalArc(): void {
       const tDirA = [-Math.sin(spine.tipA[2]) * rxRail, Math.cos(spine.tipA[2]) * ryRail];
       const tDirB = [-Math.sin(spine.tipB[2]) * rxRail, Math.cos(spine.tipB[2]) * ryRail];
       const sgn = isLeft ? 1 : -1;
-      backSvgParts.push(`<path class="v2-arc-finial${quietCls}" d="${buildFinial(spine.tipA[0], spine.tipA[1], tDirA[0] * sgn, tDirA[1] * sgn, 17, 1.65)}" />`);
-      backSvgParts.push(`<path class="v2-arc-finial${quietCls}" d="${buildFinial(spine.tipB[0], spine.tipB[1], -tDirB[0] * sgn, -tDirB[1] * sgn, 17, 1.65)}" />`);
+      backSvgParts.push(`<path class="v2-arc-finial${quietCls}" d="${buildArcFinial(spine.tipA[0], spine.tipA[1], tDirA[0] * sgn, tDirA[1] * sgn, 17, 1.65)}" />`);
+      backSvgParts.push(`<path class="v2-arc-finial${quietCls}" d="${buildArcFinial(spine.tipB[0], spine.tipB[1], -tDirB[0] * sgn, -tDirB[1] * sgn, 17, 1.65)}" />`);
 
       const lut = makeArcLut(cx, cy, rxRail, ryRail, railGap, -spread, spread, toAngle);
       const gapPx = Math.max(7, Math.min(10, Math.round(H * 0.010)));
@@ -4823,16 +4881,52 @@ function renderTopBar(): void {
   btnPhaseEl.textContent = `PHASE  ${activePhase === 'predebut' ? 'PRE-DEBUT' : 'LIVE'}`;
 }
 
+function ensureDuoSecondaryLoaded(token: number): Promise<boolean> {
+  const [p1, p2] = getDuoPartners();
+  if (!p2 || p2.id === p1.id) return Promise.resolve(false);
+  if (live2d.secondarySlot.model && live2d.secondarySlot.talentId === p2.id) {
+    return Promise.resolve(true);
+  }
+  if (duoSecondaryPromise && duoSecondaryToken === token) {
+    return duoSecondaryPromise;
+  }
+  duoSecondaryToken = token;
+  duoSecondaryPromise = live2d.loadSlot(live2d.secondarySlot, p2, token, false).then((ok2) => {
+    if (duoSecondaryToken === token) duoSecondaryPromise = null;
+    if (!ok2 || token !== live2d.loadToken) return false;
+    dynamicPalettes.set(p2.id, {
+      accentA: live2d.secondarySlot.accentA,
+      accentB: live2d.secondarySlot.accentB,
+      accentWarm: live2d.secondarySlot.accentWarm
+    });
+    syncPodPaletteVars(p2.id);
+    if (activeMode === 'duo' && duoActiveIdx === 1) {
+      window.clearTimeout(loaderDelayTimer);
+      setLoaderVisible(false);
+      live2d.revealActiveSlot(1);
+      live2d.triggerSwitchBounce();
+      syncAccentVars();
+      if (targetStage === 1 && !isHubView()) renderStageUi(false);
+    } else {
+      syncAccentVars();
+    }
+    return true;
+  });
+  return duoSecondaryPromise;
+}
+
 function renderRosterStrip(): void {
   const showDuo = activeMode === 'duo' && !isHubView();
   rosterStripEl.hidden = !showDuo;
   if (!showDuo) return;
 
-  // Strictly 2 partner slots — copies Agency Stage 0's curved gamey blade-teeth orbital selector!
+  // Strictly 2 partner slots — runs the EXACT Agency Stage 0 curved blade-teeth & tapered calligraphy arc engine!
   const list = getDuoPartners().slice(0, 2);
   const sealed = activePhase === 'predebut';
   const portrait = isPortraitViewport();
   const activePal = getActivePalette();
+  const W = Math.max(1, window.innerWidth);
+  const H = Math.max(1, window.innerHeight);
 
   rosterStripEl.classList.toggle('is-duo-bar', portrait);
   rosterStripEl.classList.toggle('is-duo-arc', !portrait);
@@ -4840,88 +4934,220 @@ function renderRosterStrip(): void {
   rosterStripEl.style.setProperty('--duo-b', activePal.accentB);
   rosterStripEl.style.setProperty('--duo-warm', activePal.accentWarm);
 
-  const w = portrait ? 64 : 96;
-  const h = portrait ? 60 : 98;
-  const cutIn = portrait ? 10 : 14;
-  const cutOut = portrait ? 12 : 17;
-  // Double-chamfered angular blade-tooth silhouette matching Agency's Stage 0 arc teeth
-  const toothPath = `M 1 ${cutIn} L ${cutIn} 1 L ${w - cutOut} 1 L ${w - 1} ${cutOut} L ${w - 1} ${h - cutOut} L ${w - cutOut} ${h - 1} L ${cutIn} ${h - 1} L 1 ${h - cutIn} Z`;
-  const crownPath = `M ${w - cutOut + 2} 1 L ${w - 1} ${cutOut - 2} L ${w - 1} ${h - cutOut + 2} L ${w - cutOut + 2} ${h - 1}`;
-  const claspPath = `M 1.5 ${cutIn + 4} L 1.5 ${h - cutIn - 4}`;
-  const clipCss = `polygon(1px ${cutIn}px, ${cutIn}px 1px, ${w - cutOut}px 1px, ${w - 1}px ${cutOut}px, ${w - 1}px ${h - cutOut}px, ${w - cutOut}px ${h - 1}px, ${cutIn}px ${h - 1}px, 1px ${h - cutIn}px)`;
+  const boxW = portrait ? 168 : 158;
+  const boxH = portrait ? 86 : 316;
+  rosterStripEl.style.width = `${boxW}px`;
+  rosterStripEl.style.height = `${boxH}px`;
 
-  const spineSvg = !portrait
-    ? `<svg class="v2-duo-spine-svg" viewBox="0 0 128 264" width="128" height="264" aria-hidden="true">
-         <defs>
-           <linearGradient id="v2-duo-arc-grad" x1="0" y1="0" x2="0" y2="1">
-             <stop offset="0%" stop-color="${esc(activePal.accentWarm)}" stop-opacity="0" />
-             <stop offset="22%" stop-color="${esc(activePal.accentA)}" stop-opacity="0.92" />
-             <stop offset="50%" stop-color="${esc(activePal.accentWarm)}" stop-opacity="0.96" />
-             <stop offset="78%" stop-color="${esc(activePal.accentB)}" stop-opacity="0.92" />
-             <stop offset="100%" stop-color="${esc(activePal.accentWarm)}" stop-opacity="0" />
-           </linearGradient>
-         </defs>
-         <path class="v2-duo-spine" d="M 6 12 Q 26 132 6 252" stroke="url(#v2-duo-arc-grad)" />
-         <path class="v2-duo-harm" d="M -2 44 Q 14 132 -2 220" />
-       </svg>`
-    : '';
+  const backSvgParts: string[] = [];
+  const frontSvgParts: string[] = [];
+  const defsExtra: string[] = [];
+  const geoms: Array<{ tal: TalentProfile; idx: number; geom: ArcToothGeom; thick: number }> = [];
 
-  const slotsHtml = list
-    .map((tal, idx) => {
+  if (portrait) {
+    const cx = boxW * 0.50;
+    const cy = -114;
+    const rxRail = 148;
+    const ryRail = 132;
+    const thick = 54;
+    const railGap = 4.5;
+    const spread = 0.44;
+    const toAngle = (u: number) => Math.PI * 0.5 - u;
+    const focusU = -spread + ((duoActiveIdx + 0.5) / 2) * (spread * 2);
+
+    const spine = buildTaperedSpine(cx, cy, rxRail, ryRail, -spread - 0.12, spread + 0.12, toAngle, 2.3, 0.35, 36, focusU, 1.1);
+    backSvgParts.push(`<path class="v2-arc-rail-glow" d="${spine.centerD}" />`);
+    backSvgParts.push(`<path class="v2-arc-spine" style="fill:url(#v2DuoArcGrad)" d="${spine.fillD}" />`);
+
+    const lut = makeArcLut(cx, cy, rxRail, ryRail, railGap, -spread, spread, toAngle);
+    const gapPx = 6;
+    const slotLen = (lut.totalLen - gapPx) / 2;
+    list.forEach((tal, idx) => {
+      const s0 = idx * (slotLen + gapPx);
+      const geom = buildCurvedTooth(lut, s0, s0 + slotLen, railGap, thick, 8, true);
+      geoms.push({ tal, idx, geom, thick });
+    });
+  } else {
+    const cx = -212;
+    const cy = boxH * 0.50;
+    const rxRail = 248;
+    const ryRail = 252;
+    const thick = Math.max(76, Math.min(96, Math.round(Math.min(W * 0.064, H * 0.102))));
+    const railGap = 5.5;
+    const spread = 0.43;
+    const toAngle = (u: number) => u;
+    const ext = 0.14;
+    const uSpineA = -spread - ext;
+    const uSpineB = spread + ext;
+    const uChordA = -spread + 0.03;
+    const uChordB = spread - 0.03;
+    const focusU = -spread + ((duoActiveIdx + 0.5) / 2) * (spread * 2);
+
+    const spine = buildTaperedSpine(cx, cy, rxRail, ryRail, uSpineA, uSpineB, toAngle, 2.5, 0.22, 48, focusU, 1.5);
+    const ribbon = buildHarmonicRibbon(cx, cy, rxRail, ryRail, uSpineA, uSpineB, uChordA, uChordB, toAngle, 5.2, 8.2, focusU, 44);
+    backSvgParts.push(`<path class="v2-arc-rail-glow" d="${spine.centerD}" />`);
+    backSvgParts.push(`<path class="v2-arc-lune" style="fill:url(#v2DuoArcGrad)" d="${ribbon.luneD}" />`);
+    backSvgParts.push(`<path class="v2-arc-spine" style="fill:url(#v2DuoArcGrad)" d="${spine.fillD}" />`);
+    backSvgParts.push(`<path class="v2-arc-subtrack" style="fill:url(#v2DuoArcGrad)" d="${ribbon.chordD}" />`);
+    backSvgParts.push(`<path class="v2-arc-pulse-wave" d="${ribbon.detourD}" />`);
+
+    const tDirA = [-Math.sin(spine.tipA[2]) * rxRail, Math.cos(spine.tipA[2]) * ryRail];
+    const tDirB = [-Math.sin(spine.tipB[2]) * rxRail, Math.cos(spine.tipB[2]) * ryRail];
+    backSvgParts.push(`<path class="v2-arc-finial" d="${buildArcFinial(spine.tipA[0], spine.tipA[1], -tDirA[0], -tDirA[1], 16, 1.6)}" />`);
+    backSvgParts.push(`<path class="v2-arc-finial" d="${buildArcFinial(spine.tipB[0], spine.tipB[1], tDirB[0], tDirB[1], 16, 1.6)}" />`);
+
+    const lut = makeArcLut(cx, cy, rxRail, ryRail, railGap, -spread, spread, toAngle);
+    const gapPx = 8;
+    const slotLen = (lut.totalLen - gapPx) / 2;
+
+    const sGap = slotLen + gapPx * 0.5;
+    const [pA0, pA1] = lut.evalS(sGap - 4.8, 0);
+    const [pB0, pB1] = lut.evalS(sGap + 4.8, 0);
+    const [pO0, pO1] = lut.evalS(sGap, 1.9);
+    const [pI0, pI1] = lut.evalS(sGap, -1.9);
+    backSvgParts.push(
+      `<path class="v2-arc-seam" style="opacity:0.62" d="M${pA0.toFixed(1)} ${pA1.toFixed(1)} L${pO0.toFixed(1)} ${pO1.toFixed(1)} L${pB0.toFixed(1)} ${pB1.toFixed(1)} L${pI0.toFixed(1)} ${pI1.toFixed(1)} Z" />`
+    );
+
+    list.forEach((tal, idx) => {
+      const s0 = idx * (slotLen + gapPx);
+      const geom = buildCurvedTooth(lut, s0, s0 + slotLen, railGap, thick, 12, false);
+      geoms.push({ tal, idx, geom, thick });
+    });
+  }
+
+  const nodesHtml = geoms
+    .map(({ tal, idx, geom, thick }) => {
       const isAct = idx === duoActiveIdx;
       const pal = getTalentPalette(tal);
       const iconSrc = tal.iconUrl ? encodeAssetPath(tal.iconUrl) : '';
-      const aria = sealed ? `Sealed partner ${idx + 1}` : `${tal.firstName} ${tal.lastName}`.trim();
-      const mediaInner = sealed
-        ? `<canvas class="v2-sealed-sil" data-sil-src="${esc(iconSrc)}" data-sil-a="${esc(pal.accentA)}" data-sil-b="${esc(pal.accentB)}" data-sil-w="${esc(pal.accentWarm)}" width="${w}" height="${h}" aria-hidden="true"></canvas><span class="v2-seal-word">SEALED</span>`
+      const localCx = (geom.centX - geom.minX).toFixed(1);
+      const localCy = (geom.centY - geom.minY).toFixed(1);
+      const sealSz = Math.round(thick * 0.90);
+      const gradId = `v2DuoToothGrad${idx}`;
+
+      defsExtra.push(`
+        <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${esc(pal.accentWarm)}" />
+          <stop offset="50%" stop-color="${esc(pal.accentA)}" />
+          <stop offset="100%" stop-color="${esc(pal.accentB)}" />
+        </linearGradient>`);
+
+      if (isAct) {
+        backSvgParts.push(`<path class="v2-arc-clasp" d="${geom.claspD}" style="fill:url(#${gradId});filter:drop-shadow(0 0 7px ${esc(pal.accentA)})" />`);
+      }
+      backSvgParts.push(
+        `<path class="v2-tooth-glow ${isAct ? 'is-active' : ''}" data-duo-glow="${idx}" d="${geom.globalD}" style="stroke:${esc(pal.accentA)}" />`
+      );
+      frontSvgParts.push(`
+        <g class="v2-tooth-fx ${isAct ? 'is-active' : ''}" data-duo-fx="${idx}" style="--pod-a:${esc(pal.accentA)};--pod-b:${esc(pal.accentB)};--pod-warm:${esc(pal.accentWarm)};">
+          <path class="v2-tooth-rim" d="${geom.globalD}" />
+          <path class="v2-tooth-crown" d="${geom.crownD}" stroke="url(#${gradId})" />
+          <path class="v2-tooth-base-lit" d="${geom.innerSegD}" stroke="url(#${gradId})" />
+          <path class="v2-tooth-pulse" d="${geom.globalD}" />
+        </g>`);
+
+      const inner = sealed
+        ? `<div class="v2-eclipse-vault" style="left:${localCx}px;top:${localCy}px;width:${geom.mediaW}px;height:${geom.mediaH}px;">
+             <canvas class="v2-sealed-sil" data-sil-src="${esc(iconSrc)}" data-sil-w="${geom.mediaW}" data-sil-h="${geom.mediaH}" data-sil-a="${esc(pal.accentA)}" data-sil-b="${esc(pal.accentB)}" data-sil-warm="${esc(pal.accentWarm)}" data-sil-ang="${Math.PI.toFixed(3)}" aria-hidden="true"></canvas>
+             <span class="v2-eclipse-veil" aria-hidden="true"></span>
+             <span class="v2-eclipse-label" aria-hidden="true">SEALED</span>
+           </div>`
         : iconSrc
-        ? `<img src="${esc(iconSrc)}" alt="${esc(tal.firstName)}" width="${w}" height="${h}" decoding="async"${isAct ? ' fetchpriority="high"' : ''} /><canvas class="v2-pod-hiq" data-hiq-src="${esc(iconSrc)}" data-hiq-w="${w}" data-hiq-h="${h}" aria-hidden="true"></canvas>`
-        : `<span class="v2-card-fallback">${esc(tal.nativeFirst || tal.firstName.slice(0, 1))}</span>`;
+        ? `<div class="v2-tooth-media" style="left:${localCx}px;top:${localCy}px;width:${geom.mediaW}px;height:${geom.mediaH}px;">
+             <img src="${esc(iconSrc)}" alt="${esc(tal.firstName)}" width="${geom.mediaW}" height="${geom.mediaH}" decoding="async"${isAct ? ' fetchpriority="high"' : ''} />
+             <canvas class="v2-pod-hiq" data-hiq-src="${esc(iconSrc)}" data-hiq-w="${geom.mediaW}" data-hiq-h="${geom.mediaH}" aria-hidden="true"></canvas>
+           </div>`
+        : `<div class="v2-tooth-center" style="left:${localCx}px;top:${localCy}px;width:${sealSz}px;height:${sealSz}px;"><span class="v2-card-fallback">${esc(tal.nativeFirst || tal.firstName.slice(0, 1))}</span></div>`;
 
-      const posStyle = portrait
-        ? `width:${w}px;height:${h}px;`
-        : `width:${w}px;height:${h}px;left:${idx === 0 ? 26 : 26}px;top:${idx === 0 ? 24 : 142}px;transform:rotate(${idx === 0 ? -4.2 : 4.2}deg)${isAct ? ' translateX(-6px) scale(1.04)' : ''};`;
+      const aria = sealed ? `Sealed partner ${idx + 1}` : `${tal.firstName} ${tal.lastName}`.trim();
+      const tagHtml = !portrait && !sealed ? `<span class="v2-duo-node-tag" aria-hidden="true">${esc(tal.firstName)}</span>` : '';
 
-      return `<div class="v2-duo-tooth ${isAct ? 'is-active' : ''}" data-pod-talent="${esc(tal.id)}" style="${posStyle}--pod-a:${esc(pal.accentA)};--pod-b:${esc(pal.accentB)};--pod-warm:${esc(pal.accentWarm)};">
-        <svg class="v2-duo-tooth-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="v2-tooth-plate" d="${toothPath}" /></svg>
-        <button type="button" class="v2-tooth-hit" data-pick-idx="${idx}" style="clip-path:${clipCss};" aria-label="${esc(aria)}" aria-pressed="${isAct}">
-          <span class="v2-tooth-media">${mediaInner}</span>
-        </button>
-        <svg class="v2-duo-tooth-rim" viewBox="0 0 ${w} ${h}" aria-hidden="true">
-          <path class="v2-tooth-stroke" d="${toothPath}" />
-          <path class="v2-tooth-crown" d="${crownPath}" />
-          <path class="v2-tooth-clasp" d="${claspPath}" />
-        </svg>
-        ${!portrait ? `<span class="v2-duo-tooth-tag" aria-hidden="true">${esc(sealed ? 'SEALED' : tal.firstName)}</span>` : ''}
-      </div>`;
+      return `
+        <div class="v2-arc-node is-duo-node ${isAct ? 'is-active' : ''}"
+             data-pod-talent="${esc(tal.id)}"
+             data-duo-idx="${idx}"
+             style="left:${geom.minX}px;top:${geom.minY}px;width:${geom.boxW}px;height:${geom.boxH}px;--pod-w:${sealSz}px;--pod-h:${sealSz}px;--pod-a:${esc(pal.accentA)};--pod-b:${esc(pal.accentB)};--pod-warm:${esc(pal.accentWarm)};">
+          <button type="button" class="v2-arc-pod ${sealed ? 'is-sealed' : ''}" data-pick-idx="${idx}" aria-label="${esc(aria)}" aria-pressed="${isAct}" style="clip-path:path('${geom.localD}');">
+            ${inner}
+          </button>
+          ${tagHtml}
+        </div>`;
     })
     .join('');
 
-  rosterStripEl.innerHTML = `${spineSvg}${slotsHtml}`;
+  const gradCoords = portrait ? 'x1="0%" y1="0%" x2="100%" y2="0%"' : 'x1="0%" y1="0%" x2="0%" y2="100%"';
+  const backSvg = `
+    <svg class="v2-arc-svg is-back" viewBox="0 0 ${boxW} ${boxH}" aria-hidden="true">
+      <defs>
+        <linearGradient id="v2DuoArcGrad" ${gradCoords}>
+          <stop offset="0%" stop-color="var(--duo-b, var(--accent-b))" stop-opacity="0" />
+          <stop offset="14%" stop-color="var(--duo-b, var(--accent-b))" stop-opacity="0.72" />
+          <stop offset="50%" stop-color="var(--duo-a, var(--accent-a))" stop-opacity="0.98" />
+          <stop offset="86%" stop-color="var(--duo-a, var(--accent-a))" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="var(--duo-b, var(--accent-b))" stop-opacity="0" />
+        </linearGradient>
+        ${defsExtra.join('')}
+      </defs>
+      ${backSvgParts.join('')}
+    </svg>`;
+  const frontSvg = `
+    <svg class="v2-arc-svg is-front" viewBox="0 0 ${boxW} ${boxH}" aria-hidden="true">
+      ${frontSvgParts.join('')}
+    </svg>`;
+
+  rosterStripEl.innerHTML = `${backSvg}${nodesHtml}${frontSvg}`;
+  registerAuraElements(rosterStripEl);
+
+  rosterStripEl.querySelectorAll<SVGPathElement>('.v2-arc-pulse-wave').forEach((p) => {
+    try {
+      const len = p.getTotalLength();
+      if (len > 20) {
+        const dash = Math.max(22, Math.min(64, len * 0.16));
+        const gap = len + dash + 56;
+        p.style.strokeDasharray = `${dash.toFixed(1)} ${gap.toFixed(1)}`;
+        p.style.setProperty('--arc-from', `${(dash + 10).toFixed(1)}`);
+        p.style.setProperty('--arc-to', `${-(len + 10).toFixed(1)}`);
+      }
+    } catch {
+      // Fallback CSS dash values apply
+    }
+  });
 
   if (sealed) {
     rosterStripEl.querySelectorAll<HTMLCanvasElement>('canvas.v2-sealed-sil').forEach((cv) => {
       paintSealedSilhouette(
         cv,
         cv.dataset.silSrc || '',
-        w,
-        h,
+        Number(cv.dataset.silW || 96),
+        Number(cv.dataset.silH || 96),
         cv.dataset.silA || activePal.accentA,
         cv.dataset.silB || activePal.accentB,
-        cv.dataset.silW || activePal.accentWarm,
-        Math.PI
+        cv.dataset.silWarm || activePal.accentWarm,
+        Number(cv.dataset.silAng ?? Math.PI)
       );
     });
   } else {
     rosterStripEl.querySelectorAll<HTMLCanvasElement>('canvas.v2-pod-hiq').forEach((cv) => {
       const src = cv.dataset.hiqSrc || '';
-      if (src) paintSharpPortrait(cv, src, w, h);
+      if (src) paintSharpPortrait(cv, src, Number(cv.dataset.hiqW || 96), Number(cv.dataset.hiqH || 96));
     });
   }
 
   rosterStripEl.querySelectorAll<HTMLButtonElement>('[data-pick-idx]').forEach((b) => {
+    const idx = Number(b.dataset.pickIdx);
+    const fxG = rosterStripEl.querySelector<SVGGElement>(`[data-duo-fx="${idx}"]`);
+    const glowP = rosterStripEl.querySelector<SVGPathElement>(`[data-duo-glow="${idx}"]`);
+    const setHov = (on: boolean) => {
+      fxG?.classList.toggle('is-hovered', on);
+      glowP?.classList.toggle('is-hovered', on);
+    };
+    b.addEventListener('pointerenter', () => setHov(true));
+    b.addEventListener('pointerleave', () => setHov(false));
+    b.addEventListener('focus', () => setHov(true));
+    b.addEventListener('blur', () => setHov(false));
+
     b.addEventListener('click', (e) => {
-      const idx = Number(b.dataset.pickIdx);
       const rect = b.getBoundingClientRect();
       const tal = list[idx];
       const pal = tal ? getTalentPalette(tal) : getActivePalette();
@@ -4932,12 +5158,36 @@ function renderRosterStrip(): void {
         isCrest: true
       });
       if (idx === duoActiveIdx) return;
-      duoActiveIdx = idx === 1 ? 1 : 0;
-      stageRenderer.triggerStandSwitch(duoActiveIdx === 1 ? 1 : -1);
+
+      const nextIdx: 0 | 1 = idx === 1 ? 1 : 0;
+      const dir: -1 | 1 = nextIdx === 1 ? 1 : -1;
+      duoActiveIdx = nextIdx;
+      live2d.resetAllExpressions(true);
+      stopVoiceCue();
+      // Immediately clear/hide outgoing partner so the 1st model vanishes cleanly while the 2nd loads or slides in!
+      live2d.beginModelSwitch(dir);
+      stageRenderer.triggerStandSwitch(dir);
       syncAccentVars();
       syncHeroBackgroundType(true);
       renderRosterStrip();
       renderStageUi(true);
+
+      const targetSlot = nextIdx === 1 ? live2d.secondarySlot : live2d.primarySlot;
+      if (targetSlot.model && (!tal || targetSlot.talentId === tal.id)) {
+        window.clearTimeout(loaderDelayTimer);
+        setLoaderVisible(false);
+        live2d.revealActiveSlot(dir);
+        live2d.triggerSwitchBounce();
+      } else {
+        const isPort = isPortraitViewport();
+        const loaderX = isPort ? 0.5 : targetStage === 1 || targetStage === 3 ? 0.275 : 0.665;
+        const loaderY = isPort ? 0.30 : 0.48;
+        window.clearTimeout(loaderDelayTimer);
+        setLoaderVisible(true, loaderX, loaderY);
+        if (nextIdx === 1) {
+          void ensureDuoSecondaryLoaded(live2d.loadToken);
+        }
+      }
     });
   });
 }
@@ -6331,7 +6581,9 @@ async function mountModelsForMode(slideDir: -1 | 1 = 1): Promise<void> {
 
   if (activeMode === 'duo') {
     const [p1, p2] = getDuoPartners();
-    const ok1 = await live2d.loadSlot(live2d.primarySlot, p1, token);
+    duoSecondaryPromise = null;
+    duoSecondaryToken = 0;
+    const ok1 = await live2d.loadSlot(live2d.primarySlot, p1, token, duoActiveIdx === 0);
     if (!ok1 || token !== live2d.loadToken) return;
     dynamicPalettes.set(p1.id, {
       accentA: live2d.primarySlot.accentA,
@@ -6340,19 +6592,9 @@ async function mountModelsForMode(slideDir: -1 | 1 = 1): Promise<void> {
     });
     syncPodPaletteVars(p1.id);
     syncAccentVars();
-    finishLoadingUi();
+    if (duoActiveIdx === 0) finishLoadingUi();
     if (p2 && p2.id !== p1.id) {
-      void live2d.loadSlot(live2d.secondarySlot, p2, token).then((ok2) => {
-        if (ok2) {
-          dynamicPalettes.set(p2.id, {
-            accentA: live2d.secondarySlot.accentA,
-            accentB: live2d.secondarySlot.accentB,
-            accentWarm: live2d.secondarySlot.accentWarm
-          });
-          syncPodPaletteVars(p2.id);
-          syncAccentVars();
-        }
-      });
+      void ensureDuoSecondaryLoaded(token);
     }
   } else {
     live2d.destroySlot(live2d.secondarySlot);
@@ -6753,6 +6995,7 @@ function tick(now: number): void {
   }
   const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
   lastTime = now;
+  if (!palettePrimed) return;
   elapsed += dt;
 
   // Pause background WebGL2 Stage, Live2D & UI loops while a fullscreen modal dialog or Cinema video covers the stage (~85-90% GPU drop, ZERO visual change!)
@@ -6919,12 +7162,24 @@ async function boot(): Promise<void> {
   const pixiP = live2d.init();
   await loadSiteDataAndCatalog();
 
-  const firstTal = activeMode === 'duo' ? getDuoPartners()[0] : activeTalent;
+  const initialTargets = activeMode === 'duo' ? getDuoPartners() : activeTalent ? [activeTalent] : [];
+  const firstTal = initialTargets[0];
   if (firstTal) {
     const compact = isPortraitViewport() || isLowPowerDevice || isUltraLowEndMobile;
     const pakCandidate = (compact && firstTal.mobilePakUrl) || firstTal.pakUrl || '';
     if (pakCandidate) prefetchPakBuffer(encodeAssetPath(pakCandidate));
   }
+
+  // Extract & apply the active model's real pixel palette BEFORE painting frame 0 or showing the loader (0ms on cached visits, capped at 450ms cold!)
+  if (initialTargets.length > 0) {
+    await Promise.race([
+      Promise.all(initialTargets.map((t) => primeTalentPaletteFromIcon(t))),
+      new Promise<void>((r) => window.setTimeout(r, 450))
+    ]);
+  }
+  const initPal = getActivePalette();
+  stageRenderer.snapAccentColors(initPal.accentA, initPal.accentB, initPal.accentWarm);
+  palettePrimed = true;
 
   syncAccentVars();
   registerAuraElements(document);
