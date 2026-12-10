@@ -4454,7 +4454,12 @@ function renderOrbitalArc(): void {
     const railGap = 5.5;
     const spread = 0.92;
 
-    stageRenderer.setArcLayout(rxRail / W, ryRail / H, true);
+    const rightItems = resolvedTalents.slice(0, MAX_PER_SIDE).map((item, idx) => ({ item, idx }));
+    const leftItems = resolvedTalents.slice(MAX_PER_SIDE, MAX_PER_SIDE * 2).map((item, k) => ({ item, idx: k + MAX_PER_SIDE }));
+    // Main picker displays the primary 6-slot arc on the right; 2nd left arc (slots 7–12) is optional or auto-enabled when >6 talents exist.
+    const showLeftArc = Boolean(SITE_CONFIG.agency.showSecondArc) || leftItems.length > 0;
+
+    stageRenderer.setArcLayout(rxRail / W, ryRail / H, showLeftArc);
 
     const buildSide = (side: 'right' | 'left', items: Array<{ item: TalentProfile; idx: number }>) => {
       const isLeft = side === 'left';
@@ -4554,10 +4559,10 @@ function renderOrbitalArc(): void {
       }
     };
 
-    const rightItems = resolvedTalents.slice(0, MAX_PER_SIDE).map((item, idx) => ({ item, idx }));
-    const leftItems = resolvedTalents.slice(MAX_PER_SIDE, MAX_PER_SIDE * 2).map((item, k) => ({ item, idx: k + MAX_PER_SIDE }));
     buildSide('right', rightItems);
-    buildSide('left', leftItems);
+    if (showLeftArc) {
+      buildSide('left', leftItems);
+    }
   }
 
   // Build crisp angular vector SVG rims & stationary opaque HTML blade-teeth (z: 21 — wings pass cleanly BEHIND!)

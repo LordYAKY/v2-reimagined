@@ -1333,6 +1333,7 @@
             <div class="field"><label>YouTube Video ID (optional)</label><input type="text" id="a-vyt" value="${esc(ag.media?.youtubeId || '')}" /></div>
           </div>
           <div class="field" style="margin-top:12px;"><label>Agency Overview Copy</label><textarea id="a-bio">${esc((ag.introSummary || []).join('\n\n'))}</textarea></div>
+          <label class="check-row" style="margin-top:12px;"><input type="checkbox" id="a-second-arc" ${ag.showSecondArc ? 'checked' : ''} /><span>Show optional 2nd picker arc on the left (slots 7–12; auto-shows if you have more than 6 talents)</span></label>
 
           <h3>Key Agency Facts</h3>
           <div id="a-facts">
@@ -1391,6 +1392,7 @@
       $('#a-vurl')?.addEventListener('input', (e) => { ag.media.videoUrl = e.target.value; });
       $('#a-vyt')?.addEventListener('input', (e) => { ag.media.youtubeId = e.target.value; });
       $('#a-bio')?.addEventListener('input', (e) => { ag.introSummary = e.target.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); });
+      $('#a-second-arc')?.addEventListener('change', (e) => { ag.showSecondArc = e.target.checked; });
 
       $('#a-facts')?.querySelectorAll('[data-frow]').forEach((row) => {
         const i = Number(row.dataset.frow);

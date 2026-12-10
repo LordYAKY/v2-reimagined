@@ -220,6 +220,8 @@ export interface SiteConfig {
     ambientArtEchoes?: boolean;
     ambientArtImages?: string[];
     hiddenModelIds?: string[];
+    /** Optional 2nd orbital picker arc on the left (slots 7–12). Default false (main 6 on right); auto-enabled when >6 talents exist. */
+    showSecondArc?: boolean;
     talents: TalentProfile[];
   };
   media: {

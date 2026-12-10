@@ -414,6 +414,7 @@ uniform float uMotionScale;
 uniform float uAudioLevel;
 uniform vec2 uPointer;
 uniform vec4 uArcBounds;   // top-down screen 0..1: x=cx, y=cy, z=rxRail, w=ryRail
+uniform float uHasLeftArc; // 1.0 when optional 2nd left 6-slot arc is active
 uniform float uOuterPadX;  // outer tooth thickness normalized X for safety feather
 uniform float uOuterPadY;  // outer tooth thickness normalized Y for safety feather
 uniform vec3 uAccentA;
@@ -796,8 +797,8 @@ void main() {
     }
   }
 
-  // Outer-Arc Safety Mask (desktop): gracefully dissolves any glyph tip if parallax ever approaches the outer blade-teeth!
-  if (uWingMode > 0.5 && uArcBounds.z > 0.02 && uArcBounds.w > 0.02) {
+  // Outer-Arc Safety Mask (desktop): gracefully dissolves any glyph tip only on sides that actually have an orbital arc!
+  if (uWingMode > 0.5 && uArcBounds.z > 0.02 && uArcBounds.w > 0.02 && (sUv.x >= 0.5 || uHasLeftArc > 0.5)) {
     vec2 outerR = uArcBounds.zw + vec2(uOuterPadX, uOuterPadY);
     float dOut = length((sUv - uArcBounds.xy) / max(outerR, vec2(0.05)));
     float safeOut = smoothstep(0.99, 1.07, dOut);
@@ -1416,6 +1417,7 @@ export class AnimeStudioStage {
         uAudioLevel: { value: 0 },
         uPointer: { value: new THREE.Vector2(0, 0) },
         uArcBounds: { value: this.arcBounds },
+        uHasLeftArc: { value: 0 },
         uOuterPadX: { value: 0.070 },
         uOuterPadY: { value: 0.105 },
         uAccentA: { value: this.colA.clone() },
@@ -1596,9 +1598,11 @@ export class AnimeStudioStage {
     // Lock outer wing edges to exact same horizontal grid lines as CONCEPT BY (left) and VIEW PROFILE (right)!
     const edgePx = Math.max(28, Math.min(68, W * 0.036));
     const margin = edgePx / W;
-    // Top-left open wing beside upper curved blade-teeth — scales boldly across 1080p / 1440p / 4K!
-    const leftStop = Math.max(0.225, 0.5 - rx * 0.68 - (toothThickPx + 28) / W);
-    const enW = Math.max(0.205, Math.min(0.34, leftStop - margin));
+    // Top-left open wing — enjoys wider breathing space when the optional 2nd left picker arc is off!
+    const leftStop = this.arcHasLeft
+      ? Math.max(0.225, 0.5 - rx * 0.68 - (toothThickPx + 28) / W)
+      : Math.max(0.275, 0.5 - rx * 0.54);
+    const enW = Math.max(0.205, Math.min(0.35, leftStop - margin));
     const enH = 0.34;
     const en: [number, number, number, number] = [margin, 0.098, enW, enH];
 
@@ -2136,12 +2140,13 @@ export class AnimeStudioStage {
       arrowXFracL = 0.125;
       arrowXFracR = 0.875;
     } else {
-      // Symmetrical placement outside BOTH 6-tooth curved half-pill arcs with clean hover-label lane & screen inset
+      // Right crystal arrow stays cleanly outside the primary right 6-slot arc; left arrow hugs closer when optional 2nd left arc is off!
       const toothThickPx = Math.max(68, Math.min(96, Math.round(Math.min(this.viewW * 0.064, this.viewH * 0.102))));
       const outerArcFrac = this.arcBounds.z > 0.05 ? this.arcBounds.z + (toothThickPx + 14) / Math.max(960, this.viewW) : 0.31;
-      const dist = Math.max(0.32, Math.min(0.402, outerArcFrac + 0.092));
-      arrowXFracL = 0.5 - dist;
-      arrowXFracR = 0.5 + dist;
+      const distR = Math.max(0.32, Math.min(0.402, outerArcFrac + 0.092));
+      const distL = this.arcHasLeft ? distR : Math.max(0.24, Math.min(0.32, (this.arcBounds.z > 0.05 ? this.arcBounds.z : 0.22) + 0.065));
+      arrowXFracL = 0.5 - distL;
+      arrowXFracR = 0.5 + distR;
     }
     const arrowYFrac = this.isPortrait ? 0.42 : 0.50;
 
@@ -2370,6 +2375,7 @@ export class AnimeStudioStage {
       (tu.uRectJp.value as THREE.Vector4).set(wings.jp[0], wings.jp[1], wings.jp[2], wings.jp[3]);
       tu.uWingMode.value = this.isPortrait ? 0.0 : 1.0;
       tu.uLowPower.value = 0.0;
+      tu.uHasLeftArc.value = this.arcHasLeft ? 1.0 : 0.0;
       tu.uOuterPadX.value = wings.padX;
       tu.uOuterPadY.value = wings.padY;
       tu.uTime.value = st.time;
