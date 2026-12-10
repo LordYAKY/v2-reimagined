@@ -5025,8 +5025,9 @@ function renderRosterStrip(): void {
   rosterStripEl.style.setProperty('--duo-b', activePal.accentB);
   rosterStripEl.style.setProperty('--duo-warm', activePal.accentWarm);
 
-  const boxW = portrait ? 168 : 158;
-  const boxH = portrait ? 86 : 316;
+  const isCompactPhone = portrait && W <= 480;
+  const boxW = portrait ? (isCompactPhone ? 142 : 168) : 158;
+  const boxH = portrait ? (isCompactPhone ? 76 : 86) : 316;
   rosterStripEl.style.width = `${boxW}px`;
   rosterStripEl.style.height = `${boxH}px`;
 
@@ -5037,12 +5038,12 @@ function renderRosterStrip(): void {
 
   if (portrait) {
     const cx = boxW * 0.50;
-    const cy = -114;
-    const rxRail = 148;
-    const ryRail = 132;
-    const thick = 54;
+    const cy = isCompactPhone ? -96 : -114;
+    const rxRail = isCompactPhone ? 116 : 138;
+    const ryRail = isCompactPhone ? 110 : 132;
+    const thick = isCompactPhone ? 46 : 54;
     const railGap = 4.5;
-    const spread = 0.44;
+    const spread = 0.43;
     const toAngle = (u: number) => Math.PI * 0.5 - u;
     const focusU = -spread + ((duoActiveIdx + 0.5) / 2) * (spread * 2);
 
