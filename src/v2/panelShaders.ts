@@ -19,7 +19,7 @@ void main() {
 `;
 
 const CALENDAR_FRAG = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec2 vUv;
 out vec4 fragColor;
 

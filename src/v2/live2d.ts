@@ -268,7 +268,7 @@ export async function extractDynamicModelPalette(
   }
 }
 
-const PREDEBUT_SILHOUETTE_FRAG = /* glsl */ `
+const PREDEBUT_SILHOUETTE_FRAG = /* glsl */ `precision highp float;
 in vec2 vTextureCoord;
 out vec4 finalColor;
 
@@ -356,7 +356,7 @@ void main() {
 // ZERO hard pill boundary or plastic tube line: fluid domain-warped mist, thin-film pearlescent iridescence,
 // 3 tapered silky helical magic ribbons crossing visibly in front of the character (protecting face/eyes!),
 // floating iridescent micro-stardust, and velvety ankle vapor!
-const FRONT_CAPSULE_FRAG = /* glsl */ `
+const FRONT_CAPSULE_FRAG = /* glsl */ `precision highp float;
 in vec2 vTextureCoord;
 out vec4 finalColor;
 
@@ -635,7 +635,7 @@ export class AtelierLive2DManager {
   private pendingSlideDir: -1 | 1 = 1;
   // LRU Live2D rig pool: previously visited models are hidden & paused (NOT destroyed!) for instant 0ms switches & zero overlap!
   private modelPool = new Map<string, V2ModelSlot>();
-  private readonly maxPooledModels = isUltraLowEndMobile ? 1 : isLowPowerDevice ? 2 : 5;
+  private readonly maxPooledModels = isUltraLowEndMobile ? 2 : isLowPowerDevice ? 3 : 5;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -756,11 +756,11 @@ export class AtelierLive2DManager {
     const portrait = isPortraitViewport();
     const compact = isLowPowerDevice || portrait;
     const mQual = SITE_CONFIG.mobile?.quality ?? 'auto';
-    // Balanced Retina cap on phones (1.35x auto = ~2.2x less GPU fill-rate than 2.0x -> zero thermal throttling while staying razor-crisp!)
+    // Crisp high-definition Retina rendering on phones (highp shaders eliminate fp16 pixelation!)
     const portraitCapDpr =
-      mQual === 'high' ? 1.75 : mQual === 'balanced' ? 1.35 : mQual === 'saver' ? 1.15 : isUltraLowEndMobile ? 1.25 : 1.38;
+      mQual === 'high' ? 2.0 : mQual === 'balanced' ? 1.55 : mQual === 'saver' ? 1.25 : isUltraLowEndMobile ? 1.45 : 1.75;
     const portraitCapW =
-      mQual === 'high' ? 960 : mQual === 'balanced' ? 760 : mQual === 'saver' ? 600 : isUltraLowEndMobile ? 680 : 820;
+      mQual === 'high' ? 1120 : mQual === 'balanced' ? 900 : mQual === 'saver' ? 680 : isUltraLowEndMobile ? 840 : 1080;
     return Math.max(
       1.0,
       Math.min(rawDpr, portrait ? portraitCapDpr : compact ? 1.15 : 1.25, (portrait ? portraitCapW : compact ? 1440 : 1920) / w)
@@ -783,6 +783,11 @@ export class AtelierLive2DManager {
     const cubismP = import('untitled-pixi-live2d-engine/cubism');
     const [, cubismPkg] = await Promise.all([initP, cubismP]);
     this.cubismPkg = cubismPkg;
+    // Lock filter resolutions strictly to renderer.resolution so PixiJS v8 renders straight to screen without 1x FBO downgrade!
+    const actualRes = this.pixiApp.renderer?.resolution || this.dpr;
+    this.dpr = actualRes;
+    this.silhouetteFilter.resolution = actualRes;
+    this.frontCapsuleFilter.resolution = actualRes;
     registerLive2DPakMiddleware(cubismPkg);
 
     this.pixiApp.ticker.stop();
@@ -1697,7 +1702,8 @@ export class AtelierLive2DManager {
     const W = Math.max(1, window.innerWidth);
     const H = Math.max(1, window.innerHeight);
     // Larger commanding full-body hero presence with strict top/bottom safe caps so tall rigs never clip!
-    let standHeadFrac = portrait ? 0.115 : 0.056;
+    const hasTopTimer = portrait && opts.isHub && opts.phase === 'predebut';
+    let standHeadFrac = portrait ? (hasTopTimer ? 0.155 : 0.115) : 0.056;
     let standFeetFrac = portrait ? 0.725 : 0.942;
 
     // Smooth zero-overlap directional slide-in & fade for the incoming model

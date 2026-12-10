@@ -1058,7 +1058,9 @@ let lastCharVisible = false;
 let activePulseIdx = -1;
 let hasLoadedFirstModel = false;
 let loaderDelayTimer = 0;
+let coldSwitchDebounceTimer = 0;
 let prefetchTimer = 0;
+let lastPortraitArcSig = '';
 let inlineVideoPlaying = false;
 let inlineVideoExpanded = false;
 let inlineVideoContextKey = '';
@@ -1369,6 +1371,7 @@ function syncPredebutTimerPlacement(forcePaint = false): void {
   const inlineHubHeader = isHubView() && targetStage > 0; // Broadcast & Agency host countdown right inside their header!
   const hideOnCinema = inlineVideoExpanded;
   const showOverlay = activePhase === 'predebut' && !hideOnForm && !inlineHubHeader && !hideOnCinema;
+  stageRenderer.setPortraitTopTimer(Boolean(showOverlay && portrait && isAgencyStandView()));
 
   const sec = Math.floor(Date.now() / 1000);
   const shouldTick = activePhase === 'predebut' && (forcePaint || sec !== lastCountdownSec || !bgTimerEl.firstElementChild);
@@ -4351,6 +4354,7 @@ function renderOrbitalArc(): void {
   standPrevBtn.hidden = !showArrows;
   standNextBtn.hidden = !showArrows;
   if (!show) {
+    lastPortraitArcSig = '';
     stageRenderer.setHoverTint(null);
     stageRenderer.setArcLayout(0, 0, false);
     return;
@@ -4362,6 +4366,30 @@ function renderOrbitalArc(): void {
   const portrait = isPortraitViewport();
   const n = resolvedTalents.length;
   const sealed = activePhase === 'predebut';
+
+  // Fast in-place active-slot sync on portrait picker: avoids destroying/rebuilding SVG + 6 canvases when spamming fast talent switches!
+  const portraitSig = portrait ? `${W}x${H}|${n}|${sealed ? 1 : 0}` : '';
+  if (portrait && portraitSig === lastPortraitArcSig && arcDockEl.querySelector('.v2-arc-node')) {
+    arcDockEl.querySelectorAll<HTMLElement>('.v2-arc-node[data-pod-idx]').forEach((node) => {
+      const idx = Number(node.dataset.podIdx ?? -1);
+      const isAct = idx === activeTalentIdx;
+      node.classList.toggle('is-active', isAct);
+      node.querySelector<HTMLButtonElement>('.v2-arc-pod')?.setAttribute('aria-pressed', String(isAct));
+    });
+    arcDockEl.querySelectorAll<SVGElement>('[data-tooth-clasp]').forEach((el) => {
+      el.style.display = Number(el.getAttribute('data-tooth-clasp') ?? -1) === activeTalentIdx ? '' : 'none';
+    });
+    arcDockEl.querySelectorAll<SVGElement>('[data-tooth-glow]').forEach((el) => {
+      el.classList.toggle('is-active', Number(el.getAttribute('data-tooth-glow') ?? -1) === activeTalentIdx);
+    });
+    arcDockEl.querySelectorAll<SVGElement>('[data-tooth-fx]').forEach((el) => {
+      const idx = Number(el.getAttribute('data-tooth-fx') ?? -1);
+      el.classList.toggle('is-active', idx === activeTalentIdx);
+      el.classList.toggle('is-pulse', idx === activePulseIdx);
+    });
+    return;
+  }
+  lastPortraitArcSig = portraitSig;
 
   const backSvgParts: string[] = [];
   const frontSvgParts: string[] = [];
@@ -4554,9 +4582,9 @@ function renderOrbitalArc(): void {
           <stop offset="100%" stop-color="${esc(pal.accentB)}" />
         </linearGradient>`);
 
-      if (isAct) {
-        backSvgParts.push(`<path class="v2-arc-clasp" d="${geom.claspD}" style="fill:url(#${gradId});filter:drop-shadow(0 0 7px ${esc(pal.accentA)})" />`);
-      }
+      backSvgParts.push(
+        `<path class="v2-arc-clasp" data-tooth-clasp="${idx}" d="${geom.claspD}" style="fill:url(#${gradId});filter:drop-shadow(0 0 7px ${esc(pal.accentA)});${isAct ? '' : 'display:none;'}" />`
+      );
       backSvgParts.push(
         `<path class="v2-tooth-glow ${isAct ? 'is-active' : ''}" data-tooth-glow="${idx}" d="${geom.globalD}" style="stroke:${esc(pal.accentA)}" />`
       );
@@ -5084,9 +5112,9 @@ function renderRosterStrip(): void {
           <stop offset="100%" stop-color="${esc(pal.accentB)}" />
         </linearGradient>`);
 
-      if (isAct) {
-        backSvgParts.push(`<path class="v2-arc-clasp" d="${geom.claspD}" style="fill:url(#${gradId});filter:drop-shadow(0 0 7px ${esc(pal.accentA)})" />`);
-      }
+      backSvgParts.push(
+        `<path class="v2-arc-clasp" data-tooth-clasp="${idx}" d="${geom.claspD}" style="fill:url(#${gradId});filter:drop-shadow(0 0 7px ${esc(pal.accentA)});${isAct ? '' : 'display:none;'}" />`
+      );
       backSvgParts.push(
         `<path class="v2-tooth-glow ${isAct ? 'is-active' : ''}" data-duo-glow="${idx}" d="${geom.globalD}" style="stroke:${esc(pal.accentA)}" />`
       );
@@ -6604,6 +6632,7 @@ function goToStage(next: number): void {
 async function mountModelsForMode(slideDir: -1 | 1 = 1): Promise<void> {
   const token = ++live2d.loadToken;
   window.clearTimeout(loaderDelayTimer);
+  window.clearTimeout(coldSwitchDebounceTimer);
   window.clearTimeout(prefetchTimer);
 
   const hubNow = isHubView();
@@ -6626,6 +6655,14 @@ async function mountModelsForMode(slideDir: -1 | 1 = 1): Promise<void> {
     }, hasLoadedFirstModel ? 95 : 140);
   } else {
     setLoaderVisible(false);
+  }
+
+  // Debounce cold (uncached) model downloads slightly during rapid switch spamming so intermediate rigs/textures never choke mobile GPU/CPU!
+  if (hasLoadedFirstModel && !isWarmPooled && activeMode === 'agency') {
+    await new Promise<void>((resolve) => {
+      coldSwitchDebounceTimer = window.setTimeout(resolve, 135);
+    });
+    if (token !== live2d.loadToken) return;
   }
 
   const finishLoadingUi = () => {

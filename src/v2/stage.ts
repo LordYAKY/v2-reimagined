@@ -1305,6 +1305,7 @@ export class AnimeStudioStage {
   private viewH = window.innerHeight;
   private reduceMotion = false;
   private isTouchMobile = false;
+  private hasTopTimer = false;
   private cachedWings: { en: [number, number, number, number]; jp: [number, number, number, number]; padX: number; padY: number } | null = null;
   private tmpProj = new THREE.Vector3();
 
@@ -1372,7 +1373,7 @@ export class AnimeStudioStage {
         uAccentB: { value: this.colB.clone() },
         uAccentWarm: { value: this.colWarm.clone() },
         uMotionScale: { value: this.reduceMotion ? 0.15 : 1.0 },
-        uFastMode: { value: this.isTouchMobile ? 1.0 : 0.0 }
+        uFastMode: { value: 0.0 }
       }
     });
     this.bgScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.bgMat));
@@ -1582,8 +1583,12 @@ export class AnimeStudioStage {
     if (this.isPortrait) {
       const asp = W / H;
       const wF = 0.88;
-      const hF = Math.min(0.24, Math.max(0.165, (wF * asp) / 2.25));
-      const rect: [number, number, number, number] = [(1 - wF) * 0.5, 0.066, wF, hF];
+      // When Pre-Debut reveal countdown sits below the topbar on phones, shift the Hero Name cleanly underneath it (ZERO overlap!)
+      const topY = this.hasTopTimer ? 0.132 : 0.066;
+      const hF = this.hasTopTimer
+        ? Math.min(0.185, Math.max(0.132, (wF * asp) / 2.65))
+        : Math.min(0.24, Math.max(0.165, (wF * asp) / 2.25));
+      const rect: [number, number, number, number] = [(1 - wF) * 0.5, topY, wF, hF];
       return { en: rect, jp: rect, padX, padY };
     }
 
@@ -1604,6 +1609,17 @@ export class AnimeStudioStage {
     const jp: [number, number, number, number] = [1 - margin - jpW, 0.535, jpW, jpH];
 
     return { en, jp, padX, padY };
+  }
+
+  /** Shift portrait hero typography cleanly beneath the Pre-Debut reveal countdown when active on phone */
+  public setPortraitTopTimer(active: boolean): void {
+    if (this.hasTopTimer === active) return;
+    this.hasTopTimer = active;
+    this.cachedWings = null;
+    if (this.isPortrait && this.typeIsCenter && this.typeTargetAlpha > 0.5 && (this.lastTypeJp || this.lastTypeEn)) {
+      this.typeKey = '';
+      this.setHeroTypography(this.lastTypeJp, this.lastTypeEn, true, true, this.typeCharOnLeft, false);
+    }
   }
 
   /** Sync the live orbital picker ellipse so outer-wing wordmarks, halftone cutouts & 3D crystal arrows never collide! */
@@ -2220,16 +2236,16 @@ export class AnimeStudioStage {
     this.viewH = h;
     this.isPortrait = w <= 860 || h > w * 1.08;
     const rawDpr = window.devicePixelRatio || 1;
-    // Balanced Retina DPR: sharp on phones without saturating mobile GPU fill-rate & triggering thermal throttling!
-    const maxDpr = this.isPortrait ? (this.isTouchMobile ? 1.32 : 1.55) : this.isLowPower ? 1.3 : 1.75;
-    const maxPxW = this.isPortrait ? 1120 : this.isLowPower ? 1600 : 2560;
+    // Full crisp Retina DPR across desktop, vertical monitors & mobile phones (no low-quality mobile downgrade!)
+    const maxDpr = this.isPortrait ? 1.75 : this.isLowPower ? 1.45 : 1.75;
+    const maxPxW = this.isPortrait ? 1440 : this.isLowPower ? 1720 : 2560;
     const scale = Math.min(rawDpr, maxDpr, maxPxW / w);
     this.renderer.setPixelRatio(scale);
     this.renderer.setSize(w, h, false);
     this.perspCam.aspect = w / h;
     this.perspCam.updateProjectionMatrix();
     (this.bgMat.uniforms.uResolution.value as THREE.Vector2).set(w * scale, h * scale);
-    this.bgMat.uniforms.uFastMode.value = this.isTouchMobile || this.isPortrait ? 1.0 : 0.0;
+    this.bgMat.uniforms.uFastMode.value = 0.0;
     (this.typeMat.uniforms.uResolution.value as THREE.Vector2).set(w * scale, h * scale);
     this.lastHeadFrac = -1;
     this.lastFeetFrac = -1;

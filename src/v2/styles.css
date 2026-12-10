@@ -5255,18 +5255,18 @@ textarea,
   .v2-bg-timer[data-pos="bottom-left"] {
     left: 50%;
     right: auto;
-    top: 52px;
+    top: calc(46px + env(safe-area-inset-top, 0px));
     bottom: auto;
     transform: translateX(-50%);
     align-items: center;
-    gap: 2px;
+    gap: 1px;
   }
 
-  .v2-bg-timer-kicker { font-size: 9.5px; letter-spacing: 0.24em; }
-  .v2-bg-timer-num { font-size: 24px; }
-  .v2-bg-timer-lbl { font-size: 8.5px; }
-  .v2-bg-timer-row { gap: 10px; }
-  .v2-bg-timer-sep { height: 14px; margin-bottom: 6px; }
+  .v2-bg-timer-kicker { font-size: 8.5px; letter-spacing: 0.22em; }
+  .v2-bg-timer-num { font-size: 20px; }
+  .v2-bg-timer-lbl { font-size: 8px; }
+  .v2-bg-timer-row { gap: 8px; }
+  .v2-bg-timer-sep { height: 12px; margin-bottom: 5px; }
   .v2-bg-timer-unit { align-items: center !important; }
 
   .v2-open-profile {
