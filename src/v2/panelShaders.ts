@@ -33,6 +33,7 @@ uniform float uPtrActive;
 uniform float uTodayCol;
 uniform float uSpecialCols[7];
 uniform float uMotion;
+uniform float uVertical;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(234.34, 435.345));
@@ -66,49 +67,73 @@ float fbm(vec2 p) {
 void main() {
   vec2 uv = vUv;
   float aspect = uRes.x / max(uRes.y, 1.0);
-  vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
+  // True isotropic coordinates normalized by min dimension -> ZERO stretching in tall vertical phone agendas or wide desktop grids!
+  float normDim = max(min(uRes.x, uRes.y), 1.0);
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / normDim;
   float t = uTime * uMotion;
 
-  // Domain-warped dark volcanic silk flow (sleek, organic, zero basic arcs or sine stripes!)
+  // Domain-warped dark volcanic silk flow (100% isotropic, never stretched on vertical screens!)
   vec2 q = vec2(
-    fbm(p * 1.45 + vec2(t * 0.055, -t * 0.032)),
-    fbm(p * 1.45 + vec2(-t * 0.042 + 4.2, t * 0.048 + 1.9))
+    fbm(p * 1.35 + vec2(t * 0.055, -t * 0.032)),
+    fbm(p * 1.35 + vec2(-t * 0.042 + 4.2, t * 0.048 + 1.9))
   );
   vec2 r = vec2(
-    fbm(p * 2.15 + q * 1.35 + vec2(1.7, t * 0.06)),
-    fbm(p * 2.15 + q * 1.35 + vec2(8.3, -t * 0.05))
+    fbm(p * 1.95 + q * 1.35 + vec2(1.7, t * 0.06)),
+    fbm(p * 1.95 + q * 1.35 + vec2(8.3, -t * 0.05))
   );
-  float silk = fbm(p * 1.65 + r * 1.15);
+  float silk = fbm(p * 1.55 + r * 1.15);
 
   // Subtle anisotropic brushed-obsidian caustic ridge extracted cleanly from warped flow
   float caustic = smoothstep(0.46, 0.82, abs(q.x - r.y) * 1.55 + silk * 0.35);
-  float fineGrain = (hash21(gl_FragCoord.xy * 0.5 + floor(t * 2.0) * 0.0) - 0.5) * 0.014;
+  float fineGrain = (hash21(gl_FragCoord.xy * 0.5) - 0.5) * 0.014;
 
   // Rich nocturnal indigo-obsidian base with soft dual-palette atmospheric breath
   vec3 base = mix(vec3(0.036, 0.040, 0.074), vec3(0.062, 0.068, 0.118), silk * 0.82);
   vec3 col = base;
-  col += mix(uAccentA, uAccentB, smoothstep(0.15, 0.85, uv.x + (q.x - 0.5) * 0.45)) * (silk * 0.12 + caustic * 0.085);
+  float axisGrad = mix(uv.x, 1.0 - uv.y, uVertical);
+  col += mix(uAccentA, uAccentB, smoothstep(0.15, 0.85, axisGrad + (q.x - 0.5) * 0.45)) * (silk * 0.12 + caustic * 0.085);
   col += uAccentWarm * smoothstep(0.62, 0.96, r.x * silk) * 0.055;
 
-  // Gentle vertical skylight sanctuary mist anchored strictly behind local TODAY column
+  // Gentle sanctuary mist anchored behind local TODAY (column on desktop, horizontal row on vertical phone agenda!)
   if (uTodayCol >= 0.0 && uTodayCol < 7.0) {
-    float tx = (uTodayCol + 0.5) / 7.0;
-    float dx = (uv.x - tx) * 7.0;
-    float colEnv = exp(-dx * dx * 1.45) * smoothstep(-0.15, 0.92, uv.y);
     float breath = 0.88 + 0.12 * sin(t * 0.95);
-    col += mix(uAccentA, uAccentWarm, 0.42) * colEnv * (0.11 + 0.06 * silk) * breath;
+    float todayEnv = 0.0;
+    if (uVertical > 0.5) {
+      float ty = 1.0 - (uTodayCol + 0.5) / 7.0;
+      float dy = (uv.y - ty) * 7.0;
+      todayEnv = exp(-dy * dy * 1.35) * smoothstep(-0.15, 0.92, 1.0 - uv.x * 0.35);
+    } else {
+      float tx = (uTodayCol + 0.5) / 7.0;
+      float dx = (uv.x - tx) * 7.0;
+      todayEnv = exp(-dx * dx * 1.45) * smoothstep(-0.15, 0.92, uv.y);
+    }
+    col += mix(uAccentA, uAccentWarm, 0.42) * todayEnv * (0.11 + 0.06 * silk) * breath;
   }
 
-  // Living warm ethereal haze & drifting ember light strictly under SPECIAL columns
+  // Living warm ethereal haze & drifting ember light strictly under SPECIAL days (columns on desktop, rows on vertical phone!)
   vec3 goldWarm = vec3(1.0, 0.80, 0.44);
   for (int i = 0; i < 7; i++) {
     if (uSpecialCols[i] > 0.5) {
-      float sx = (float(i) + 0.5) / 7.0;
-      float dx = (uv.x - sx) * 7.0;
-      float warpDx = dx + (r.x - 0.5) * 0.65;
-      float spEnv = exp(-warpDx * warpDx * 1.35) * smoothstep(-0.1, 0.95, 1.0 - abs(uv.y - 0.48) * 1.15);
+      float spEnv = 0.0;
+      float drift = 0.5;
+      if (uVertical > 0.5) {
+        float sy = 1.0 - (float(i) + 0.5) / 7.0;
+        float dy = (uv.y - sy) * 7.0;
+        float warpDy = dy + (r.y - 0.5) * 0.55;
+        spEnv = exp(-warpDy * warpDy * 1.30) * smoothstep(-0.1, 0.95, 1.0 - abs(uv.x - 0.5) * 1.05);
+        if (spEnv > 0.002) {
+          drift = fbm(vec2(uv.x * 2.8 - t * 0.18 + float(i) * 1.9, dy * 2.0));
+        }
+      } else {
+        float sx = (float(i) + 0.5) / 7.0;
+        float dx = (uv.x - sx) * 7.0;
+        float warpDx = dx + (r.x - 0.5) * 0.65;
+        spEnv = exp(-warpDx * warpDx * 1.35) * smoothstep(-0.1, 0.95, 1.0 - abs(uv.y - 0.48) * 1.15);
+        if (spEnv > 0.002) {
+          drift = fbm(vec2(dx * 2.2, uv.y * 3.4 - t * 0.24 + float(i) * 1.9));
+        }
+      }
       if (spEnv > 0.002) {
-        float drift = fbm(vec2(dx * 2.2, uv.y * 3.4 - t * 0.24 + float(i) * 1.9));
         col += mix(uAccentWarm, goldWarm, 0.66) * spEnv * (0.11 + 0.16 * smoothstep(0.32, 0.82, drift));
       }
     }
@@ -124,7 +149,7 @@ void main() {
   }
 
   // Soft perimeter vignette
-  float vig = smoothstep(1.18, 0.22, length((uv - 0.5) * vec2(1.08, 1.25)));
+  float vig = smoothstep(1.18, 0.22, length((uv - 0.5) * vec2(1.08, 1.18)));
   col *= mix(0.62, 1.0, vig);
   col += fineGrain;
 
@@ -360,7 +385,8 @@ export class CalendarSurfaceShader {
             'uPtrActive',
             'uTodayCol',
             'uSpecialCols',
-            'uMotion'
+            'uMotion',
+            'uVertical'
           ]) {
             this.locs[name] = gl.getUniformLocation(prog, name);
           }
@@ -387,6 +413,7 @@ export class CalendarSurfaceShader {
     specialCols: number[];
     lowPower: boolean;
     reduceMotion: boolean;
+    vertical?: boolean;
   }): void {
     if (this.disposed || !this.canvas.isConnected) return;
     let cw = this.cachedW;
@@ -398,9 +425,11 @@ export class CalendarSurfaceShader {
     }
     if (cw < 20 || ch < 20) return;
 
-    const scale = opts.lowPower ? 0.36 : 0.54;
-    const tw = Math.max(120, Math.round(cw * scale));
-    const th = Math.max(60, Math.round(ch * scale));
+    // Uniform isotropic scaling preserves exact visual aspect ratio on both tall vertical phone agendas and wide desktop grids!
+    const maxDim = opts.lowPower ? 480 : 820;
+    const scale = Math.min(opts.lowPower ? 0.48 : 0.60, maxDim / Math.max(cw, ch));
+    const tw = Math.max(64, Math.round(cw * scale));
+    const th = Math.max(64, Math.round(ch * scale));
     if (this.canvas.width !== tw || this.canvas.height !== th) {
       this.canvas.width = tw;
       this.canvas.height = th;
@@ -434,6 +463,7 @@ export class CalendarSurfaceShader {
       gl.uniform1f(this.locs.uTodayCol, opts.todayCol);
       gl.uniform1fv(this.locs.uSpecialCols, this.specialMask);
       gl.uniform1f(this.locs.uMotion, opts.reduceMotion ? 0.0 : 1.0);
+      gl.uniform1f(this.locs.uVertical, opts.vertical || ch > cw * 1.05 ? 1.0 : 0.0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return;
     }

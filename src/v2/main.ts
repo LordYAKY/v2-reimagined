@@ -148,6 +148,7 @@ interface TitleStarAnimEntry {
   miniX: number;
   miniY: number;
   phase: number;
+  starScale: number;
 }
 const activeTitleStars = new Set<TitleStarAnimEntry>();
 
@@ -191,8 +192,8 @@ function stepTitleStars(timeSec: number, nowMs: number): void {
     const pulse1 = 0.5 + 0.5 * Math.sin(p1);
     const flare1 = Math.pow(pulse1, 1.5);
     const rot1 = Math.sin(p1 * 0.5) * 0.24; // gentle ±14deg celestial shimmer
-    const rOut1 = 9.2 + flare1 * 4.0;
-    const rIn1 = 1.9 + flare1 * 0.65;
+    const rOut1 = (9.2 + flare1 * 4.0) * st.starScale;
+    const rIn1 = (1.9 + flare1 * 0.65) * st.starScale;
     st.mainOuter.setAttribute('d', buildAnimeStarPath(st.tipX, st.tipY, rOut1, rIn1, rot1));
     st.mainCore.setAttribute('d', buildAnimeStarPath(st.tipX, st.tipY, rOut1 * 0.56, rIn1 * 0.66, rot1));
 
@@ -200,8 +201,8 @@ function stepTitleStars(timeSec: number, nowMs: number): void {
     const pulse2 = 0.5 + 0.5 * Math.sin(p2);
     const flare2 = Math.pow(pulse2, 1.7);
     const rot2 = -Math.sin(p2 * 0.55) * 0.30;
-    const rOut2 = 3.8 + flare2 * 2.7;
-    const rIn2 = 0.85 + flare2 * 0.42;
+    const rOut2 = (3.8 + flare2 * 2.7) * st.starScale;
+    const rIn2 = (0.85 + flare2 * 0.42) * st.starScale;
     st.miniOuter.setAttribute('d', buildAnimeStarPath(st.miniX, st.miniY, rOut2, rIn2, rot2));
     st.miniCore.setAttribute('d', buildAnimeStarPath(st.miniX, st.miniY, rOut2 * 0.55, rIn2 * 0.65, rot2));
   }
@@ -215,23 +216,27 @@ function renderTitleOrnamentHtml(): string {
 /** Paint every visible title ornament at exact 1:1 pixel dimensions with stars placed cleanly in open air PAST the last letter! */
 function hydrateTitleOrnaments(root: ParentNode = stageUiEl): void {
   activeTitleStars.clear();
+  const portrait = isPortraitViewport();
   root.querySelectorAll<HTMLElement>('[data-v2-title-orn]').forEach((host, idx) => {
     const lockup = host.closest<HTMLElement>('.v2-title-lockup');
     const titleEl = lockup?.querySelector<HTMLElement>('.v2-title');
     const rawW = titleEl ? titleEl.getBoundingClientRect().width : host.getBoundingClientRect().width;
-    // Extend well past the last italic glyph so neither star EVER touches or phases into letters!
-    const W = Math.max(180, Math.round(rawW + 52));
-    const H = 38;
+    const compact = portrait || rawW < 150;
+    const starScale = compact ? 0.62 : 1.0;
+    // Hug the real title width cleanly on phones instead of forcing a giant 180px desktop bar!
+    const tailPad = compact ? Math.round(Math.max(22, Math.min(30, rawW * 0.24))) : 52;
+    const W = Math.max(compact ? 74 : 160, Math.round(rawW + tailPad));
+    const H = compact ? 22 : 38;
     const gidA = `v2TArcA${++titleOrnSeq}`;
     const gidB = `v2TArcB${titleOrnSeq}`;
 
     // Exact 1:1 pixel curve geometry: starts gently under the word, sweeps cleanly PAST the last letter into open air
-    const tipX = W - 26;
-    const tipY = 17.5;
+    const tipX = W - (compact ? 15 : 26);
+    const tipY = compact ? 10.5 : 17.5;
     const x0 = 2;
-    const y0 = H - 8.5;
+    const y0 = H - (compact ? 5.2 : 8.5);
     const ctrlX = W * 0.54;
-    const ctrlY = H - 2.0;
+    const ctrlY = H - (compact ? 1.2 : 2.0);
 
     const N = 30;
     const topPts: string[] = [];
@@ -246,7 +251,7 @@ function hydrateTitleOrnaments(root: ParentNode = stageUiEl): void {
       const len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len;
       const ny = dx / len;
-      const halfW = 0.34 + 0.92 * Math.pow(t, 0.72) * (1 - 0.30 * Math.pow(t, 4));
+      const halfW = (0.34 + 0.92 * Math.pow(t, 0.72) * (1 - 0.30 * Math.pow(t, 4))) * (compact ? 0.72 : 1.0);
       topPts.push(`${i === 0 ? 'M' : 'L'} ${(px + nx * halfW).toFixed(2)} ${(py + ny * halfW).toFixed(2)}`);
       botPts.push(`L ${(px - nx * halfW).toFixed(2)} ${(py - ny * halfW).toFixed(2)}`);
     }
@@ -254,15 +259,15 @@ function hydrateTitleOrnaments(root: ParentNode = stageUiEl): void {
     const ribbonPath = `${topPts.join(' ')} ${botPts.join(' ')} Z`;
 
     const subX0 = Math.round(W * 0.20);
-    const subY0 = H - 3.2;
+    const subY0 = H - (compact ? 2.0 : 3.2);
     const subCtrlX = Math.round(W * 0.60);
-    const subCtrlY = H + 0.2;
-    const subEndX = tipX - 20;
-    const subEndY = tipY + 8.5;
+    const subCtrlY = H + 0.1;
+    const subEndX = tipX - (compact ? 12 : 20);
+    const subEndY = tipY + (compact ? 5.2 : 8.5);
 
     // Companion mini star perched cleanly UP-AND-RIGHT of main star (100% open air, ZERO letter collision!)
-    const miniX = tipX + 13.5;
-    const miniY = tipY - 8.5;
+    const miniX = tipX + (compact ? 8.2 : 13.5);
+    const miniY = tipY - (compact ? 5.2 : 8.5);
 
     host.style.width = `${W}px`;
     host.style.height = `${H}px`;
@@ -280,12 +285,12 @@ function hydrateTitleOrnaments(root: ParentNode = stageUiEl): void {
           <stop offset="100%" stop-color="var(--accent-warm)" stop-opacity="0.76" />
         </linearGradient>
       </defs>
-      <path fill="none" stroke="url(#${gidB})" stroke-width="1.25" stroke-linecap="round" d="M ${subX0} ${subY0} Q ${subCtrlX} ${subCtrlY} ${subEndX.toFixed(1)} ${subEndY.toFixed(1)}" />
+      <path fill="none" stroke="url(#${gidB})" stroke-width="${compact ? '0.95' : '1.25'}" stroke-linecap="round" d="M ${subX0} ${subY0} Q ${subCtrlX} ${subCtrlY} ${subEndX.toFixed(1)} ${subEndY.toFixed(1)}" />
       <path fill="url(#${gidA})" d="${ribbonPath}" />
-      <path class="v2-ts-outer" data-ts="mo" d="${buildAnimeStarPath(tipX, tipY, 11.2, 2.2, 0)}" />
-      <path class="v2-ts-core" data-ts="mc" d="${buildAnimeStarPath(tipX, tipY, 6.4, 1.4, 0)}" />
-      <path class="v2-ts-outer" data-ts="so" d="${buildAnimeStarPath(miniX, miniY, 5.2, 1.05, 0)}" />
-      <path class="v2-ts-core" data-ts="sc" d="${buildAnimeStarPath(miniX, miniY, 2.9, 0.65, 0)}" />
+      <path class="v2-ts-outer" data-ts="mo" d="${buildAnimeStarPath(tipX, tipY, 11.2 * starScale, 2.2 * starScale, 0)}" />
+      <path class="v2-ts-core" data-ts="mc" d="${buildAnimeStarPath(tipX, tipY, 6.4 * starScale, 1.4 * starScale, 0)}" />
+      <path class="v2-ts-outer" data-ts="so" d="${buildAnimeStarPath(miniX, miniY, 5.2 * starScale, 1.05 * starScale, 0)}" />
+      <path class="v2-ts-core" data-ts="sc" d="${buildAnimeStarPath(miniX, miniY, 2.9 * starScale, 0.65 * starScale, 0)}" />
     </svg>`;
 
     const mainOuter = host.querySelector<SVGPathElement>('[data-ts="mo"]');
@@ -293,7 +298,7 @@ function hydrateTitleOrnaments(root: ParentNode = stageUiEl): void {
     const miniOuter = host.querySelector<SVGPathElement>('[data-ts="so"]');
     const miniCore = host.querySelector<SVGPathElement>('[data-ts="sc"]');
     if (mainOuter && mainCore && miniOuter && miniCore) {
-      activeTitleStars.add({ mainOuter, mainCore, miniOuter, miniCore, tipX, tipY, miniX, miniY, phase: idx * 1.4 });
+      activeTitleStars.add({ mainOuter, mainCore, miniOuter, miniCore, tipX, tipY, miniX, miniY, phase: idx * 1.4, starScale });
     }
   });
 }
@@ -2356,12 +2361,18 @@ function syncNewsListReactionsInPlace(): void {
 
 function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): void {
   if (!newsDialogEl || articles.length === 0) return;
-  let curIdx = Math.max(0, Math.min(articles.length - 1, startIdx));
+  const clampedStart = Math.max(0, Math.min(articles.length - 1, startIdx));
+  const picked = articles[clampedStart];
+  const pickedCat = String(picked?.category || '').trim().toUpperCase();
+  // Scope PREVIOUS / NEXT and article count strictly to articles in the same category!
+  const scoped = articles.filter((a) => String(a.category || '').trim().toUpperCase() === pickedCat);
+  const navList = scoped.length > 0 ? scoped : [picked];
+  let curIdx = Math.max(0, navList.indexOf(picked));
   const pal = getActivePalette();
 
   const renderArticle = (animateSwap = false) => {
     disposeNewsShader();
-    const item = articles[curIdx];
+    const item = navList[curIdx];
     const allNews = (SITE_CONFIG.agency.news ?? []) as V2NewsArticle[];
     const globalIdx = Math.max(0, allNews.indexOf(item));
     const articleId = getNewsArticleId(item, globalIdx);
@@ -2474,8 +2485,8 @@ function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): voi
           <footer class="v2-nd-foot">
             <div class="v2-nd-nav">
               <button type="button" class="v2-sd-btn is-soft is-sm" data-nd-prev ${curIdx <= 0 ? 'disabled' : ''}>PREVIOUS</button>
-              <span class="v2-nd-pos">${curIdx + 1} OF ${articles.length}</span>
-              <button type="button" class="v2-sd-btn is-soft is-sm" data-nd-next ${curIdx >= articles.length - 1 ? 'disabled' : ''}>NEXT</button>
+              <span class="v2-nd-pos">${curIdx + 1} OF ${navList.length}</span>
+              <button type="button" class="v2-sd-btn is-soft is-sm" data-nd-next ${curIdx >= navList.length - 1 ? 'disabled' : ''}>NEXT</button>
             </div>
             ${ctaHtml}
           </footer>
@@ -2532,7 +2543,7 @@ function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): voi
       if (curIdx > 0) { curIdx -= 1; renderArticle(true); }
     });
     newsDialogEl.querySelector<HTMLButtonElement>('[data-nd-next]')?.addEventListener('click', () => {
-      if (curIdx < articles.length - 1) { curIdx += 1; renderArticle(true); }
+      if (curIdx < navList.length - 1) { curIdx += 1; renderArticle(true); }
     });
 
     const cardEl = newsDialogEl.querySelector<HTMLElement>('[data-nd-card]');
@@ -3888,7 +3899,8 @@ function stepCalendarShader(t: number, force = false): void {
     todayCol,
     specialCols,
     lowPower: isLowPowerDevice,
-    reduceMotion
+    reduceMotion,
+    vertical: isPortraitViewport()
   });
 }
 
