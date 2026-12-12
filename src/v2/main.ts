@@ -4921,13 +4921,21 @@ async function loadSiteDataAndCatalog(): Promise<PakCatalog | null> {
 }
 
 function renderTopBar(): void {
-  const cr = SITE_CONFIG.creator;
+  const cr = SITE_CONFIG.creator as SiteConfig['creator'] & {
+    label?: string;
+    name?: string;
+    ctaLabel?: string;
+    ctaUrl?: string;
+  };
   if (cr?.showCreatorNotch !== false) {
-    const name = `${cr.nameFirst || ''} ${cr.nameLast || ''}`.trim();
-    const link = cr.commissionUrl
-      ? `<a class="v2-aura-btn is-subtle" href="${esc(cr.commissionUrl)}" target="_blank" rel="noopener noreferrer">${esc(cr.commissionLabel || 'COMMISSION')}</a>`
+    const name = `${cr.nameFirst || ''} ${cr.nameLast || ''}`.trim() || (cr.name || '').trim();
+    const prefix = cr.creditPrefix || cr.label || 'CREATED BY';
+    const ctaHref = cr.commissionUrl || cr.portfolioUrl || cr.ctaUrl || '';
+    const ctaText = cr.commissionLabel || cr.ctaLabel || 'COMMISSION';
+    const link = ctaHref
+      ? `<a class="v2-aura-btn is-subtle" href="${esc(ctaHref)}" target="_blank" rel="noopener noreferrer">${esc(ctaText)}</a>`
       : '';
-    creatorEl.innerHTML = `<span>${esc(cr.creditPrefix || 'CREATED BY')} <strong>${esc(name)}</strong></span>${link}`;
+    creatorEl.innerHTML = `<span>${esc(prefix)} <strong>${esc(name)}</strong></span>${link}`;
   } else {
     creatorEl.innerHTML = `<strong>${esc(activeMode === 'agency' ? SITE_CONFIG.agency.name : getActiveTalent().firstName)}</strong>`;
   }

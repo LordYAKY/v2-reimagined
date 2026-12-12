@@ -322,7 +322,17 @@
       if (!d.scheduleSettings.sourceTimeZone) d.scheduleSettings.sourceTimeZone = 'UTC';
       if (!d.scheduleSettings.clockFormat) d.scheduleSettings.clockFormat = 'auto';
       if (!d.mobile) d.mobile = { deckSize: 'standard' };
-      if (!d.creator) d.creator = { label: 'CONCEPT BY', name: '', ctaLabel: '', ctaUrl: '', showCreatorNotch: false };
+      if (!d.creator) {
+        d.creator = {
+          showCreatorNotch: false,
+          creditPrefix: 'CONCEPT BY',
+          nameFirst: 'YAKI',
+          nameLast: 'FUYUMI',
+          commissionLabel: 'HIRE ON CONTRA',
+          commissionUrl: 'https://contra.com/yakifuyumi/services?r=yakifuyumi',
+          portfolioUrl: 'https://contra.com/yakifuyumi/services?r=yakifuyumi'
+        };
+      }
       if (!d.duo) d.duo = {};
       if (!d.duo.media) d.duo.media = { voiceCues: [] };
       if (!Array.isArray(d.duo.media.voiceCues)) d.duo.media.voiceCues = [];
@@ -747,10 +757,10 @@
             <label class="check-row"><input type="checkbox" id="f-tog-credit" ${d.creator?.showCreatorNotch ? 'checked' : ''} /><span>Show Top-Left Creator Credit</span></label>
           </div>
           <div class="grid" style="margin-top:12px;">
-            <div class="field"><label>Credit Label</label><input type="text" id="f-cr-lbl" value="${esc(d.creator?.label || '')}" /></div>
-            <div class="field"><label>Creator Name</label><input type="text" id="f-cr-name" value="${esc(d.creator?.name || '')}" /></div>
-            <div class="field"><label>CTA Label</label><input type="text" id="f-cr-cta" value="${esc(d.creator?.ctaLabel || '')}" /></div>
-            <div class="field"><label>CTA URL</label><input type="url" id="f-cr-url" value="${esc(d.creator?.ctaUrl || '')}" /></div>
+            <div class="field"><label>Credit Prefix</label><input type="text" id="f-cr-lbl" value="${esc(d.creator?.creditPrefix || d.creator?.label || 'CONCEPT BY')}" /></div>
+            <div class="field"><label>Creator Name</label><input type="text" id="f-cr-name" value="${esc(`${d.creator?.nameFirst || ''} ${d.creator?.nameLast || ''}`.trim() || d.creator?.name || '')}" /></div>
+            <div class="field"><label>CTA Label</label><input type="text" id="f-cr-cta" value="${esc(d.creator?.commissionLabel || d.creator?.ctaLabel || 'HIRE ON CONTRA')}" /></div>
+            <div class="field"><label>CTA URL</label><input type="url" id="f-cr-url" value="${esc(d.creator?.commissionUrl || d.creator?.portfolioUrl || d.creator?.ctaUrl || 'https://contra.com/yakifuyumi/services?r=yakifuyumi')}" /></div>
           </div>`}
         </div>
 
@@ -803,10 +813,17 @@
       $('#f-tog-mode')?.addEventListener('change', (e) => { d.showModePreviewToggle = e.target.checked; });
       $('#f-tog-phase')?.addEventListener('change', (e) => { d.showPhasePreviewToggle = e.target.checked; });
       $('#f-tog-credit')?.addEventListener('change', (e) => { d.creator.showCreatorNotch = e.target.checked; });
-      $('#f-cr-lbl')?.addEventListener('input', (e) => { d.creator.label = e.target.value; });
-      $('#f-cr-name')?.addEventListener('input', (e) => { d.creator.name = e.target.value; });
-      $('#f-cr-cta')?.addEventListener('input', (e) => { d.creator.ctaLabel = e.target.value; });
-      $('#f-cr-url')?.addEventListener('input', (e) => { d.creator.ctaUrl = e.target.value; });
+      $('#f-cr-lbl')?.addEventListener('input', (e) => { d.creator.creditPrefix = e.target.value; });
+      $('#f-cr-name')?.addEventListener('input', (e) => {
+        const parts = e.target.value.trim().split(/\s+/).filter(Boolean);
+        d.creator.nameFirst = parts[0] || '';
+        d.creator.nameLast = parts.slice(1).join(' ');
+      });
+      $('#f-cr-cta')?.addEventListener('input', (e) => { d.creator.commissionLabel = e.target.value; });
+      $('#f-cr-url')?.addEventListener('input', (e) => {
+        d.creator.commissionUrl = e.target.value;
+        d.creator.portfolioUrl = e.target.value;
+      });
       $('#f-tz')?.addEventListener('change', (e) => { sc.sourceTimeZone = e.target.value; });
       $('#f-clock')?.addEventListener('change', (e) => { sc.clockFormat = e.target.value; });
       $('#f-sp-on')?.addEventListener('change', (e) => { sc.enableSpecials = e.target.checked; });

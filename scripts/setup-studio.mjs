@@ -728,8 +728,8 @@ function defaultSiteData(models) {
       nameLast: 'FUYUMI',
       commissionKicker: '',
       commissionLabel: 'COMMISSION ON CONTRA',
-      commissionUrl: 'https://contra.com',
-      portfolioUrl: 'https://contra.com'
+      commissionUrl: 'https://contra.com/yakifuyumi/services?r=yakifuyumi',
+      portfolioUrl: 'https://contra.com/yakifuyumi/services?r=yakifuyumi'
     },
     duo: {
       partnerIds: [p0, p1],
