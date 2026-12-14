@@ -2106,6 +2106,25 @@ interface NewsReactionStore {
 
 let newsRxCache: NewsReactionStore | null = null;
 let newsServerHydrated = false;
+let resolvedReactionsApi: string | null = null;
+let autoProbePromise: Promise<string | null> | null = null;
+let openNewsArticleId = '';
+
+const NEWS_RX_VID_KEY = 'v2_news_rx_vid_v1';
+
+function getAnonymousVisitorId(): string {
+  try {
+    let vid = localStorage.getItem(NEWS_RX_VID_KEY) || '';
+    if (vid.length >= 12) return vid;
+    const arr = new Uint8Array(12);
+    crypto.getRandomValues(arr);
+    vid = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(NEWS_RX_VID_KEY, vid);
+    return vid;
+  } catch {
+    return '';
+  }
+}
 let activeNewsShader: PopupHazeShader | null = null;
 
 function disposeNewsShader(): void {
@@ -2182,35 +2201,107 @@ function getArticleReactionSnapshot(articleId: string, seed?: Record<string, num
   return { mine, counts, total, topKeys };
 }
 
-function getReactionsApiEndpoint(): string {
+function getConfiguredReactionsApi(): string {
   const cfg = SITE_CONFIG.agency as unknown as { reactionsApiUrl?: string };
   return typeof cfg?.reactionsApiUrl === 'string' ? cfg.reactionsApiUrl.trim() : '';
 }
 
-function hydrateServerReactionsOnce(): void {
-  if (newsServerHydrated) return;
-  const api = getReactionsApiEndpoint();
-  if (!api) return;
+function buildReactionsGetUrl(baseUrl: string): string {
+  const vid = getAnonymousVisitorId();
+  if (!vid) return baseUrl;
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${sep}vid=${encodeURIComponent(vid)}`;
+}
+
+async function resolveReactionsApiEndpoint(): Promise<string | null> {
+  const configured = getConfiguredReactionsApi();
+  if (configured) {
+    resolvedReactionsApi = configured;
+    return configured;
+  }
+  if (resolvedReactionsApi !== null) return resolvedReactionsApi || null;
+  if (window.location.protocol === 'file:') {
+    resolvedReactionsApi = '';
+    return null;
+  }
+  if (!autoProbePromise) {
+    autoProbePromise = (async () => {
+      // Auto-detect plug-and-play PHP endpoint on custom hosts (Hostinger, Namecheap, cPanel, VPS, etc.)
+      const probeUrl = `${import.meta.env.BASE_URL}api/news-react.php`;
+      try {
+        const res = await fetch(buildReactionsGetUrl(probeUrl), { cache: 'no-store' });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const data = (await res.json()) as {
+            ok?: boolean;
+            totals?: Record<string, Record<string, number>>;
+            mine?: Record<string, string>;
+          } | null;
+          if (data && data.ok === true && data.totals && typeof data.totals === 'object') {
+            resolvedReactionsApi = probeUrl;
+            applyServerReactionsPayload(data);
+            return probeUrl;
+          }
+        }
+      } catch {
+        // Static-only host (GitHub Pages / Netlify / Vercel without backend): fall back cleanly to localStorage
+      }
+      resolvedReactionsApi = '';
+      return null;
+    })();
+  }
+  return autoProbePromise;
+}
+
+function syncOpenNewsDialogReactionsInPlace(): void {
+  if (!newsDialogEl?.open || !openNewsArticleId) return;
+  const allNews = (SITE_CONFIG.agency.news ?? []) as V2NewsArticle[];
+  const item = allNews.find((n, idx) => getNewsArticleId(n, idx) === openNewsArticleId);
+  const snap = getArticleReactionSnapshot(openNewsArticleId, item?.seedReactions);
+  newsDialogEl.querySelectorAll<HTMLButtonElement>('[data-rx-key]').forEach((x) => {
+    const rk = x.dataset.rxKey || '';
+    const act = snap.mine === rk;
+    x.classList.toggle('is-active', act);
+    x.setAttribute('aria-pressed', String(act));
+    const cntEl = x.querySelector('.v2-rx-cnt');
+    if (cntEl) cntEl.textContent = snap.counts[rk] > 0 ? String(snap.counts[rk]) : '';
+  });
+}
+
+function applyServerReactionsPayload(
+  data: { totals?: Record<string, Record<string, number>>; mine?: Record<string, string> } | null
+): void {
+  if (!data) return;
+  const store = loadNewsReactions();
+  if (data.totals && typeof data.totals === 'object') {
+    for (const [aid, map] of Object.entries(data.totals)) {
+      if (map && typeof map === 'object') {
+        store.totals[aid] = { ...(store.totals[aid] || {}), ...map };
+      }
+    }
+  }
+  if (data.mine && typeof data.mine === 'object') {
+    for (const [aid, key] of Object.entries(data.mine)) {
+      if (key) store.mine[aid] = key;
+    }
+  }
+  saveNewsReactions(store);
+  syncNewsListReactionsInPlace();
+  syncOpenNewsDialogReactionsInPlace();
+}
+
+function hydrateServerReactionsOnce(forceRefresh = false): void {
+  if (newsServerHydrated && !forceRefresh) return;
   newsServerHydrated = true;
-  fetch(api, { cache: 'no-store' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data: { totals?: Record<string, Record<string, number>>; mine?: Record<string, string> } | null) => {
-      if (!data) return;
-      const store = loadNewsReactions();
-      if (data.totals && typeof data.totals === 'object') {
-        for (const [aid, map] of Object.entries(data.totals)) {
-          store.totals[aid] = { ...(store.totals[aid] || {}), ...map };
-        }
-      }
-      if (data.mine && typeof data.mine === 'object') {
-        for (const [aid, key] of Object.entries(data.mine)) {
-          if (key) store.mine[aid] = key;
-        }
-      }
-      saveNewsReactions(store);
-      syncNewsListReactionsInPlace();
-    })
-    .catch(() => undefined);
+  void resolveReactionsApiEndpoint().then((api) => {
+    if (!api) return;
+    // If initial auto-probe just hydrated on first pass, skip duplicate immediate fetch unless forced
+    if (!forceRefresh && !getConfiguredReactionsApi() && autoProbePromise) return;
+    fetch(buildReactionsGetUrl(api), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => applyServerReactionsPayload(data))
+      .catch(() => undefined);
+  });
 }
 
 function toggleArticleReaction(articleId: string, emojiKey: string, seed?: Record<string, number>): {
@@ -2242,12 +2333,16 @@ function toggleArticleReaction(articleId: string, emojiKey: string, seed?: Recor
   store.totals[articleId] = curCounts;
   saveNewsReactions(store);
 
-  const api = getReactionsApiEndpoint();
-  if (api) {
+  void resolveReactionsApiEndpoint().then((api) => {
+    if (!api) return;
     fetch(api, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ articleId, reaction: nextMine || null })
+      body: JSON.stringify({
+        articleId,
+        reaction: nextMine || null,
+        visitorId: getAnonymousVisitorId()
+      })
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((res: { counts?: Record<string, number>; mine?: string | null } | null) => {
@@ -2258,9 +2353,10 @@ function toggleArticleReaction(articleId: string, emojiKey: string, seed?: Recor
         else delete st.mine[articleId];
         saveNewsReactions(st);
         syncNewsListReactionsInPlace();
+        syncOpenNewsDialogReactionsInPlace();
       })
       .catch(() => undefined);
-  }
+  });
 
   const total = Object.values(curCounts).reduce((a, b) => a + b, 0);
   return { mine: nextMine, counts: curCounts, total, activated };
@@ -2339,6 +2435,7 @@ function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): voi
     const allNews = (SITE_CONFIG.agency.news ?? []) as V2NewsArticle[];
     const globalIdx = Math.max(0, allNews.indexOf(item));
     const articleId = getNewsArticleId(item, globalIdx);
+    openNewsArticleId = articleId;
     const ds = parseFullNewsDate(item.date);
     const allowRx = item.allowReactions !== false;
     const snap = getArticleReactionSnapshot(articleId, item.seedReactions);
@@ -2538,6 +2635,7 @@ function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): voi
   renderArticle(false);
   newsDialogEl.removeAttribute('data-closing');
   if (!newsDialogEl.open) newsDialogEl.showModal();
+  hydrateServerReactionsOnce(true);
   requestAnimationFrame(() => fitNearSingleLineHeadings(newsDialogEl));
 }
 

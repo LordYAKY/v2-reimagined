@@ -410,7 +410,10 @@ function buildClientGuideText({ tier, perms, includeEditor, domainNote, customNo
       '   - Weekly Schedule: Update stream days/times and toggle Special Stream highlights.',
       '   - Video & Voice: Swap your featured YouTube/Twitch/MP4 video and upload new voice clips.',
       ...(tier === 'agency' && p.allowNews
-        ? ['   - Broadcast News: Publish full articles with dates, upload multi-photo galleries (left/right/top), and toggle visitor reactions.']
+        ? [
+            '   - Broadcast News: Publish full articles with dates, upload multi-photo galleries (desktop + phone order), and toggle shared visitor reactions.',
+            '   - Shared Reactions: Uploading "dist" to a PHP web host (Hostinger, Namecheap, cPanel, VPS) automatically enables shared counts across all visitors via dist/api/news-react.php. For static-only hosts (Cloudflare Pages, Vercel, Netlify, GitHub Pages), paste a free Cloudflare Worker URL using dist/api/cloudflare-reactions-worker.js.'
+          ]
         : []),
       ...(tier === 'agency' && p.allowAuditions
         ? ['   - Auditions: Update Second Generation Auditions copy, role list, and application link anytime.']
@@ -497,7 +500,7 @@ function buildClientGuideHtml(opts) {
         <ul>
           <li><strong>Weekly Schedule:</strong> Update stream times and Special Stream highlights (auto-converts worldwide).</li>
           <li><strong>Video &amp; Voice:</strong> Swap featured YouTube/Twitch/MP4 links and upload audio clips directly.</li>
-          ${opts.tier === 'agency' && p.allowNews ? '<li><strong>Broadcast News:</strong> Post full articles, upload gallery photos, and toggle visitor reactions.</li>' : ''}
+          ${opts.tier === 'agency' && p.allowNews ? '<li><strong>Broadcast News &amp; Shared Reactions:</strong> Post full articles, upload gallery photos, and enable visitor reactions. Uploading <code>dist</code> to PHP hosts (Hostinger, Namecheap, cPanel) accumulates reactions across all visitors automatically via <code>api/news-react.php</code>; static hosts (Cloudflare/Vercel/Netlify) can paste a free Worker URL using <code>api/cloudflare-reactions-worker.js</code>.</li>' : ''}
           ${opts.tier === 'agency' && p.allowAuditions ? '<li><strong>Auditions:</strong> Update open roles and application link anytime.</li>' : ''}
           <li>Click <strong>Build Website</strong> → <strong>Open dist Folder</strong> → re-upload <code>dist</code>.</li>
         </ul>
@@ -906,7 +909,7 @@ const server = http.createServer(async (req, res) => {
         const sp = path.join(PUBLIC_DIR, f);
         if (fs.existsSync(sp)) fs.copyFileSync(sp, path.join(exportPublic, f));
       }
-      for (const mediaDir of ['audio', 'images']) {
+      for (const mediaDir of ['audio', 'images', 'api']) {
         const mSrc = path.join(PUBLIC_DIR, mediaDir);
         if (fs.existsSync(mSrc)) fs.cpSync(mSrc, path.join(exportPublic, mediaDir), { recursive: true });
       }

@@ -1568,8 +1568,9 @@
           </div>
           ${allowNews ? '' : '<div class="lock-banner">News publishing is locked by your package agreement.</div>'}
           <div class="field" style="margin-bottom:14px;">
-            <label>Reactions Backend Endpoint (Optional — leave blank for built-in browser reactions)</label>
-            <input type="text" data-af="reactionsApiUrl" placeholder="/api/news-react" value="${esc(ag.reactionsApiUrl || '')}" ${allowNews ? '' : 'disabled'} />
+            <label>Shared Reactions Backend URL (Optional — auto-detects <code>/api/news-react.php</code> on PHP hosts)</label>
+            <input type="text" data-af="reactionsApiUrl" placeholder="Leave blank for PHP hosts (Hostinger/cPanel) or paste Cloudflare Worker URL" value="${esc(ag.reactionsApiUrl || '')}" ${allowNews ? '' : 'disabled'} />
+            <span class="hint">Paid web hosts with PHP (Hostinger, Namecheap, cPanel) accumulate reactions across all visitors automatically when you upload <code>dist/</code>. For static hosts (Cloudflare Pages, Vercel, Netlify, GitHub Pages), deploy <code>dist/api/cloudflare-reactions-worker.js</code> on Cloudflare Workers (free) and paste its URL here.</span>
           </div>
           <div id="a-news">
             ${(ag.news || []).map((n, i) => {
