@@ -1366,12 +1366,22 @@
 
           <h3>Core Pillars</h3>
           <div id="a-pillars">
-            ${(ag.pillars || []).map((p, i) => `
+            ${(ag.pillars || []).map((p, i) => {
+              const defCols = ['#6ca8ff', '#e874bc', '#f0b85c', '#5ed6b8', '#a98bff'];
+              const col = /^#[0-9a-fA-F]{6}$/.test(String(p.color || '').trim()) ? p.color.trim() : defCols[i % defCols.length];
+              return `
               <div class="row-card row-inline" data-prow="${i}">
                 <div class="field"><label>Pillar Title</label><input type="text" data-pf="label" value="${esc(p.label || '')}" /></div>
                 <div class="field"><label>Description</label><input type="text" data-pf="value" value="${esc(p.value || '')}" /></div>
+                <div class="field" style="max-width:150px;"><label>Accent Color</label>
+                  <div class="input-with-btn">
+                    <input type="color" data-pf-swatch value="${esc(col)}" style="width:38px;height:36px;padding:2px;cursor:pointer;" />
+                    <input type="text" data-pf="color" value="${esc(col)}" placeholder="#6ca8ff" />
+                  </div>
+                </div>
                 <button type="button" class="danger sm" data-pdel="${i}">Remove</button>
-              </div>`).join('')}
+              </div>`;
+            }).join('')}
             <button type="button" class="sm" id="a-add-pillar">+ Add Pillar</button>
           </div>
         </div>
@@ -1423,10 +1433,26 @@
 
       $('#a-pillars')?.querySelectorAll('[data-prow]').forEach((row) => {
         const i = Number(row.dataset.prow);
-        row.querySelectorAll('[data-pf]').forEach((inp) => inp.addEventListener('input', () => { ag.pillars[i][inp.dataset.pf] = inp.value; }));
+        const sw = row.querySelector('[data-pf-swatch]');
+        const hexInp = row.querySelector('[data-pf="color"]');
+        row.querySelectorAll('[data-pf]').forEach((inp) => inp.addEventListener('input', () => {
+          ag.pillars[i][inp.dataset.pf] = inp.value;
+          if (inp.dataset.pf === 'color' && sw && /^#[0-9a-fA-F]{6}$/.test(inp.value.trim())) {
+            sw.value = inp.value.trim();
+          }
+        }));
+        sw?.addEventListener('input', () => {
+          ag.pillars[i].color = sw.value;
+          if (hexInp) hexInp.value = sw.value;
+        });
         row.querySelector('[data-pdel]').onclick = () => { ag.pillars.splice(i, 1); render(); };
       });
-      $('#a-add-pillar')?.addEventListener('click', () => { ag.pillars.push({ label: 'PRODUCTION', value: 'Full creative direction and release support.' }); render(); });
+      $('#a-add-pillar')?.addEventListener('click', () => {
+        const defCols = ['#6ca8ff', '#e874bc', '#f0b85c', '#5ed6b8', '#a98bff'];
+        const nextCol = defCols[(ag.pillars || []).length % defCols.length];
+        ag.pillars.push({ label: 'PRODUCTION', value: 'Full creative direction and release support.', color: nextCol });
+        render();
+      });
 
       $('#a-inq')?.querySelectorAll('[data-iqrow]').forEach((row) => {
         const i = Number(row.dataset.iqrow);

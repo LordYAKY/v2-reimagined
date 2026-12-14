@@ -170,15 +170,18 @@
     "pillars": [
       {
         "label": "MANAGEMENT",
-        "value": "FULL TALENT SUPPORT AND SCHEDULING"
+        "value": "FULL TALENT SUPPORT AND SCHEDULING",
+        "color": "#6ca8ff"
       },
       {
         "label": "MUSIC",
-        "value": "ORIGINAL SINGLES, COVERS, AND LIVE SETS"
+        "value": "ORIGINAL SINGLES, COVERS, AND LIVE SETS",
+        "color": "#e874bc"
       },
       {
         "label": "EVENTS",
-        "value": "GLOBAL STREAMS AND OFFICIAL MERCHANDISE"
+        "value": "GLOBAL STREAMS AND OFFICIAL MERCHANDISE",
+        "color": "#f0b85c"
       }
     ],
     "overviewSpecs": [
@@ -217,24 +220,100 @@
     ],
     "news": [
       {
+        "id": "winter-live-showcase",
         "date": "DEC 22",
         "category": "EVENT",
-        "headline": "NEW ANNOUNCEMENT #1"
+        "headline": "WINTER LIVE STAGE & MERCH DROP ANNOUNCED",
+        "galleryPosition": "right",
+        "body": [
+          "Join the entire First Generation roster for our first seasonal live broadcast featuring acoustic duets, live Q&A segments, and limited-run commemorative acrylic stands.",
+          "Full stream times automatically convert to your local timezone in the weekly schedule below."
+        ],
+        "images": [
+          {
+            "url": "/IceGIrl Live2D/icon.webp",
+            "caption": "Winter Live Key Visual — Mizore"
+          },
+          {
+            "url": "/魔女/icon.webp",
+            "caption": "Acoustic Set Preview — Shizuku"
+          },
+          {
+            "url": "/ariu/icon.webp",
+            "caption": "Special Guest Segment — Yumi"
+          }
+        ],
+        "allowReactions": true
       },
       {
+        "id": "gen1-roster",
         "date": "NOV 19",
         "category": "NEWS",
-        "headline": "FIRST GENERATION OFFICIAL ROSTER ANNOUNCED"
+        "headline": "FIRST GENERATION OFFICIAL ROSTER ANNOUNCED",
+        "galleryPosition": "right",
+        "body": [
+          "V:UNIT is proud to unveil the full First Generation lineup, bringing together distinct voices across music, variety gaming, and late-night community broadcasts.",
+          "Explore every talent profile on stage to try live expressions, listen to voice samples, and view their weekly streams."
+        ],
+        "images": [
+          {
+            "url": "/Zombie/icon.webp",
+            "caption": "Ling Shi — First Generation"
+          },
+          {
+            "url": "/Narielle/icon.webp",
+            "caption": "Poko Kurosawa — First Generation"
+          },
+          {
+            "url": "/IceGIrl Live2D/icon.webp",
+            "caption": "Mizore Shirayuki — First Generation"
+          }
+        ],
+        "allowReactions": true
       },
       {
+        "id": "debut-single",
         "date": "NOV 12",
         "category": "MUSIC",
-        "headline": "DEBUT GROUP SINGLE NOW IN PRODUCTION"
+        "headline": "DEBUT GROUP SINGLE NOW IN PRODUCTION",
+        "galleryPosition": "right",
+        "body": [
+          "Recording sessions for our first agency-wide original single are officially underway in collaboration with our Tokyo and remote production partners.",
+          "Teaser clips and premiere dates will drop right here on Broadcast alongside the full animated music video."
+        ],
+        "images": [
+          {
+            "url": "/魔女/icon.webp",
+            "caption": "Shizuku Hoshimi — Studio Session Visual"
+          },
+          {
+            "url": "/ariu/icon.webp",
+            "caption": "Yumi Aikawa — Vocal Preview"
+          }
+        ],
+        "allowReactions": true
       },
       {
+        "id": "gen2-auditions",
         "date": "NOV 04",
         "category": "AUDITION",
-        "headline": "SECOND GENERATION APPLICATIONS OPEN"
+        "headline": "SECOND GENERATION APPLICATIONS OPEN",
+        "galleryPosition": "right",
+        "body": [
+          "Applications for V:UNIT Second Generation are now open to streamers, vocalists, and bilingual entertainers worldwide.",
+          "We provide full Live2D model production, art direction, music support, and scheduling so talents can focus on creating."
+        ],
+        "images": [
+          {
+            "url": "/Narielle/icon.webp",
+            "caption": "V:UNIT Talent Production Showcase"
+          },
+          {
+            "url": "/Zombie/icon.webp",
+            "caption": "Live2D Rigging & Character Support"
+          }
+        ],
+        "allowReactions": true
       }
     ],
     "auditionTitle": "SECOND GENERATION AUDITIONS",

@@ -127,15 +127,31 @@ export interface DuoConfig {
   links: Array<{ id: string; label: string; url: string }>;
 }
 
+export interface AgencyNewsGalleryItem {
+  url: string;
+  caption?: string;
+}
+
 export interface AgencyNewsItem {
+  id?: string;
   date: string;
   category: string;
   headline: string;
+  summary?: string;
+  body?: string | string[];
+  images?: Array<string | AgencyNewsGalleryItem>;
+  imageUrl?: string;
+  galleryPosition?: 'right' | 'left' | 'top';
+  ctaLabel?: string;
+  url?: string;
+  allowReactions?: boolean;
+  seedReactions?: Record<string, number>;
 }
 
 export interface AgencyPillar {
   label: string;
   value: string;
+  color?: string;
 }
 
 export interface AgencyInquiry {
@@ -581,9 +597,9 @@ export const SITE_CONFIG: SiteConfig = {
       'We handle character production, management, and studio support so our talents can focus on streaming and creative work.'
     ],
     pillars: [
-      { label: 'MANAGEMENT', value: 'FULL TALENT SUPPORT AND SCHEDULING' },
-      { label: 'MUSIC', value: 'ORIGINAL SINGLES, COVERS, AND LIVE SETS' },
-      { label: 'EVENTS', value: 'GLOBAL STREAMS AND OFFICIAL MERCHANDISE' }
+      { label: 'MANAGEMENT', value: 'FULL TALENT SUPPORT AND SCHEDULING', color: '#6ca8ff' },
+      { label: 'MUSIC', value: 'ORIGINAL SINGLES, COVERS, AND LIVE SETS', color: '#e874bc' },
+      { label: 'EVENTS', value: 'GLOBAL STREAMS AND OFFICIAL MERCHANDISE', color: '#f0b85c' }
     ],
     overviewSpecs: [
       { label: 'FOUNDED', value: '2026', revealPhase: 'always' },
@@ -594,9 +610,55 @@ export const SITE_CONFIG: SiteConfig = {
       { label: 'AUDITIONS', value: 'OPEN FOR GEN II', revealPhase: 'always' }
     ],
     news: [
-      { date: 'NOV 19', category: 'NEWS', headline: 'FIRST GENERATION OFFICIAL ROSTER ANNOUNCED' },
-      { date: 'NOV 12', category: 'MUSIC', headline: 'DEBUT GROUP SINGLE NOW IN PRODUCTION' },
-      { date: 'NOV 04', category: 'AUDITION', headline: 'SECOND GENERATION APPLICATIONS OPEN' }
+      {
+        id: 'gen1-roster',
+        date: 'NOV 19',
+        category: 'NEWS',
+        headline: 'FIRST GENERATION OFFICIAL ROSTER ANNOUNCED',
+        galleryPosition: 'right',
+        body: [
+          'V:UNIT is proud to unveil the full First Generation lineup, bringing together four distinct voices across music, variety gaming, and late-night community broadcasts.',
+          'Each talent profile is now live with interactive Live2D expressions, voice cues, and weekly broadcast schedules.'
+        ],
+        images: [
+          { url: '/Zombie/icon.webp', caption: 'Ling Shi — First Generation' },
+          { url: '/Narielle/icon.webp', caption: 'Poko Kurosawa — First Generation' },
+          { url: '/IceGIrl Live2D/icon.webp', caption: 'Mizore Shirayuki — First Generation' }
+        ],
+        allowReactions: true
+      },
+      {
+        id: 'debut-single',
+        date: 'NOV 12',
+        category: 'MUSIC',
+        headline: 'DEBUT GROUP SINGLE NOW IN PRODUCTION',
+        galleryPosition: 'right',
+        body: [
+          'Recording sessions for our first agency-wide original single are officially underway in collaboration with our Tokyo and remote production partners.',
+          'Preview clips and release dates will premiere right here on Broadcast alongside the full music video.'
+        ],
+        images: [
+          { url: '/魔女/icon.webp', caption: 'Shizuku Hoshimi — Studio Session Visual' },
+          { url: '/ariu/icon.webp', caption: 'Yumi Aikawa — Vocal Preview' }
+        ],
+        allowReactions: true
+      },
+      {
+        id: 'gen2-auditions',
+        date: 'NOV 04',
+        category: 'AUDITION',
+        headline: 'SECOND GENERATION APPLICATIONS OPEN',
+        galleryPosition: 'right',
+        body: [
+          'Applications for V:UNIT Second Generation are now open to streamers, vocalists, and bilingual entertainers worldwide.',
+          'We provide full Live2D model production, art direction, music support, and scheduling so talents can focus on creating.'
+        ],
+        images: [
+          { url: '/IceGIrl Live2D/icon.webp', caption: 'V:UNIT Talent Production Showcase' },
+          { url: '/Zombie/icon.webp', caption: 'Live2D Rigging & Character Support' }
+        ],
+        allowReactions: true
+      }
     ],
     auditionTitle: 'SECOND GENERATION AUDITIONS',
     auditionBody: 'Applications are open for streamers, singers, and entertainers fluent in English or Japanese. Prior streaming experience is welcome.',

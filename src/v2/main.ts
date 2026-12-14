@@ -2063,56 +2063,18 @@ function parseFullNewsDate(raw: string): { mon: string; day: string; year: strin
 }
 
 const NEWS_REACTIONS = [
-  { key: 'fire', label: 'Hype' },
-  { key: 'heart', label: 'Love' },
-  { key: 'sparkle', label: 'Starlight' },
-  { key: 'party', label: 'Celebrate' },
-  { key: 'eyes', label: 'Watching' }
+  { key: 'fire', label: 'Hype', emoji: '🔥' },
+  { key: 'heart', label: 'Love', emoji: '❤️' },
+  { key: 'sparkle', label: 'Sparkle', emoji: '✨' },
+  { key: 'party', label: 'Celebrate', emoji: '🎉' },
+  { key: 'eyes', label: 'Watching', emoji: '👀' }
 ] as const;
 
-/* Crisp, multi-layered custom anime-grade SVG reaction emblems (zero blurry OS emoji bitmaps!) */
-function renderReactionIconSvg(key: string, cls = 'v2-rx-svg'): string {
-  switch (key) {
-    case 'fire':
-      return `<svg class="${cls}" viewBox="0 0 24 24" shape-rendering="geometricPrecision" aria-hidden="true">
-        <path fill="#ff6638" d="M12.6 2.1c.2 3.1-1.6 4.9-3.1 6.4-1.5 1.5-2.8 3.2-2.8 5.6 0 3.7 2.8 6.8 6.4 6.8 3.8 0 6.8-3 6.8-6.9 0-3.4-2.1-6.5-4.3-8.5-.2 1.6-1.1 2.7-2.2 3.2.5-2.2.2-4.6-.8-6.6Z"/>
-        <path fill="#ffb838" d="M12.9 7.8c-.4 1.8-1.5 2.8-2.4 3.8-.9 1-1.5 2.1-1.5 3.6 0 2.3 1.7 4.2 3.9 4.2 2.3 0 4.1-1.8 4.1-4.2 0-2.1-1.3-4.1-2.8-5.4-.1 1-.6 1.7-1.2 2.1.2-1.3.1-2.8-.1-4.1Z"/>
-        <path fill="#fff3c4" d="M12.7 13.6c-.9 1-1.5 1.8-1.5 2.9 0 1.2.9 2.2 2 2.2s2-1 2-2.2c0-1.1-.7-2.1-1.7-2.9-.1.5-.4.9-.8 1.1.1-.4.1-.8 0-1.1Z"/>
-      </svg>`;
-    case 'heart':
-      return `<svg class="${cls}" viewBox="0 0 24 24" shape-rendering="geometricPrecision" aria-hidden="true">
-        <path fill="#9d5cff" d="M12 20.6 4.4 13.3C2.3 11.2 2.3 7.7 4.5 5.6c2.1-2 5.4-1.9 7.5.3 2.1-2.2 5.4-2.3 7.5-.3 2.2 2.1 2.2 5.6.1 7.7L12 20.6Z"/>
-        <path fill="#cf9bff" d="M12 18.2 5.8 12.2c-1.4-1.4-1.4-3.7 0-5.1 1.4-1.3 3.6-1.2 5 .3l1.2 1.3V18.2Z" opacity="0.52"/>
-        <path fill="#ffffff" d="M7.1 7.3c-.9.3-1.6 1.1-1.7 2.1-.1.5.5.7.8.3.4-.6 1-1.1 1.6-1.4.4-.2.1-1.1-.7-1Z" opacity="0.88"/>
-      </svg>`;
-    case 'sparkle':
-      return `<svg class="${cls}" viewBox="0 0 24 24" shape-rendering="geometricPrecision" aria-hidden="true">
-        <path fill="#ffd35c" d="M11.4 2.4 13.7 9.1 20.4 11.4 13.7 13.7 11.4 20.4 9.1 13.7 2.4 11.4 9.1 9.1Z"/>
-        <path fill="#fff8de" d="M11.4 6.4 12.6 10.2 16.4 11.4 12.6 12.6 11.4 16.4 10.2 12.6 6.4 11.4 10.2 10.2Z"/>
-        <path fill="#ffae42" d="M18.6 3.2 19.4 5.4 21.6 6.2 19.4 7.0 18.6 9.2 17.8 7.0 15.6 6.2 17.8 5.4Z"/>
-        <circle fill="#ffe699" cx="18.8" cy="17.8" r="1.4"/>
-      </svg>`;
-    case 'party':
-      return `<svg class="${cls}" viewBox="0 0 24 24" shape-rendering="geometricPrecision" aria-hidden="true">
-        <path fill="#f2bd52" d="M4.2 19.8 8.6 8.2l7.2 7.2-11.6 4.4Z"/>
-        <path fill="#8e6bf0" d="M7.2 11.9 12.1 16.8 9.2 17.9 6.1 14.8Z"/>
-        <path fill="#ff74a4" d="M14.2 4.4c1.3.4 2 1.6 1.6 2.9-.2.7-1.2.4-1-.3.2-.6-.2-1.2-.8-1.4-.7-.2-.4-1.4.2-1.2Z"/>
-        <path fill="#6be2f5" d="M19.8 8.4c-.7 1.2-2.1 1.5-3.2.8-.6-.4-.1-1.3.5-.9.6.4 1.3.2 1.7-.4.4-.6 1.4-.1 1 .5Z"/>
-        <path fill="#ffe066" d="M18.2 3.2 19.0 5.0 20.8 5.8 19.0 6.6 18.2 8.4 17.4 6.6 15.6 5.8 17.4 5.0Z"/>
-        <circle fill="#ff74a4" cx="19.6" cy="14.2" r="1.35"/>
-      </svg>`;
-    default:
-      return `<svg class="${cls}" viewBox="0 0 24 24" shape-rendering="geometricPrecision" aria-hidden="true">
-        <ellipse fill="#f5f2ff" cx="8.1" cy="12" rx="4.2" ry="5.5"/>
-        <ellipse fill="#f5f2ff" cx="16.1" cy="12" rx="4.2" ry="5.5"/>
-        <ellipse fill="#6b5ae0" cx="8.8" cy="12.2" rx="2.4" ry="3.2"/>
-        <ellipse fill="#6b5ae0" cx="16.8" cy="12.2" rx="2.4" ry="3.2"/>
-        <circle fill="#1b1538" cx="9.1" cy="12.4" r="1.3"/>
-        <circle fill="#1b1538" cx="17.1" cy="12.4" r="1.3"/>
-        <circle fill="#ffffff" cx="7.9" cy="10.8" r="1.05"/>
-        <circle fill="#ffffff" cx="15.9" cy="10.8" r="1.05"/>
-      </svg>`;
-  }
+/* Standard rich platform emojis (Discord-style) instead of flat SVG shapes */
+function renderReactionIconSvg(key: string, cls = 'v2-rx-emoji'): string {
+  const found = NEWS_REACTIONS.find((r) => r.key === key);
+  const glyph = found ? found.emoji : '👀';
+  return `<span class="${cls}" aria-hidden="true">${glyph}</span>`;
 }
 
 function getArticleGallery(item: V2NewsArticle): V2NewsGalleryItem[] {
@@ -5697,14 +5659,13 @@ function openMediaTheaterDialog(
   if (!mediaDialogEl) return;
   stopVoiceCue();
   stopInlineVideo(true);
-  const { title, hasRealMedia, provider, bodyHtml } = renderTheaterMediaBodyHtml(media, defaultTitle);
+  const { title, hasRealMedia, bodyHtml } = renderTheaterMediaBodyHtml(media, defaultTitle);
   mediaDialogEl.innerHTML = `
     <div class="v2-md-shell ${hasRealMedia ? 'has-media' : 'is-standby'}">
       <h2 id="v2-md-title" class="v2-sr-only">${esc(title)}</h2>
       <div class="v2-md-screen">
         ${bodyHtml}
         <div class="v2-md-head-float">
-          <span class="v2-md-pill-tag">${esc(hasRealMedia ? provider : 'OFFICIAL REEL')}</span>
           <button type="button" class="v2-dialog-close" data-md-close aria-label="Close video player">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
           </button>
@@ -6270,14 +6231,19 @@ function renderStageUi(animateSwitch = false): void {
         }
       } else {
         const ag = SITE_CONFIG.agency;
+        const defaultPillarColors = ['#6ca8ff', '#e874bc', '#f0b85c', '#5ed6b8', '#a98bff'];
         const pillarsHtml = (ag.pillars ?? [])
-          .map(
-            (p) => `
-              <div class="v2-pillar-card">
+          .map((p, idx) => {
+            const pCol =
+              typeof p.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(p.color.trim())
+                ? p.color.trim()
+                : defaultPillarColors[idx % defaultPillarColors.length];
+            return `
+              <div class="v2-pillar-card" style="--pillar-c:${esc(pCol)}">
                 <span class="v2-pillar-lbl">${esc(p.label)}</span>
                 <div class="v2-pillar-val">${esc(p.value)}</div>
-              </div>`
-          )
+              </div>`;
+          })
           .join('');
 
         const specs = (ag.overviewSpecs ?? []).map((sp) => ({
