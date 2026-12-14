@@ -451,63 +451,64 @@ function buildClientGuideHtml(opts) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VTuber Stage v2 (${escHtml(label)}) — Client Guide</title>
+  <title>${escHtml(label)} Site Guide</title>
   <style>
-    body{margin:0;background:#080910;color:#f4efe6;font-family:"Segoe UI",system-ui,sans-serif;line-height:1.6;padding:32px 20px 64px;}
-    main{max-width:860px;margin:0 auto;}
-    h1{font-size:24px;letter-spacing:.06em;text-transform:uppercase;color:#f2cf84;margin:0 0 6px;}
-    .sub{color:rgba(244,239,230,.64);margin:0 0 24px;font-size:14px;}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:20px;}
-    .card{background:#111322;border:1px solid rgba(244,239,230,.1);border-radius:16px;padding:18px 20px;margin-bottom:16px;}
-    .card h2{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#f2cf84;margin:0 0 10px;}
+    body{margin:0;background:#111215;color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif;line-height:1.6;padding:32px 20px 64px;-webkit-font-smoothing:antialiased;}
+    main{max-width:820px;margin:0 auto;}
+    h1{font-size:22px;font-weight:600;color:#fff;margin:0 0 6px;letter-spacing:-0.01em;}
+    .sub{color:#9ca3af;margin:0 0 22px;font-size:14px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px;}
+    .card{background:#17191e;border:1px solid #282c36;border-radius:11px;padding:18px 20px;margin-bottom:16px;}
+    .card h2{font-size:15px;font-weight:600;color:#fff;margin:0 0 10px;}
     ul,ol{margin:0;padding-left:20px;}
-    li{margin-bottom:6px;color:rgba(244,239,230,.86);}
-    code{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px;font-size:13px;}
-    .tag{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(130,118,212,.28);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:6px;}
-    pre{white-space:pre-wrap;font-size:12.5px;color:rgba(244,239,230,.64);background:#0a0b14;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.06);}
+    li{margin-bottom:6px;color:#d1d5db;font-size:13.5px;}
+    code{background:rgba(255,255,255,.07);padding:2px 6px;border-radius:5px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;}
+    .tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#222631;border:1px solid #373c4a;color:#cbd5e1;font-size:11.5px;font-weight:500;margin-right:6px;}
+    pre{white-space:pre-wrap;font-size:12.5px;color:#9ca3af;background:#121419;padding:14px;border-radius:8px;border:1px solid #282c36;}
   </style>
 </head>
 <body>
   <main>
-    <h1>VTuber Stage v2 — ${escHtml(label)} Client Guide</h1>
-    <p class="sub">Everything you need to publish immediately, run First-Time Setup, and handle quick weekly updates after going live.</p>
-    ${opts.customNote ? `<div class="card"><h2>Creator Note</h2><p>${escHtml(opts.customNote)}</p></div>` : ''}
+    <h1>${escHtml(label)} Site Guide</h1>
+    <p class="sub">How to put your site online, edit your content, and post weekly updates.</p>
+    ${opts.customNote ? `<div class="card"><h2>Note from your developer</h2><p style="margin:0;color:#d1d5db;">${escHtml(opts.customNote)}</p></div>` : ''}
     <div class="card">
-      <h2>1. Publish Online Right Now</h2>
+      <h2>1. Putting your site online</h2>
       <ol>
-        <li>Your finished website is already built in the <code>dist/</code> folder (desktop, vertical screen, and mobile included).</li>
-        <li><strong>Cloudflare Pages (Free, Recommended):</strong> Go to <code>dash.cloudflare.com</code> → Workers &amp; Pages → Create → Pages → Direct Upload → upload <code>dist</code>.</li>
-        <li><strong>Netlify Drop (Free):</strong> Go to <code>app.netlify.com/drop</code> and drag-and-drop <code>dist</code>.</li>
-        <li><strong>Custom Domain:</strong> ${opts.domainNote ? escHtml(opts.domainNote) : 'Connect your domain under Custom Domains inside your host dashboard.'}</li>
+        <li>Your ready-to-upload website is inside the <code>dist/</code> folder.</li>
+        <li><strong>Cloudflare Pages (free):</strong> Open <code>dash.cloudflare.com</code> → Workers &amp; Pages → Create → Pages → Direct Upload → upload the <code>dist</code> folder.</li>
+        <li><strong>Netlify Drop (free):</strong> Open <code>app.netlify.com/drop</code> and drag in the <code>dist</code> folder.</li>
+        <li><strong>Custom host (Hostinger, Namecheap, cPanel):</strong> Upload the contents of <code>dist/</code> into your site's <code>public_html</code> folder.</li>
+        <li><strong>Custom domain:</strong> ${opts.domainNote ? escHtml(opts.domainNote) : 'Connect your domain under Custom Domains in your host dashboard.'}</li>
       </ol>
     </div>
     ${opts.includeEditor ? `
     <div class="grid">
       <div class="card">
-        <h2><span class="tag">Workspace A</span> First-Time Setup</h2>
-        <p style="margin:0 0 8px;color:rgba(244,239,230,.68);font-size:13px;">Use once before debut (or for a full rebrand):</p>
+        <h2><span class="tag">Tab 1</span> Site Setup</h2>
+        <p style="margin:0 0 8px;color:#9ca3af;font-size:13px;">Use when setting up your site for the first time:</p>
         <ul>
-          <li>Double-click <code>Setup-v2.bat</code> (install Node.js LTS once from <code>nodejs.org</code> if needed).</li>
-          <li>Set your browser tab title, Pre-Debut / Auto Countdown / Live phase, debut timestamp, and default timezone.</li>
-          <li>Edit EN/JP names, bio, specs, traits, hashtags, credits, official links, and expression labels.</li>
-          ${p.allowModelSwap ? '<li>Swap Live2D models via <strong>Open Models Folder</strong> → <strong>Pack Models</strong>.</li>' : ''}
-          <li>Click <strong>Live Preview</strong>, then <strong>Build Website</strong> to update <code>dist/</code>.</li>
+          <li>Double-click <code>Setup-v2.bat</code> (install Node.js LTS from <code>nodejs.org</code> if you don't have it yet).</li>
+          <li>Set your site title, Coming Soon / Live status, launch date, and timezone.</li>
+          <li>Edit names, bios, social links (pick from the platform menu), and expression labels.</li>
+          ${p.allowModelSwap ? '<li>Swap Live2D models using <strong>Open models folder</strong> and <strong>Update Models</strong>.</li>' : ''}
+          <li>Click <strong>Preview</strong> to check your changes, then <strong>Build Site</strong> to refresh <code>dist/</code>.</li>
         </ul>
       </div>
       <div class="card">
-        <h2><span class="tag">Workspace B</span> After Going Live</h2>
-        <p style="margin:0 0 8px;color:rgba(244,239,230,.68);font-size:13px;">Use every week once your site is live:</p>
+        <h2><span class="tag">Tab 2</span> Daily Updates</h2>
+        <p style="margin:0 0 8px;color:#9ca3af;font-size:13px;">Use each week once your site is live:</p>
         <ul>
-          <li><strong>Weekly Schedule:</strong> Update stream times and Special Stream highlights (auto-converts worldwide).</li>
-          <li><strong>Video &amp; Voice:</strong> Swap featured YouTube/Twitch/MP4 links and upload audio clips directly.</li>
-          ${opts.tier === 'agency' && p.allowNews ? '<li><strong>Broadcast News &amp; Shared Reactions:</strong> Post full articles, upload gallery photos, and enable visitor reactions. Uploading <code>dist</code> to PHP hosts (Hostinger, Namecheap, cPanel) accumulates reactions across all visitors automatically via <code>api/news-react.php</code>; static hosts (Cloudflare/Vercel/Netlify) can paste a free Worker URL using <code>api/cloudflare-reactions-worker.js</code>.</li>' : ''}
-          ${opts.tier === 'agency' && p.allowAuditions ? '<li><strong>Auditions:</strong> Update open roles and application link anytime.</li>' : ''}
-          <li>Click <strong>Build Website</strong> → <strong>Open dist Folder</strong> → re-upload <code>dist</code>.</li>
+          <li><strong>Schedule:</strong> Update stream times and highlight special streams (converts to every visitor's timezone).</li>
+          <li><strong>Media &amp; Links:</strong> Change your featured video, upload voice clips, and edit social links.</li>
+          ${opts.tier === 'agency' && p.allowNews ? '<li><strong>News &amp; Reactions:</strong> Post updates with photo galleries. On PHP hosts (Hostinger, Namecheap, cPanel), visitor reactions accumulate across everyone automatically via <code>api/news-react.php</code>. On static hosts (Cloudflare/Vercel/Netlify), paste a free Worker URL using <code>api/cloudflare-reactions-worker.js</code>.</li>' : ''}
+          ${opts.tier === 'agency' && p.allowAuditions ? '<li><strong>Auditions:</strong> Update open roles and your application link anytime.</li>' : ''}
+          <li>Click <strong>Build Site</strong> → <strong>Open dist folder</strong> → re-upload <code>dist</code>.</li>
         </ul>
       </div>
     </div>` : ''}
     <details class="card">
-      <summary style="cursor:pointer;font-weight:700;color:#f2cf84;text-transform:uppercase;font-size:13px;letter-spacing:.08em;">Full Plain-Text Reference (GUIDE.txt)</summary>
+      <summary style="cursor:pointer;font-weight:500;color:#cbd5e1;font-size:13.5px;">Plain-text reference (GUIDE.txt)</summary>
       <pre style="margin-top:12px;">${escHtml(text)}</pre>
     </details>
   </main>
