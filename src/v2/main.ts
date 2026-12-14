@@ -2003,6 +2003,7 @@ interface V2NewsArticle {
   imageUrl?: string;
   images?: Array<string | V2NewsGalleryItem>;
   galleryPosition?: 'left' | 'right' | 'top';
+  mobileGalleryPosition?: 'top' | 'bottom';
   url?: string;
   ctaLabel?: string;
   allowReactions?: boolean;
@@ -2343,6 +2344,7 @@ function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): voi
     const snap = getArticleReactionSnapshot(articleId, item.seedReactions);
     const gallery = getArticleGallery(item);
     const galPos = item.galleryPosition === 'left' ? 'left' : item.galleryPosition === 'top' ? 'top' : 'right';
+    const mobGalPos = item.mobileGalleryPosition === 'bottom' ? 'bottom' : 'top';
     let galIdx = 0;
 
     const paragraphs: string[] = [];
@@ -2413,7 +2415,10 @@ function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): voi
          </section>`
       : '';
 
-    const layoutCls = gallery.length > 0 ? `v2-nd-layout has-gallery is-gal-${galPos}` : 'v2-nd-layout';
+    const layoutCls =
+      gallery.length > 0
+        ? `v2-nd-layout has-gallery is-gal-${galPos} is-mob-gal-${mobGalPos}`
+        : 'v2-nd-layout';
     newsDialogEl.classList.toggle('has-gallery', gallery.length > 0);
     newsDialogEl.style.setProperty('--sd-a', pal.accentA);
     newsDialogEl.style.setProperty('--sd-b', pal.accentB);
@@ -2527,11 +2532,13 @@ function openNewsArticleDialog(articles: V2NewsArticle[], startIdx: number): voi
         syncNewsListReactionsInPlace();
       });
     });
+    requestAnimationFrame(() => fitNearSingleLineHeadings(newsDialogEl));
   };
 
   renderArticle(false);
   newsDialogEl.removeAttribute('data-closing');
   if (!newsDialogEl.open) newsDialogEl.showModal();
+  requestAnimationFrame(() => fitNearSingleLineHeadings(newsDialogEl));
 }
 
 function getCurrentWeekInfo(): {
@@ -3287,6 +3294,7 @@ function openStreamDetailDialog(
         }
       });
     });
+    requestAnimationFrame(() => fitNearSingleLineHeadings(streamDialogEl));
   };
 
   renderPopupBody(ev, false);
@@ -3294,6 +3302,7 @@ function openStreamDetailDialog(
   if (!streamDialogEl.open) {
     streamDialogEl.showModal();
   }
+  requestAnimationFrame(() => fitNearSingleLineHeadings(streamDialogEl));
   playGachaPopupFx(
     origin?.x ?? window.innerWidth * 0.5,
     origin?.y ?? window.innerHeight * 0.5,
@@ -3866,86 +3875,223 @@ function stepCalendarShader(t: number, force = false): void {
   });
 }
 
-function renderChannelTileHtml(label: string, url: string): string {
-  const meta = renderPlatformMeta(label, url);
-  const hay = `${label} ${url}`.toLowerCase();
-  const brand = /youtube|youtu\.be/.test(hay)
-    ? '#e64758'
-    : /twitch/.test(hay)
-    ? '#9168ff'
-    : /discord/.test(hay)
-    ? '#6c7dff'
-    : /bilibili/.test(hay)
-    ? '#47b8e8'
-    : /store|shop|merch|booth|goods/.test(hay)
-    ? '#e86f7a'
-    : /spotify|music|apple/.test(hay)
-    ? '#4ad496'
-    : /tiktok/.test(hay)
-    ? '#e85886'
-    : 'var(--accent-a)';
-  return `<a class="v2-channel-tile" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="--ch-brand:${brand}">
+function renderChannelTileHtml(label: string, url: string, id = '', description = ''): string {
+  const meta = renderPlatformMeta(label, url, id);
+  const cleanUrl = (url || '').trim();
+  const isMail = id.toLowerCase() === 'email' || cleanUrl.startsWith('mailto:') || (/^[^/\s@]+@[^/\s@]+\.[^/\s@]+$/.test(cleanUrl));
+  const href = isMail && !cleanUrl.startsWith('mailto:') && cleanUrl ? `mailto:${cleanUrl}` : cleanUrl || '#';
+  const targetAttr = isMail ? '' : ' target="_blank" rel="noopener noreferrer"';
+  const subText = (description || '').trim() || meta.cta;
+  const displayLabel = (label || '').trim() || meta.defaultLabel;
+  return `<a class="v2-channel-tile" href="${esc(href)}"${targetAttr} style="--ch-brand:${meta.brand}">
     <span class="v2-ch-wm" aria-hidden="true">${meta.icon}</span>
     <span class="v2-ch-icon" aria-hidden="true">${meta.icon}</span>
     <span class="v2-ch-text">
-      <span class="v2-ch-name">${esc(label)}</span>
-      <span class="v2-ch-sub">${esc(meta.cta)}</span>
+      <span class="v2-ch-name">${esc(displayLabel)}</span>
+      <span class="v2-ch-sub">${esc(subText)}</span>
     </span>
     <span class="v2-ch-flare" aria-hidden="true"></span>
   </a>`;
 }
 
-function renderPlatformMeta(label: string, url: string): { icon: string; cta: string } {
-  const hay = `${label} ${url}`.toLowerCase();
-  if (/youtube|youtu\.be/.test(hay)) {
+function renderPlatformMeta(label: string, url: string, id = ''): { icon: string; cta: string; brand: string; defaultLabel: string } {
+  const key = (id || '').trim().toLowerCase();
+  const hay = `${key} ${label} ${url}`.toLowerCase();
+  if (key === 'youtube' || /youtube|youtu\.be/.test(hay)) {
     return {
+      defaultLabel: 'YOUTUBE',
+      brand: '#e64758',
       cta: 'WATCH CHANNEL',
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 5 12 5 12 5s-4.2 0-7 .1c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.6C2 14.4 2.2 16 2.2 16s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.1 6.8.1s4.2 0 7-.1c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.6C22 9.6 21.8 8 21.8 8zM10 14.6V9.2l5.2 2.7L10 14.6z"/></svg>'
     };
   }
-  if (/twitter|x\.com|\bofficial x\b|\bx\b/.test(hay)) {
+  if (key === 'twitch' || /twitch/.test(hay)) {
     return {
-      cta: 'FOLLOW UPDATES',
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 3h3l-6.6 7.5L22 21h-6.1l-4.8-6.3L5.6 21h-3l7-8L2 3h6.2l4.3 5.7L18.2 3zm-1 16.2h1.7L7.3 4.7H5.5l11.7 14.5z"/></svg>'
-    };
-  }
-  if (/bilibili/.test(hay)) {
-    return {
-      cta: 'STREAM ARCHIVES',
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4.1 9.8 6.5h4.4l2.2-2.4 1.3 1.1-1.2 1.3H19a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h2.5L6.3 5.2l1.3-1.1zM5 8.5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H5zm3.5 3 1.5 1-1.5 1v-2zm7 0v2l-1.5-1 1.5-1z"/></svg>'
-    };
-  }
-  if (/discord/.test(hay)) {
-    return {
-      cta: 'JOIN COMMUNITY',
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A15.8 15.8 0 0 0 15.4 4l-.2.4a11 11 0 0 1 3.3 1.7 12.7 12.7 0 0 0-13 0A11 11 0 0 1 8.8 4.4L8.6 4a15.8 15.8 0 0 0-3.9 1.3C2.2 9.1 1.5 12.8 1.9 16.5a16 16 0 0 0 4.8 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.3 11.3 0 0 0 11 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.8-2.5c.5-4.3-.7-8-2.8-11.2zM8.7 14.2c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8z"/></svg>'
-    };
-  }
-  if (/store|shop|merch|booth|goods/.test(hay)) {
-    return {
-      cta: 'OFFICIAL GOODS',
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V6a5 5 0 0 1 10 0v1h3l-1 13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7h3zm2 0h6V6a3 3 0 0 0-6 0v1z"/></svg>'
-    };
-  }
-  if (/twitch/.test(hay)) {
-    return {
+      defaultLabel: 'TWITCH',
+      brand: '#9168ff',
       cta: 'LIVE STREAMS',
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h17v11l-5 5h-4l-3 3H6v-3H3V6l1-3zm15 10V5H6v10h3v3l3-3h4l3-2zm-8-6h2v5h-2V7zm4 0h2v5h-2V7z"/></svg>'
     };
   }
-  if (/spotify|music|apple/.test(hay)) {
+  if (key === 'kick' || /kick\.com|\bkick\b/.test(hay)) {
     return {
-      cta: 'LISTEN NOW',
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6A3.5 3.5 0 1 0 14 17V7h5V3h-7z"/></svg>'
+      defaultLabel: 'KICK',
+      brand: '#53fc18',
+      cta: 'LIVE STREAMS',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h5.5v6h2.2V6h2.5V3H20v6h-2.8v2.5H15v1h2.2V15H20v6h-5.8v-3h-2.5v-3H9.5v6H4V3z"/></svg>'
     };
   }
-  if (/tiktok/.test(hay)) {
+  if (key === 'x' || key === 'twitter' || /twitter|x\.com|\bofficial x\b|\bx\b/.test(hay)) {
     return {
+      defaultLabel: 'X',
+      brand: '#d8dce6',
+      cta: 'FOLLOW UPDATES',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 3h3l-6.6 7.5L22 21h-6.1l-4.8-6.3L5.6 21h-3l7-8L2 3h6.2l4.3 5.7L18.2 3zm-1 16.2h1.7L7.3 4.7H5.5l11.7 14.5z"/></svg>'
+    };
+  }
+  if (key === 'discord' || /discord/.test(hay)) {
+    return {
+      defaultLabel: 'DISCORD',
+      brand: '#6c7dff',
+      cta: 'JOIN COMMUNITY',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A15.8 15.8 0 0 0 15.4 4l-.2.4a11 11 0 0 1 3.3 1.7 12.7 12.7 0 0 0-13 0A11 11 0 0 1 8.8 4.4L8.6 4a15.8 15.8 0 0 0-3.9 1.3C2.2 9.1 1.5 12.8 1.9 16.5a16 16 0 0 0 4.8 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.3 11.3 0 0 0 11 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.8-2.5c.5-4.3-.7-8-2.8-11.2zM8.7 14.2c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8z"/></svg>'
+    };
+  }
+  if (key === 'tiktok' || /tiktok/.test(hay)) {
+    return {
+      defaultLabel: 'TIKTOK',
+      brand: '#ff4d7d',
       cta: 'SHORT CLIPS',
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3c.5 2 2 3.4 4 3.7v2.8a7 7 0 0 1-4-1.3V15a5.5 5.5 0 1 1-4.8-5.5v2.9a2.7 2.7 0 1 0 2 2.6V3H16z"/></svg>'
     };
   }
+  if (key === 'instagram' || /instagram/.test(hay)) {
+    return {
+      defaultLabel: 'INSTAGRAM',
+      brand: '#e85d99',
+      cta: 'PHOTOS & REELS',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zm0 2A2.5 2.5 0 0 0 5 7.5v9A2.5 2.5 0 0 0 7.5 19h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 16.5 5h-9zM12 7.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5zm4.8-3.4a1.1 1.1 0 1 1-1.1 1.1 1.1 1.1 0 0 1 1.1-1.1z"/></svg>'
+    };
+  }
+  if (key === 'bluesky' || /bsky|bluesky/.test(hay)) {
+    return {
+      defaultLabel: 'BLUESKY',
+      brand: '#3da6ff',
+      cta: 'FOLLOW UPDATES',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 4.2C8 6.2 10.7 10.2 12 12.6c1.3-2.4 4-6.4 6.6-8.4 1.8-1.4 4.4-2.4 4.4 1 0 .7-.4 5.7-.6 6.5-.8 2.9-3.7 3.6-6.2 3.2 4.5.8 5.6 3.3 3.1 5.8-4.7 4.6-6.8-1.2-7.3-2.6-.1-.3-.1-.5-.1-.3 0-.2 0 0-.1.3-.5 1.4-2.6 7.2-7.3 2.6-2.5-2.5-1.4-5 3.1-5.8-2.5.4-5.4-.3-6.2-3.2C1.2 10.9.8 5.9.8 5.2c0-3.4 2.6-2.4 4.6-1z"/></svg>'
+    };
+  }
+  if (key === 'threads' || /threads\.net|\bthreads\b/.test(hay)) {
+    return {
+      defaultLabel: 'THREADS',
+      brand: '#d4d8e2',
+      cta: 'JOIN CONVERSATION',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 3C7.2 3 4 6.6 4 12s3.2 9 8.2 9c3.8 0 6.5-1.8 7.5-4.8l-1.9-.7c-.7 2.2-2.6 3.5-5.6 3.5-3.8 0-6.2-2.7-6.2-7s2.4-7 6.2-7c3.4 0 5.6 2 5.9 5.3.1 1.5-.3 2.8-1.1 3.3-.6.4-1.4.2-1.7-.4-.2-.4-.2-1-.2-1.8V9.2h-2v1.1c-.6-.8-1.6-1.3-2.8-1.3-2.2 0-3.8 1.6-3.8 3.8s1.6 3.8 3.7 3.8c1.3 0 2.4-.5 3.1-1.5.5 1.1 1.5 1.7 2.7 1.7 2.1 0 3.5-1.7 3.5-4.6C20 6.2 16.9 3 12.2 3zm-.7 11.7c-1.1 0-1.9-.8-1.9-1.9s.8-1.9 1.9-1.9 1.9.8 1.9 1.9-.8 1.9-1.9 1.9z"/></svg>'
+    };
+  }
+  if (key === 'bilibili' || /bilibili/.test(hay)) {
+    return {
+      defaultLabel: 'BILIBILI',
+      brand: '#47b8e8',
+      cta: 'STREAM ARCHIVES',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4.1 9.8 6.5h4.4l2.2-2.4 1.3 1.1-1.2 1.3H19a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h2.5L6.3 5.2l1.3-1.1zM5 8.5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H5zm3.5 3 1.5 1-1.5 1v-2zm7 0v2l-1.5-1 1.5-1z"/></svg>'
+    };
+  }
+  if (key === 'niconico' || /nicovideo|niconico/.test(hay)) {
+    return {
+      defaultLabel: 'NICONICO',
+      brand: '#c7cdd8',
+      cta: 'VIDEO ARCHIVES',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.6 10.6 7h2.8l3.4-3.4 1.4 1.4L16.2 7H19a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 19 20h-1.4l1 1.8h-2.2l-1-1.8H8.6l-1 1.8H5.4l1-1.8H5a2.5 2.5 0 0 1-2.5-2.5v-8A2.5 2.5 0 0 1 5 7h2.8L5.8 5l1.4-1.4zM5 9.5v8h14v-8H5z"/></svg>'
+    };
+  }
+  if (key === 'spotify' || /spotify/.test(hay)) {
+    return {
+      defaultLabel: 'SPOTIFY',
+      brand: '#4ad496',
+      cta: 'LISTEN NOW',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.6 14.4a.8.8 0 0 1-1.1.3c-3-1.8-6.7-2.2-11.1-1.2a.8.8 0 1 1-.4-1.5c4.8-1.1 9-.6 12.3 1.4a.8.8 0 0 1 .3 1zm1.2-2.7a1 1 0 0 1-1.4.3c-3.4-2.1-8.5-2.7-12.5-1.5a1 1 0 1 1-.6-1.9c4.6-1.4 10.2-.7 14.1 1.7a1 1 0 0 1 .4 1.4zm.1-2.8C13.8 8.5 7.1 8.3 3.2 9.5a1.2 1.2 0 1 1-.7-2.3c4.5-1.4 11.9-1.1 16.6 1.7a1.2 1.2 0 0 1-1.2 2z"/></svg>'
+    };
+  }
+  if (key === 'applemusic' || /music\.apple|apple\s*music/.test(hay)) {
+    return {
+      defaultLabel: 'APPLE MUSIC',
+      brand: '#fa586a',
+      cta: 'LISTEN NOW',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3.5v11.2a3.3 3.3 0 1 1-2-3V7.3l-8 1.6v8.3a3.3 3.3 0 1 1-2-3V6.1L19 3.5z"/></svg>'
+    };
+  }
+  if (key === 'soundcloud' || /soundcloud/.test(hay)) {
+    return {
+      defaultLabel: 'SOUNDCLOUD',
+      brand: '#ff7733',
+      cta: 'AUDIO TRACKS',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 8.2a5.2 5.2 0 0 1 9.8 1.9 3.6 3.6 0 0 1-.4 7.2H11V8.2zm-2 1.6h1.2v7.5H9V9.8zm-2.4 1.3h1.2v6.2H6.6v-6.2zM4.2 12.5h1.2v4.8H4.2v-4.8zM2 14h1.1v3.3H2V14z"/></svg>'
+    };
+  }
+  if (key === 'throne' || /throne/.test(hay)) {
+    return {
+      defaultLabel: 'THRONE',
+      brand: '#b47bff',
+      cta: 'WISHLIST GIFTS',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 2.5 7.5 7.5 11 12 5l4.5 6 5-3.5L20 17H4zm1 2h14v2H5v-2z"/></svg>'
+    };
+  }
+  if (key === 'patreon' || /patreon/.test(hay)) {
+    return {
+      defaultLabel: 'PATREON',
+      brand: '#ff6b52',
+      cta: 'SUPPORT CREATOR',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3.4v16H4V4zm10.5 0a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>'
+    };
+  }
+  if (key === 'kofi' || /ko-fi|kofi/.test(hay)) {
+    return {
+      defaultLabel: 'KO-FI',
+      brand: '#4cc3ff',
+      cta: 'TIP & SUPPORT',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12a4 4 0 0 1 0 8h-1v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6zm12 6a2 2 0 0 0 0-4h-1v4h1zm-6.5 2.4 2.5-2.3a1.8 1.8 0 0 0-2.5-2.5 1.8 1.8 0 0 0-2.5 2.5l2.5 2.3z"/></svg>'
+    };
+  }
+  if (key === 'fanbox' || /fanbox/.test(hay)) {
+    return {
+      defaultLabel: 'FANBOX',
+      brand: '#f0c05a',
+      cta: 'FAN CLUB',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9zm8 2.3 5.2-2.9L12 5.2 6.8 6.9 12 9.8zm-6 1.5v4.3l5 2.8v-4.4l-5-2.7zm7 7.1 5-2.8v-4.3l-5 2.7v4.4z"/></svg>'
+    };
+  }
+  if (key === 'pixiv' || /pixiv/.test(hay)) {
+    return {
+      defaultLabel: 'PIXIV',
+      brand: '#38a5ff',
+      cta: 'ART GALLERY',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h6.1c3.8 0 6.4 2.3 6.4 5.7s-2.6 5.8-6.4 5.8H9.5V20h-3V4.5zm3 2.7v6.1h3c2.1 0 3.4-1.2 3.4-3.1s-1.3-3-3.4-3h-3z"/></svg>'
+    };
+  }
+  if (key === 'marshmallow' || /marshmallow/.test(hay)) {
+    return {
+      defaultLabel: 'MARSHMALLOW',
+      brand: '#f49bb8',
+      cta: 'ASK QUESTIONS',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5C5 5.6 8.1 4 12 4s7 1.6 7 3.5v9c0 1.9-3.1 3.5-7 3.5s-7-1.6-7-3.5v-9zm7-1.5c-2.8 0-5 .9-5 1.5S9.2 9 12 9s5-.9 5-1.5S14.8 6 12 6z"/></svg>'
+    };
+  }
+  if (key === 'vgen' || /vgen/.test(hay)) {
+    return {
+      defaultLabel: 'VGEN',
+      brand: '#5ce0a8',
+      cta: 'COMMISSIONS',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h4.2l4.3 10.6L16.3 5h4.2L13.8 20h-3.6L3.5 5z"/></svg>'
+    };
+  }
+  if (key === 'reddit' || /reddit/.test(hay)) {
+    return {
+      defaultLabel: 'REDDIT',
+      brand: '#ff6338',
+      cta: 'COMMUNITY',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 11.7a1.8 1.8 0 0 0-3-1.3 8.8 8.8 0 0 0-4.4-1.3l.8-3.6 2.6.6a1.4 1.4 0 1 0 .2-1.1l-3.2-.7a.6.6 0 0 0-.7.4l-.9 4.3a8.8 8.8 0 0 0-4.4 1.3 1.8 1.8 0 1 0-2 2.9 3.6 3.6 0 0 0 0 .8c0 3 3.2 5.4 7.2 5.4s7.2-2.4 7.2-5.4a3.6 3.6 0 0 0 0-.8 1.8 1.8 0 0 0 .6-1.5zM9 13.5a1.2 1.2 0 1 1 1.2 1.2A1.2 1.2 0 0 1 9 13.5zm6 3.2a4.6 4.6 0 0 1-6 0 .5.5 0 0 1 .7-.7 3.6 3.6 0 0 0 4.6 0 .5.5 0 0 1 .7.7zm-.2-2a1.2 1.2 0 1 1 1.2-1.2 1.2 1.2 0 0 1-1.2 1.2z"/></svg>'
+    };
+  }
+  if (key === 'booth' || /store|shop|merch|booth|goods/.test(hay)) {
+    return {
+      defaultLabel: 'OFFICIAL STORE',
+      brand: '#e86f7a',
+      cta: 'OFFICIAL GOODS',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V6a5 5 0 0 1 10 0v1h3l-1 13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7h3zm2 0h6V6a3 3 0 0 0-6 0v1z"/></svg>'
+    };
+  }
+  if (key === 'email' || /^mailto:|@/.test(url) || /\b(email|mail|contact|business|inquiry)\b/.test(hay)) {
+    return {
+      defaultLabel: 'BUSINESS EMAIL',
+      brand: '#e6be78',
+      cta: 'DIRECT CONTACT',
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.4l8 5.2 8-5.2V7H4zm16 10V9.7l-7.4 4.8a1.1 1.1 0 0 1-1.2 0L4 9.7V17h16z"/></svg>'
+    };
+  }
   return {
+    defaultLabel: 'WEBSITE',
+    brand: 'var(--accent-a)',
     cta: 'OPEN LINK',
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14V4zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>'
   };
@@ -6053,6 +6199,52 @@ function renderNotesHtml(
   return `${traitsHtml ? `<div class="v2-list">${traitsHtml}</div>` : ''}${tagsHtml}${creditsHtml}`;
 }
 
+/**
+ * Dynamically prevents awkward 1-letter / short-word overflows onto a 2nd line across all viewports.
+ * If a heading wraps to 2 lines only because it's within ~24% of fitting on 1 line, scales font-size
+ * cleanly so the phrase fits on 1 crisp line; longer multi-line phrases wrap naturally edge-to-edge.
+ */
+function fitNearSingleLineHeadings(root: ParentNode): void {
+  const els = root.querySelectorAll<HTMLElement>(
+    '.v2-bcast-news-head, .v2-pillar-val, .v2-nd-title, .v2-sd-title, .v2-aud-title, .v2-ag-fact-val, .v2-title-lockup .v2-title'
+  );
+  els.forEach((el) => {
+    const isMainTitle = el.classList.contains('v2-title');
+    const plate = isMainTitle ? el.parentElement?.querySelector<HTMLElement>('.v2-title-plate') : null;
+    el.style.fontSize = '';
+    if (plate) plate.style.fontSize = '';
+
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 10) return;
+
+    const cs = getComputedStyle(el);
+    const basePx = parseFloat(cs.fontSize);
+    if (!Number.isFinite(basePx) || basePx <= 0) return;
+    const lh = parseFloat(cs.lineHeight) || basePx * 1.18;
+
+    // Only intervene when wrapping produces an awkward 2-line split
+    if (rect.height <= lh * 1.38 || rect.height >= lh * 2.65) return;
+
+    const availW = isMainTitle
+      ? Math.min(el.parentElement?.clientWidth || rect.width, window.innerWidth - 32)
+      : el.clientWidth || rect.width;
+    if (availW < 40) return;
+
+    const prevWs = el.style.whiteSpace;
+    el.style.whiteSpace = 'nowrap';
+    const singleW = el.scrollWidth;
+    el.style.whiteSpace = prevWs;
+
+    const ratio = singleW / availW;
+    if (ratio > 1.005 && ratio <= 1.24) {
+      const fittedPx = Math.max(basePx * 0.78, (basePx / ratio) * 0.985);
+      const val = `${fittedPx.toFixed(2)}px`;
+      el.style.fontSize = val;
+      if (plate) plate.style.fontSize = val;
+    }
+  });
+}
+
 function renderStageUi(animateSwitch = false): void {
   const portrait = isPortraitViewport();
   const compactDeck = portrait && SITE_CONFIG.mobile?.deckSize === 'compact';
@@ -6308,7 +6500,7 @@ function renderStageUi(animateSwitch = false): void {
           .join('');
 
         const linksHtml = (ag.officialLinks ?? [])
-          .map((l) => renderChannelTileHtml(l.label, l.url))
+          .map((l) => renderChannelTileHtml(l.label, l.url, l.id, l.description))
           .join('');
 
         stageUiEl.innerHTML = `
@@ -6355,8 +6547,7 @@ function renderStageUi(animateSwitch = false): void {
         stageUiEl.querySelectorAll<HTMLButtonElement>('[data-agency-pick]').forEach((b) => {
           b.addEventListener('click', () => {
             const idx = Number(b.dataset.agencyPick ?? 0);
-            void switchAgencyTalent(idx);
-            goToStage(0);
+            void enterAgencyTalent(idx);
           });
         });
       }
@@ -6568,7 +6759,7 @@ function renderStageUi(animateSwitch = false): void {
     } else {
       const links = activeMode === 'duo' ? SITE_CONFIG.duo.links : curP.links;
       const linksHtml = (links ?? [])
-        .map((l) => renderChannelTileHtml(l.label, l.url))
+        .map((l) => renderChannelTileHtml(l.label, l.url, l.id, l.description))
         .join('');
       stageUiEl.innerHTML = `
         <div class="v2-kicker">OFFICIAL LINKS</div>
@@ -6593,6 +6784,7 @@ function renderStageUi(animateSwitch = false): void {
   registerAuraElements(stageUiEl);
   syncPredebutTimerPlacement(true);
   syncUiSheetCutout();
+  requestAnimationFrame(() => fitNearSingleLineHeadings(stageUiEl));
 }
 
 function goToStage(next: number): void {
@@ -7079,6 +7271,10 @@ window.addEventListener('resize', () => {
   renderStageUi(false);
   syncPredebutTimerPlacement(false);
   syncUiSheetCutout();
+  requestAnimationFrame(() => {
+    if (newsDialogEl?.open) fitNearSingleLineHeadings(newsDialogEl);
+    if (streamDialogEl?.open) fitNearSingleLineHeadings(streamDialogEl);
+  });
 });
 
 btnModeEl.addEventListener('click', () => {

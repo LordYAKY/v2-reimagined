@@ -98,7 +98,7 @@ export interface TalentProfile {
   initParams?: Record<string, number>;
   schedule: ScheduleItem[];
   credits: Array<{ role: string; creator: string }>;
-  links: Array<{ id: string; label: string; url: string }>;
+  links: Array<{ id: string; label: string; url: string; description?: string }>;
 }
 
 export interface DuoConfig {
@@ -124,7 +124,7 @@ export interface DuoConfig {
     voiceCues: VoiceCue[];
   };
   schedule: ScheduleItem[];
-  links: Array<{ id: string; label: string; url: string }>;
+  links: Array<{ id: string; label: string; url: string; description?: string }>;
 }
 
 export interface AgencyNewsGalleryItem {
@@ -142,6 +142,7 @@ export interface AgencyNewsItem {
   images?: Array<string | AgencyNewsGalleryItem>;
   imageUrl?: string;
   galleryPosition?: 'right' | 'left' | 'top';
+  mobileGalleryPosition?: 'top' | 'bottom';
   ctaLabel?: string;
   url?: string;
   allowReactions?: boolean;
@@ -232,7 +233,7 @@ export interface SiteConfig {
       youtubeId: string;
       videoUrl: string;
     };
-    officialLinks: Array<{ id: string; label: string; url: string }>;
+    officialLinks: Array<{ id: string; label: string; url: string; description?: string }>;
     ambientArtEchoes?: boolean;
     ambientArtImages?: string[];
     hiddenModelIds?: string[];
@@ -251,7 +252,7 @@ export interface SiteConfig {
   initParams?: Record<string, number>;
   schedule: ScheduleItem[];
   credits: Array<{ role: string; creator: string }>;
-  links: Array<{ id: string; label: string; url: string }>;
+  links: Array<{ id: string; label: string; url: string; description?: string }>;
 }
 
 const EXACT_EXPRESSION_LABELS: Record<string, string> = {

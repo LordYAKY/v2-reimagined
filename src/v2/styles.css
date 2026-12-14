@@ -33,6 +33,22 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"],
+[role="tab"],
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 html, body {
@@ -1689,7 +1705,7 @@ textarea,
   letter-spacing: 0.02em;
   text-transform: uppercase;
   padding-right: 0.10em;
-  text-wrap: balance;
+  text-wrap: normal;
 }
 
 .v2-title {
@@ -1824,7 +1840,6 @@ textarea,
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-wrap: balance;
 }
 
 /* Bold resolution-adaptive Japanese co-headline in Identity card (never tiny!) */
@@ -3580,7 +3595,7 @@ textarea,
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: #f6f2eb;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .v2-bcast-news-tail {
@@ -4651,7 +4666,7 @@ textarea,
   letter-spacing: 0.025em;
   text-transform: uppercase;
   color: #f6f2eb;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .v2-metric-val {
@@ -6322,7 +6337,7 @@ textarea,
   text-transform: uppercase;
   color: #f8f5ef;
   padding-right: 0.08em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .v2-sd-card.is-special .v2-sd-title {
@@ -6630,7 +6645,7 @@ textarea,
   text-transform: uppercase;
   color: #f8f5ef;
   padding-right: 0.06em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .v2-nd-body {
@@ -6893,8 +6908,11 @@ textarea,
   .v2-nd-layout.has-gallery.is-gal-left {
     grid-template-columns: minmax(0, 1fr);
   }
-  .v2-nd-layout.has-gallery.is-gal-left .v2-nd-gallery {
-    order: 0;
+  .v2-nd-layout.has-gallery.is-mob-gal-top .v2-nd-gallery {
+    order: -1;
+  }
+  .v2-nd-layout.has-gallery.is-mob-gal-bottom .v2-nd-gallery {
+    order: 1;
   }
 }
 
@@ -6916,6 +6934,19 @@ textarea,
 
 /* Portrait phone / narrow screen overrides placed LAST in cascade so editorial news popup, gallery & reactions never revert to desktop sizes! */
 @media (max-aspect-ratio: 10/11), (max-width: 760px) {
+  .v2-nd-layout.has-gallery.is-gal-right,
+  .v2-nd-layout.has-gallery.is-gal-left {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-nd-layout.has-gallery.is-mob-gal-top .v2-nd-gallery {
+    order: -1;
+  }
+
+  .v2-nd-layout.has-gallery.is-mob-gal-bottom .v2-nd-gallery {
+    order: 1;
+  }
+
   .v2-bcast-news-head {
     font-size: 13px;
     line-height: 1.24;

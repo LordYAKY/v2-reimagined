@@ -157,6 +157,86 @@
     .step-list { padding-left: 18px; color: rgba(244, 239, 230, 0.86); }
     .step-list li { margin-bottom: 6px; }
     code { background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+
+    /* Visual Section Guide Pill & Floating Wireframe Preview Popover */
+    .guide-toggle {
+      padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 800;
+      background: rgba(242, 207, 132, 0.13); color: var(--warm);
+      border: 1px solid rgba(242, 207, 132, 0.30);
+    }
+    .guide-toggle.is-off {
+      background: rgba(255, 255, 255, 0.04); color: var(--muted); border-color: var(--line);
+    }
+    .card-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-title-row h2 { margin-bottom: 0; }
+    .guide-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(130, 118, 212, 0.14); border: 1px solid rgba(130, 118, 212, 0.32);
+      color: #d7d0ff; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      cursor: help;
+    }
+    .guide-chip:hover { background: rgba(130, 118, 212, 0.26); color: #fff; }
+    #guide-popover {
+      position: fixed; z-index: 90; width: 292px; padding: 13px 14px; border-radius: 15px;
+      background: rgba(13, 15, 28, 0.98); border: 1px solid rgba(242, 207, 132, 0.38);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+      pointer-events: none; opacity: 0; transform: translateY(4px) scale(0.98);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    #guide-popover.is-open { opacity: 1; transform: translateY(0) scale(1); }
+    .gp-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--warm); margin-bottom: 4px; }
+    .gp-title { font-size: 13.5px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .gp-wire {
+      width: 100%; height: 116px; border-radius: 10px; overflow: hidden;
+      background: #070811; border: 1px solid rgba(255, 255, 255, 0.09); margin-bottom: 8px;
+    }
+    .gp-wire svg { width: 100%; height: 100%; display: block; }
+    .gp-desc { font-size: 12px; line-height: 1.45; color: rgba(244, 239, 230, 0.80); }
+
+    /* Social Media Visual Platform Picker */
+    .social-row {
+      display: grid;
+      grid-template-columns: 42px minmax(150px, 1.05fr) minmax(180px, 1.45fr) minmax(150px, 1.1fr) minmax(120px, 0.85fr) auto;
+      gap: 8px; align-items: end;
+    }
+    @media (max-width: 980px) {
+      .social-row { grid-template-columns: 42px 1fr 1fr; }
+    }
+    .social-ico-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: color-mix(in srgb, var(--soc-c, #8276d4) 18%, rgba(255, 255, 255, 0.04));
+      border: 1px solid color-mix(in srgb, var(--soc-c, #8276d4) 48%, transparent);
+      color: var(--soc-c, #fff);
+    }
+    .social-ico-badge svg { width: 19px; height: 19px; fill: currentColor; display: block; }
+    .quick-add-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025); border: 1px dashed rgba(255, 255, 255, 0.11);
+    }
+    .quick-add-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+    .quick-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.05); color: #eae5dc;
+      border: 1px solid rgba(255, 255, 255, 0.08); text-transform: none; letter-spacing: 0.02em;
+    }
+    .quick-chip:hover { border-color: var(--soc-c, var(--warm)); background: color-mix(in srgb, var(--soc-c, #8276d4) 18%, rgba(255,255,255,0.06)); }
+    .quick-chip svg { width: 13px; height: 13px; fill: var(--soc-c, currentColor); }
+    .preset-combo { display: flex; gap: 6px; align-items: stretch; }
+    .preset-combo select { flex: 1 1 auto; min-width: 0; }
+    .preset-combo input { flex: 1 1 auto; min-width: 110px; }
+    .swatch-row { display: flex; gap: 5px; margin-top: 5px; }
+    .swatch-dot {
+      width: 18px; height: 18px; padding: 0; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.32); cursor: pointer;
+    }
+    .swatch-dot:hover { transform: scale(1.16); }
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
       aside { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); }
@@ -175,6 +255,7 @@
       <button type="button" class="ws-btn" id="ws-live" data-ws="live">After Going Live</button>
     </div>
     <div class="actions">
+      <button type="button" id="btn-guides" class="guide-toggle" title="Show visual preview popups when hovering sections">Guides: On</button>
       <button type="button" id="btn-preview">Live Preview</button>
       <button type="button" id="btn-pack">Pack Models</button>
       <button type="button" class="gold" id="btn-build">Build Website</button>
@@ -186,6 +267,7 @@
     <aside id="nav"></aside>
     <main id="app"><div class="card">Loading site data...</div></main>
   </div>
+  <div id="guide-popover" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status"></div>
   <input type="file" id="hidden-file-picker" hidden />
 
@@ -210,6 +292,204 @@
       { value: 'eyes', label: 'EYES' },
       { value: 'outfit', label: 'OUTFIT' }
     ];
+
+    /* Comprehensive 25-platform social media catalog with crisp icons, brand colors & placeholders */
+    const SOCIAL_PLATFORMS = [
+      { id: 'youtube', name: 'YouTube', label: 'YOUTUBE', color: '#e64758', ph: 'https://youtube.com/@channel', cta: 'WATCH CHANNEL', svg: '<path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 5 12 5 12 5s-4.2 0-7 .1c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.6C2 14.4 2.2 16 2.2 16s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.1 6.8.1s4.2 0 7-.1c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.6C22 9.6 21.8 8 21.8 8zM10 14.6V9.2l5.2 2.7L10 14.6z"/>' },
+      { id: 'twitch', name: 'Twitch', label: 'TWITCH', color: '#9168ff', ph: 'https://twitch.tv/handle', cta: 'LIVE STREAMS', svg: '<path d="M4 3h17v11l-5 5h-4l-3 3H6v-3H3V6l1-3zm15 10V5H6v10h3v3l3-3h4l3-2zm-8-6h2v5h-2V7zm4 0h2v5h-2V7z"/>' },
+      { id: 'x', name: 'X (Twitter)', label: 'X', color: '#d8dce6', ph: 'https://x.com/handle', cta: 'FOLLOW UPDATES', svg: '<path d="M18.2 3h3l-6.6 7.5L22 21h-6.1l-4.8-6.3L5.6 21h-3l7-8L2 3h6.2l4.3 5.7L18.2 3zm-1 16.2h1.7L7.3 4.7H5.5l11.7 14.5z"/>' },
+      { id: 'discord', name: 'Discord', label: 'DISCORD', color: '#6c7dff', ph: 'https://discord.gg/invite', cta: 'JOIN COMMUNITY', svg: '<path d="M19.3 5.3A15.8 15.8 0 0 0 15.4 4l-.2.4a11 11 0 0 1 3.3 1.7 12.7 12.7 0 0 0-13 0A11 11 0 0 1 8.8 4.4L8.6 4a15.8 15.8 0 0 0-3.9 1.3C2.2 9.1 1.5 12.8 1.9 16.5a16 16 0 0 0 4.8 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.3 11.3 0 0 0 11 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.8-2.5c.5-4.3-.7-8-2.8-11.2zM8.7 14.2c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8z"/>' },
+      { id: 'tiktok', name: 'TikTok', label: 'TIKTOK', color: '#ff4d7d', ph: 'https://tiktok.com/@handle', cta: 'SHORT CLIPS', svg: '<path d="M16 3c.5 2 2 3.4 4 3.7v2.8a7 7 0 0 1-4-1.3V15a5.5 5.5 0 1 1-4.8-5.5v2.9a2.7 2.7 0 1 0 2 2.6V3H16z"/>' },
+      { id: 'instagram', name: 'Instagram', label: 'INSTAGRAM', color: '#e85d99', ph: 'https://instagram.com/handle', cta: 'PHOTOS & REELS', svg: '<path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zm0 2A2.5 2.5 0 0 0 5 7.5v9A2.5 2.5 0 0 0 7.5 19h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 16.5 5h-9zM12 7.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5zm4.8-3.4a1.1 1.1 0 1 1-1.1 1.1 1.1 1.1 0 0 1 1.1-1.1z"/>' },
+      { id: 'bluesky', name: 'Bluesky', label: 'BLUESKY', color: '#3da6ff', ph: 'https://bsky.app/profile/handle', cta: 'FOLLOW UPDATES', svg: '<path d="M5.4 4.2C8 6.2 10.7 10.2 12 12.6c1.3-2.4 4-6.4 6.6-8.4 1.8-1.4 4.4-2.4 4.4 1 0 .7-.4 5.7-.6 6.5-.8 2.9-3.7 3.6-6.2 3.2 4.5.8 5.6 3.3 3.1 5.8-4.7 4.6-6.8-1.2-7.3-2.6-.1-.3-.1-.5-.1-.3 0-.2 0 0-.1.3-.5 1.4-2.6 7.2-7.3 2.6-2.5-2.5-1.4-5 3.1-5.8-2.5.4-5.4-.3-6.2-3.2C1.2 10.9.8 5.9.8 5.2c0-3.4 2.6-2.4 4.6-1z"/>' },
+      { id: 'threads', name: 'Threads', label: 'THREADS', color: '#d4d8e2', ph: 'https://threads.net/@handle', cta: 'JOIN CONVERSATION', svg: '<path d="M12.2 3C7.2 3 4 6.6 4 12s3.2 9 8.2 9c3.8 0 6.5-1.8 7.5-4.8l-1.9-.7c-.7 2.2-2.6 3.5-5.6 3.5-3.8 0-6.2-2.7-6.2-7s2.4-7 6.2-7c3.4 0 5.6 2 5.9 5.3.1 1.5-.3 2.8-1.1 3.3-.6.4-1.4.2-1.7-.4-.2-.4-.2-1-.2-1.8V9.2h-2v1.1c-.6-.8-1.6-1.3-2.8-1.3-2.2 0-3.8 1.6-3.8 3.8s1.6 3.8 3.7 3.8c1.3 0 2.4-.5 3.1-1.5.5 1.1 1.5 1.7 2.7 1.7 2.1 0 3.5-1.7 3.5-4.6C20 6.2 16.9 3 12.2 3zm-.7 11.7c-1.1 0-1.9-.8-1.9-1.9s.8-1.9 1.9-1.9 1.9.8 1.9 1.9-.8 1.9-1.9 1.9z"/>' },
+      { id: 'kick', name: 'Kick', label: 'KICK', color: '#53fc18', ph: 'https://kick.com/handle', cta: 'LIVE STREAMS', svg: '<path d="M4 3h5.5v6h2.2V6h2.5V3H20v6h-2.8v2.5H15v1h2.2V15H20v6h-5.8v-3h-2.5v-3H9.5v6H4V3z"/>' },
+      { id: 'bilibili', name: 'Bilibili', label: 'BILIBILI', color: '#47b8e8', ph: 'https://space.bilibili.com/...', cta: 'STREAM ARCHIVES', svg: '<path d="M7.6 4.1 9.8 6.5h4.4l2.2-2.4 1.3 1.1-1.2 1.3H19a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h2.5L6.3 5.2l1.3-1.1zM5 8.5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H5zm3.5 3 1.5 1-1.5 1v-2zm7 0v2l-1.5-1 1.5-1z"/>' },
+      { id: 'niconico', name: 'Niconico', label: 'NICONICO', color: '#c7cdd8', ph: 'https://nicovideo.jp/user/...', cta: 'VIDEO ARCHIVES', svg: '<path d="M7.2 3.6 10.6 7h2.8l3.4-3.4 1.4 1.4L16.2 7H19a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 19 20h-1.4l1 1.8h-2.2l-1-1.8H8.6l-1 1.8H5.4l1-1.8H5a2.5 2.5 0 0 1-2.5-2.5v-8A2.5 2.5 0 0 1 5 7h2.8L5.8 5l1.4-1.4zM5 9.5v8h14v-8H5z"/>' },
+      { id: 'spotify', name: 'Spotify', label: 'SPOTIFY', color: '#4ad496', ph: 'https://open.spotify.com/artist/...', cta: 'LISTEN NOW', svg: '<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.6 14.4a.8.8 0 0 1-1.1.3c-3-1.8-6.7-2.2-11.1-1.2a.8.8 0 1 1-.4-1.5c4.8-1.1 9-.6 12.3 1.4a.8.8 0 0 1 .3 1zm1.2-2.7a1 1 0 0 1-1.4.3c-3.4-2.1-8.5-2.7-12.5-1.5a1 1 0 1 1-.6-1.9c4.6-1.4 10.2-.7 14.1 1.7a1 1 0 0 1 .4 1.4zm.1-2.8C13.8 8.5 7.1 8.3 3.2 9.5a1.2 1.2 0 1 1-.7-2.3c4.5-1.4 11.9-1.1 16.6 1.7a1.2 1.2 0 0 1-1.2 2z"/>' },
+      { id: 'applemusic', name: 'Apple Music', label: 'APPLE MUSIC', color: '#fa586a', ph: 'https://music.apple.com/...', cta: 'LISTEN NOW', svg: '<path d="M19 3.5v11.2a3.3 3.3 0 1 1-2-3V7.3l-8 1.6v8.3a3.3 3.3 0 1 1-2-3V6.1L19 3.5z"/>' },
+      { id: 'soundcloud', name: 'SoundCloud', label: 'SOUNDCLOUD', color: '#ff7733', ph: 'https://soundcloud.com/handle', cta: 'AUDIO TRACKS', svg: '<path d="M11 8.2a5.2 5.2 0 0 1 9.8 1.9 3.6 3.6 0 0 1-.4 7.2H11V8.2zm-2 1.6h1.2v7.5H9V9.8zm-2.4 1.3h1.2v6.2H6.6v-6.2zM4.2 12.5h1.2v4.8H4.2v-4.8zM2 14h1.1v3.3H2V14z"/>' },
+      { id: 'booth', name: 'Booth / Merch Store', label: 'OFFICIAL STORE', color: '#e86f7a', ph: 'https://yourshop.booth.pm', cta: 'OFFICIAL GOODS', svg: '<path d="M7 7V6a5 5 0 0 1 10 0v1h3l-1 13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7h3zm2 0h6V6a3 3 0 0 0-6 0v1z"/>' },
+      { id: 'throne', name: 'Throne Wishlist', label: 'THRONE', color: '#b47bff', ph: 'https://throne.com/handle', cta: 'WISHLIST GIFTS', svg: '<path d="M4 17 2.5 7.5 7.5 11 12 5l4.5 6 5-3.5L20 17H4zm1 2h14v2H5v-2z"/>' },
+      { id: 'patreon', name: 'Patreon', label: 'PATREON', color: '#ff6b52', ph: 'https://patreon.com/handle', cta: 'SUPPORT CREATOR', svg: '<path d="M4 4h3.4v16H4V4zm10.5 0a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/>' },
+      { id: 'kofi', name: 'Ko-fi', label: 'KO-FI', color: '#4cc3ff', ph: 'https://ko-fi.com/handle', cta: 'TIP & SUPPORT', svg: '<path d="M4 6h12a4 4 0 0 1 0 8h-1v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6zm12 6a2 2 0 0 0 0-4h-1v4h1zm-6.5 2.4 2.5-2.3a1.8 1.8 0 0 0-2.5-2.5 1.8 1.8 0 0 0-2.5 2.5l2.5 2.3z"/>' },
+      { id: 'fanbox', name: 'Pixiv Fanbox', label: 'FANBOX', color: '#f0c05a', ph: 'https://handle.fanbox.cc', cta: 'FAN CLUB', svg: '<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9zm8 2.3 5.2-2.9L12 5.2 6.8 6.9 12 9.8zm-6 1.5v4.3l5 2.8v-4.4l-5-2.7zm7 7.1 5-2.8v-4.3l-5 2.7v4.4z"/>' },
+      { id: 'pixiv', name: 'Pixiv', label: 'PIXIV', color: '#38a5ff', ph: 'https://pixiv.net/users/...', cta: 'ART GALLERY', svg: '<path d="M6.5 4.5h6.1c3.8 0 6.4 2.3 6.4 5.7s-2.6 5.8-6.4 5.8H9.5V20h-3V4.5zm3 2.7v6.1h3c2.1 0 3.4-1.2 3.4-3.1s-1.3-3-3.4-3h-3z"/>' },
+      { id: 'marshmallow', name: 'Marshmallow Q&A', label: 'MARSHMALLOW', color: '#f49bb8', ph: 'https://marshmallow-qa.com/handle', cta: 'ASK QUESTIONS', svg: '<path d="M5 7.5C5 5.6 8.1 4 12 4s7 1.6 7 3.5v9c0 1.9-3.1 3.5-7 3.5s-7-1.6-7-3.5v-9zm7-1.5c-2.8 0-5 .9-5 1.5S9.2 9 12 9s5-.9 5-1.5S14.8 6 12 6z"/>' },
+      { id: 'vgen', name: 'VGen', label: 'VGEN', color: '#5ce0a8', ph: 'https://vgen.co/handle', cta: 'COMMISSIONS', svg: '<path d="M3.5 5h4.2l4.3 10.6L16.3 5h4.2L13.8 20h-3.6L3.5 5z"/>' },
+      { id: 'reddit', name: 'Reddit', label: 'REDDIT', color: '#ff6338', ph: 'https://reddit.com/r/community', cta: 'COMMUNITY', svg: '<path d="M19.8 11.7a1.8 1.8 0 0 0-3-1.3 8.8 8.8 0 0 0-4.4-1.3l.8-3.6 2.6.6a1.4 1.4 0 1 0 .2-1.1l-3.2-.7a.6.6 0 0 0-.7.4l-.9 4.3a8.8 8.8 0 0 0-4.4 1.3 1.8 1.8 0 1 0-2 2.9 3.6 3.6 0 0 0 0 .8c0 3 3.2 5.4 7.2 5.4s7.2-2.4 7.2-5.4a3.6 3.6 0 0 0 0-.8 1.8 1.8 0 0 0 .6-1.5zM9 13.5a1.2 1.2 0 1 1 1.2 1.2A1.2 1.2 0 0 1 9 13.5zm6 3.2a4.6 4.6 0 0 1-6 0 .5.5 0 0 1 .7-.7 3.6 3.6 0 0 0 4.6 0 .5.5 0 0 1 .7.7zm-.2-2a1.2 1.2 0 1 1 1.2-1.2 1.2 1.2 0 0 1-1.2 1.2z"/>' },
+      { id: 'email', name: 'Business Email', label: 'BUSINESS EMAIL', color: '#e6be78', ph: 'mailto:business@domain.com', cta: 'DIRECT CONTACT', svg: '<path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.4l8 5.2 8-5.2V7H4zm16 10V9.7l-7.4 4.8a1.1 1.1 0 0 1-1.2 0L4 9.7V17h16z"/>' },
+      { id: 'website', name: 'Custom Link / Website', label: 'WEBSITE', color: '#8276d4', ph: 'https://example.com', cta: 'OPEN LINK', svg: '<path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14V4zM5 5h6v2H7v10h10v-4h2v6H5V5z"/>' }
+    ];
+    const QUICK_SOCIAL_IDS = ['youtube', 'twitch', 'x', 'discord', 'tiktok', 'instagram', 'booth', 'throne', 'vgen', 'email'];
+
+    const SCHED_CATS = ['GAMING', 'ZATSUDAN', 'KARAOKE', 'MUSIC', 'COLLAB', 'DEBUT', 'ANNIVERSARY', 'BIRTHDAY', 'ART', 'WATCHALONG', 'EVENT', 'MEMBERS'];
+    const SCHED_DURS = ['~1 HR', '~1.5 HRS', '~2 HRS', '~2.5 HRS', '~3 HRS', '~4 HRS', '~6 HRS', 'TBD'];
+    const SCHED_BADGES = ['SPECIAL', 'UNARCHIVED', 'COLLAB', 'PREMIERE', 'DEBUT', 'BIRTHDAY', 'CHARITY', 'MEMBERS ONLY'];
+    const NEWS_CATS = ['NEWS', 'EVENT', 'MUSIC', 'AUDITION', 'MERCH', 'STREAM', 'COLLAB', 'DEBUT'];
+    const SPEC_LABELS = ['DEBUT', 'LANGUAGES', 'BIRTHDAY', 'HEIGHT', 'FAN NAME', 'OSHI MARK', 'TIMEZONE', 'GENRE', 'UNIT', 'ILLUSTRATOR', 'LIVE2D'];
+    const TRAIT_LABELS = ['LIKES', 'DISLIKES', 'HOBBIES', 'GOALS', 'FAVORITE GAMES', 'FAN GUIDELINES', 'FUN FACT'];
+    const TAG_CATS = ['LIVE', 'FAN ART', 'CLIPS', 'MEMES', 'GENERAL', 'MUSIC', 'SCHEDULE', 'UNIT'];
+    const CREDIT_ROLES = ['ILLUSTRATOR', 'LIVE2D RIGGER', 'ARTWORK', 'LOGO DESIGN', 'BGM / MUSIC', 'OVERLAY / UI', '3D MODEL', 'WEB DESIGN', 'MANAGEMENT'];
+    const PILLAR_PRESETS = ['MANAGEMENT', 'MUSIC', 'EVENTS', 'PRODUCTION', 'MERCHANDISE', 'COMMUNITY'];
+    const PILLAR_SWATCHES = ['#6ca8ff', '#e874bc', '#f0b85c', '#5ed6b8', '#a98bff', '#ff7b6b'];
+
+    /* Visual Section Preview Guides (hover any sidebar tab or card "? Preview" badge!) */
+    const VISUAL_GUIDES = {
+      site: {
+        kicker: 'Site & Launch Settings',
+        title: 'Mode, Debut Timer & Theme',
+        desc: 'Controls your site title, Pre-Debut silhouette countdown vs Live launch, global timezone, and color palette.',
+        wire: '<rect x="10" y="10" width="240" height="16" rx="4" fill="#1a1d32"/><rect x="16" y="14" width="54" height="8" rx="3" fill="#e2be78"/><rect x="150" y="14" width="90" height="8" rx="3" fill="#2d3252"/><rect x="18" y="38" width="110" height="58" rx="8" fill="#1b1f38" stroke="#8276d4" stroke-width="1.5"/><rect x="28" y="48" width="76" height="10" rx="3" fill="#f2cf84"/><rect x="28" y="64" width="90" height="18" rx="4" fill="#2f355c"/><circle cx="190" cy="68" r="28" fill="#181b2e" stroke="#454c78" stroke-dasharray="3 3"/>'
+      },
+      talents: {
+        kicker: 'Live2D Stage & Profile',
+        title: 'Talents, Models & Expressions',
+        desc: 'Assigns Live2D models, character names, bio, copyable hashtags, and the interactive FORM expression buttons.',
+        wire: '<rect x="10" y="10" width="240" height="14" rx="4" fill="#16192b"/><rect x="14" y="34" width="94" height="68" rx="8" fill="#1b1f38" stroke="#f2cf84" stroke-width="1.5"/><rect x="22" y="44" width="60" height="10" rx="3" fill="#fff"/><rect x="22" y="60" width="78" height="6" rx="2" fill="#8276d4"/><rect x="22" y="72" width="68" height="6" rx="2" fill="#525882"/><ellipse cx="160" cy="70" rx="28" ry="34" fill="#282d4d" stroke="#8276d4" stroke-width="1.5"/><circle cx="222" cy="44" r="9" fill="#f2cf84"/><circle cx="228" cy="68" r="9" fill="#3a4068"/><circle cx="222" cy="92" r="9" fill="#3a4068"/>'
+      },
+      expressions: {
+        kicker: 'FORM Tab — Live2D Toggles',
+        title: 'Interactive Expression Buttons',
+        desc: 'Clicking these on your live site toggles Live2D facial expressions/outfits and smoothly auto-zooms the camera.',
+        wire: '<ellipse cx="74" cy="62" rx="34" ry="40" fill="#23284a" stroke="#f2cf84" stroke-width="1.5"/><rect x="128" y="24" width="114" height="72" rx="8" fill="#16192c" stroke="#8276d4" stroke-width="1.4"/><rect x="138" y="36" width="44" height="14" rx="5" fill="#f2cf84"/><rect x="188" y="36" width="44" height="14" rx="5" fill="#2d3358"/><rect x="138" y="56" width="44" height="14" rx="5" fill="#2d3358"/><rect x="188" y="56" width="44" height="14" rx="5" fill="#8276d4"/><rect x="138" y="76" width="94" height="10" rx="4" fill="#252947"/>'
+      },
+      media: {
+        kicker: 'MEDIA Tab — Video & Voice',
+        title: 'Featured Video & Lip-Sync Voice',
+        desc: 'Shows the clickable video theater card and interactive voice buttons that trigger real-time Live2D lip-sync.',
+        wire: '<rect x="16" y="18" width="128" height="54" rx="8" fill="#1b1f38" stroke="#f2cf84" stroke-width="1.5"/><polygon points="74,36 74,54 90,45" fill="#f2cf84"/><rect x="16" y="80" width="40" height="16" rx="5" fill="#8276d4"/><rect x="60" y="80" width="40" height="16" rx="5" fill="#323862"/><rect x="104" y="80" width="40" height="16" rx="5" fill="#323862"/><ellipse cx="198" cy="60" rx="30" ry="38" fill="#222745"/>'
+      },
+      schedule: {
+        kicker: 'Weekly Calendar & VIP Popups',
+        title: 'Auto-Timezone Broadcast Schedule',
+        desc: 'Converts your stream times automatically to each visitor\'s local clock. Special streams unlock the starlight popup.',
+        wire: '<rect x="12" y="14" width="236" height="86" rx="9" fill="#14172a" stroke="#8276d4" stroke-width="1.4"/><rect x="20" y="24" width="28" height="66" rx="5" fill="#1f2440"/><rect x="52" y="24" width="28" height="66" rx="5" fill="#1f2440"/><rect x="84" y="24" width="28" height="66" rx="5" fill="#2d2642" stroke="#f2cf84" stroke-width="1.5"/><rect x="116" y="24" width="28" height="66" rx="5" fill="#1f2440"/><rect x="148" y="24" width="28" height="66" rx="5" fill="#1f2440"/><rect x="180" y="24" width="28" height="66" rx="5" fill="#1f2440"/><rect x="212" y="24" width="28" height="66" rx="5" fill="#1f2440"/>'
+      },
+      links: {
+        kicker: 'LINKS Tab & Agency Channels',
+        title: 'Official Social Media Grid',
+        desc: 'Pick any platform from the dropdown — icons, brand colors, and descriptions render automatically as glowing channel tiles.',
+        wire: '<rect x="18" y="20" width="106" height="32" rx="8" fill="#281924" stroke="#e64758" stroke-width="1.5"/><circle cx="34" cy="36" r="8" fill="#e64758"/><rect x="48" y="30" width="54" height="6" rx="2" fill="#fff"/><rect x="48" y="40" width="40" height="4" rx="2" fill="#9aa"/><rect x="136" y="20" width="106" height="32" rx="8" fill="#201b38" stroke="#9168ff" stroke-width="1.5"/><circle cx="152" cy="36" r="8" fill="#9168ff"/><rect x="166" y="30" width="54" height="6" rx="2" fill="#fff"/><rect x="18" y="60" width="106" height="32" rx="8" fill="#19203a" stroke="#6c7dff" stroke-width="1.5"/><circle cx="34" cy="76" r="8" fill="#6c7dff"/><rect x="48" y="70" width="54" height="6" rx="2" fill="#fff"/><rect x="136" y="60" width="106" height="32" rx="8" fill="#261c2a" stroke="#ff4d7d" stroke-width="1.5"/><circle cx="152" cy="76" r="8" fill="#ff4d7d"/><rect x="166" y="70" width="54" height="6" rx="2" fill="#fff"/>'
+      },
+      agency: {
+        kicker: 'AGENCY Tab — About & Pillars',
+        title: 'Overview, 3 Colored Pillars & Roster',
+        desc: 'Shows your Agency bio, key stats, 3 custom-colored Pillar cards (Management/Music/Events), 1-click Roster, and Inquiries.',
+        wire: '<rect x="14" y="14" width="136" height="34" rx="7" fill="#191d34" stroke="#535c91"/><rect x="14" y="54" width="42" height="28" rx="6" fill="#17243c" stroke="#6ca8ff" stroke-width="1.5"/><rect x="61" y="54" width="42" height="28" rx="6" fill="#321a2d" stroke="#e874bc" stroke-width="1.5"/><rect x="108" y="54" width="42" height="28" rx="6" fill="#342818" stroke="#f0b85c" stroke-width="1.5"/><rect x="158" y="14" width="88" height="44" rx="7" fill="#1b1f38" stroke="#8276d4"/><rect x="158" y="64" width="88" height="34" rx="7" fill="#181c30"/><circle cx="28" cy="95" r="7" fill="#8276d4"/><circle cx="48" cy="95" r="7" fill="#e874bc"/><circle cx="68" cy="95" r="7" fill="#6ca8ff"/>'
+      },
+      news: {
+        kicker: 'BROADCAST Tab — News Popup',
+        title: 'Announcements, Gallery & Reactions',
+        desc: 'Posts appear in the Broadcast feed and open a full article popup with multi-photo gallery, phone layout order, and emoji reactions.',
+        wire: '<rect x="14" y="14" width="232" height="86" rx="10" fill="#14172b" stroke="#f2cf84" stroke-width="1.5"/><rect x="24" y="26" width="106" height="12" rx="3" fill="#fff"/><rect x="24" y="44" width="96" height="6" rx="2" fill="#7c82a8"/><rect x="24" y="54" width="88" height="6" rx="2" fill="#7c82a8"/><rect x="24" y="74" width="22" height="12" rx="4" fill="#2a2f52"/><rect x="50" y="74" width="22" height="12" rx="4" fill="#3e3068"/><rect x="76" y="74" width="22" height="12" rx="4" fill="#2a2f52"/><rect x="142" y="24" width="94" height="58" rx="7" fill="#242a4a" stroke="#8276d4" stroke-width="1.3"/>'
+      },
+      duo: {
+        kicker: 'DUO Mode — 2-Partner Stage',
+        title: 'Partner Pairing & Shared Unit',
+        desc: 'Pairs two Live2D partners on the right 2-slot rail and configures their shared unit bio, schedule, media, and links.',
+        wire: '<rect x="14" y="18" width="94" height="74" rx="8" fill="#1b1f38" stroke="#8276d4" stroke-width="1.4"/><ellipse cx="152" cy="58" rx="28" ry="36" fill="#252a4c"/><rect x="204" y="24" width="34" height="28" rx="6" fill="#2b2448" stroke="#f2cf84" stroke-width="1.5"/><rect x="204" y="60" width="34" height="28" rx="6" fill="#1d213a" stroke="#5a628e"/>'
+      },
+      publish: {
+        kicker: 'Production Build',
+        title: 'Pack Models & Export dist/',
+        desc: 'Packs Live2D models into protected .pak bundles and compiles a fast static dist/ folder ready for Cloudflare, Netlify, or Vercel.',
+        wire: '<rect x="24" y="28" width="60" height="52" rx="8" fill="#1b1f38" stroke="#8276d4"/><path d="M92 54 H122" stroke="#f2cf84" stroke-width="2.5"/><rect x="128" y="24" width="104" height="60" rx="9" fill="#142822" stroke="#5cd49b" stroke-width="1.6"/><rect x="144" y="42" width="72" height="10" rx="3" fill="#5cd49b"/><rect x="144" y="58" width="52" height="8" rx="3" fill="#98e6c0"/>'
+      },
+      export: {
+        kicker: 'Client Handoff Builder',
+        title: 'Locked Solo / Duo / Agency Kit',
+        desc: 'Generates a standalone client folder locked to their tier with this same drop-down editor, visual guides, and pre-built dist/.',
+        wire: '<rect x="18" y="18" width="68" height="72" rx="8" fill="#1c203a" stroke="#6ca8ff"/><rect x="96" y="18" width="68" height="72" rx="8" fill="#2a1d35" stroke="#e874bc"/><rect x="174" y="18" width="68" height="72" rx="8" fill="#2f2619" stroke="#f0b85c" stroke-width="1.6"/>'
+      }
+    };
+
+    function findSocialPlatform(link) {
+      const id = String(link?.id || '').trim().toLowerCase();
+      if (id) {
+        const direct = SOCIAL_PLATFORMS.find((p) => p.id === id);
+        if (direct) return direct;
+      }
+      const hay = `${link?.label || ''} ${link?.url || ''}`.toLowerCase();
+      if (/youtube|youtu\.be/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'youtube');
+      if (/twitch/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'twitch');
+      if (/kick\.com|\bkick\b/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'kick');
+      if (/twitter|x\.com|\bofficial x\b|\bx\b/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'x');
+      if (/discord/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'discord');
+      if (/tiktok/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'tiktok');
+      if (/instagram/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'instagram');
+      if (/bsky|bluesky/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'bluesky');
+      if (/threads/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'threads');
+      if (/bilibili/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'bilibili');
+      if (/nico/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'niconico');
+      if (/spotify/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'spotify');
+      if (/apple\s*music|music\.apple/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'applemusic');
+      if (/soundcloud/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'soundcloud');
+      if (/throne/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'throne');
+      if (/patreon/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'patreon');
+      if (/ko-fi|kofi/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'kofi');
+      if (/fanbox/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'fanbox');
+      if (/pixiv/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'pixiv');
+      if (/marshmallow/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'marshmallow');
+      if (/vgen/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'vgen');
+      if (/reddit/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'reddit');
+      if (/booth|store|shop|merch/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'booth');
+      if (/mailto:|@|email/.test(hay)) return SOCIAL_PLATFORMS.find((p) => p.id === 'email');
+      return SOCIAL_PLATFORMS[SOCIAL_PLATFORMS.length - 1];
+    }
+
+    /* Reusable dropdown + automatic Custom fallback so clients pick effortlessly without losing flexibility */
+    function renderPresetField(attrName, fieldKey, value, presets, opts = {}) {
+      const cur = String(value || '').trim();
+      const upper = cur.toUpperCase();
+      const allowEmpty = opts.allowEmpty === true;
+      const disabledAttr = opts.disabled ? 'disabled' : '';
+      const matched = presets.find((p) => p.toUpperCase() === upper);
+      const isCustom = Boolean(cur) && !matched;
+      const selectVal = isCustom ? '__CUSTOM__' : (matched || (allowEmpty ? '' : (cur ? '__CUSTOM__' : presets[0])));
+      return `
+        <div class="preset-combo" data-pcombo="${attrName}:${fieldKey}">
+          <select data-psel="${attrName}" data-pkey="${fieldKey}" ${disabledAttr}>
+            ${allowEmpty ? `<option value="" ${selectVal === '' ? 'selected' : ''}>(None)</option>` : ''}
+            ${presets.map((p) => `<option value="${esc(p)}" ${selectVal === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+            <option value="__CUSTOM__" ${selectVal === '__CUSTOM__' ? 'selected' : ''}>Custom...</option>
+          </select>
+          <input type="text" data-pcustom="${attrName}" data-pkey="${fieldKey}" value="${esc(cur)}" placeholder="${esc(opts.placeholder || 'Custom value')}" ${disabledAttr} ${isCustom ? '' : 'hidden'} />
+        </div>`;
+    }
+
+    function bindPresetCombos(root, onValue) {
+      if (!root) return;
+      root.querySelectorAll('[data-psel]').forEach((sel) => {
+        const key = sel.dataset.pkey;
+        const wrap = sel.closest('[data-pcombo]');
+        const customInp = wrap?.querySelector('[data-pcustom]');
+        sel.addEventListener('change', () => {
+          if (sel.value === '__CUSTOM__') {
+            if (customInp) {
+              customInp.hidden = false;
+              customInp.focus();
+            }
+            onValue(sel, key, customInp ? customInp.value : '');
+          } else {
+            if (customInp) {
+              customInp.hidden = true;
+              customInp.value = sel.value;
+            }
+            onValue(sel, key, sel.value);
+          }
+        });
+        if (customInp) {
+          customInp.addEventListener('input', () => {
+            onValue(customInp, key, customInp.value);
+          });
+        }
+      });
+    }
+
+    function cardHead(title, guideKey) {
+      return `<div class="card-title-row"><h2>${title}</h2><span class="guide-chip" data-guide="${guideKey}" tabindex="0">? Preview</span></div>`;
+    }
     const TIMEZONES = [
       'UTC', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Taipei', 'Asia/Singapore',
       'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
@@ -242,6 +522,7 @@
       tab: 'site',
       talentIdx: 0,
       liveScheduleTarget: 'talent', // 'talent' | 'duo'
+      guidesEnabled: localStorage.getItem('v2_studio_guides') !== '0',
       exportForm: {
         clientName: 'client-site',
         lockMode: 'agency',
@@ -405,25 +686,25 @@
       const mode = activeMode();
       if (state.workspace === 'live') {
         const tabs = [
-          { id: 'live-schedule', label: 'Weekly Schedule' },
-          { id: 'live-media', label: 'Video & Voice' }
+          { id: 'live-schedule', label: 'Weekly Schedule', guide: 'schedule' },
+          { id: 'live-media', label: 'Media & Links', guide: 'media' }
         ];
         if (!state.edition.isClient || mode === 'agency') {
-          tabs.push({ id: 'live-news', label: 'News & Auditions' });
+          tabs.push({ id: 'live-news', label: 'News & Auditions', guide: 'news' });
         }
-        tabs.push({ id: 'publish', label: 'Rebuild & Publish' });
-        if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client' });
+        tabs.push({ id: 'publish', label: 'Rebuild & Publish', guide: 'publish' });
+        if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client', guide: 'export' });
         return tabs;
       }
 
       const tabs = [
-        { id: 'site', label: '1. Site & Launch' },
-        { id: 'talents', label: mode === 'solo' ? '2. Talent & Model' : mode === 'duo' ? '2. Partners & Models' : '2. Talents & Models' }
+        { id: 'site', label: '1. Site & Launch', guide: 'site' },
+        { id: 'talents', label: mode === 'solo' ? '2. Talent & Model' : mode === 'duo' ? '2. Partners & Models' : '2. Talents & Models', guide: 'talents' }
       ];
-      if (!state.edition.isClient || mode === 'duo') tabs.push({ id: 'duo', label: '3. Duo Unit' });
-      if (!state.edition.isClient || mode === 'agency') tabs.push({ id: 'agency', label: '3. Agency Brand' });
-      tabs.push({ id: 'publish', label: 'Build & Publish' });
-      if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client' });
+      if (!state.edition.isClient || mode === 'duo') tabs.push({ id: 'duo', label: '3. Duo Unit', guide: 'duo' });
+      if (!state.edition.isClient || mode === 'agency') tabs.push({ id: 'agency', label: '3. Agency Brand', guide: 'agency' });
+      tabs.push({ id: 'publish', label: 'Build & Publish', guide: 'publish' });
+      if (!state.edition.isClient) tabs.push({ id: 'export', label: 'Export Client', guide: 'export' });
       return tabs;
     }
 
@@ -437,17 +718,22 @@
       $('#edition-pill').textContent = state.edition.isClient ? `${mode.toUpperCase()} CLIENT` : `MASTER (${mode.toUpperCase()})`;
       const packBtn = $('#btn-pack');
       if (packBtn) packBtn.hidden = !can('allowModelSwap');
+      const gBtn = $('#btn-guides');
+      if (gBtn) {
+        gBtn.textContent = state.guidesEnabled ? 'Guides: On' : 'Guides: Off';
+        gBtn.classList.toggle('is-off', !state.guidesEnabled);
+      }
 
       const sectionTitle = state.workspace === 'live' ? 'Day-to-Day Updates' : 'Initial Brand Setup';
       $('#nav').innerHTML =
         `<div class="nav-section-lbl">${esc(sectionTitle)}</div>` +
         tabs
-          .map((t) => `<button type="button" class="nav-item ${state.tab === t.id ? 'active' : ''}" data-tab="${t.id}">${esc(t.label)}</button>`)
+          .map((t) => `<button type="button" class="nav-item ${state.tab === t.id ? 'active' : ''}" data-tab="${t.id}" data-guide="${t.guide || ''}">${esc(t.label)}</button>`)
           .join('') +
-        `<div class="nav-note"><strong>${state.edition.isClient ? `${esc(mode.toUpperCase())} Edition` : 'Master Studio'}</strong><br/>Both workspaces edit the exact same <code>site-data.json</code>. Press <code>Ctrl+S</code> anytime to save.</div>`;
+        `<div class="nav-note"><strong>${state.edition.isClient ? `${esc(mode.toUpperCase())} Edition` : 'Master Studio'}</strong><br/>Hover any tab or <b>? Preview</b> badge to see where it appears on your site. Press <code>Ctrl+S</code> anytime to save.</div>`;
 
       $('#nav').querySelectorAll('[data-tab]').forEach((b) => {
-        b.onclick = () => { state.tab = b.dataset.tab; render(); };
+        b.onclick = () => { hideGuidePopover(); state.tab = b.dataset.tab; render(); };
       });
     }
 
@@ -491,9 +777,9 @@
             <div class="field"><label>Stream Title</label><input type="text" data-sf="show" value="${esc(r.show || '')}" /></div>
           </div>
           <div class="row-inline" style="margin-top:8px;">
-            <div class="field"><label>Badge (optional)</label><input type="text" data-sf="badge" placeholder="SPECIAL / UNARCHIVED" value="${esc(r.badge || '')}" /></div>
-            <div class="field"><label>Category</label><input type="text" data-sf="category" placeholder="MUSIC / GAMING" value="${esc(r.category || '')}" /></div>
-            <div class="field"><label>Length</label><input type="text" data-sf="duration" placeholder="~2 HRS" value="${esc(r.duration || '')}" /></div>
+            <div class="field"><label>Badge (optional)</label>${renderPresetField('sched', 'badge', r.badge || '', SCHED_BADGES, { allowEmpty: true, placeholder: 'Custom badge' })}</div>
+            <div class="field"><label>Category</label>${renderPresetField('sched', 'category', r.category || '', SCHED_CATS, { allowEmpty: true, placeholder: 'Custom category' })}</div>
+            <div class="field"><label>Length</label>${renderPresetField('sched', 'duration', r.duration || '', SCHED_DURS, { allowEmpty: true, placeholder: '~2 HRS' })}</div>
             <div class="field"><label>Watch URL (optional)</label><input type="url" data-sf="url" placeholder="https://youtube.com/..." value="${esc(r.url || '')}" /></div>
           </div>
           <div class="field" style="margin-top:8px;"><label>Description (optional)</label>
@@ -532,6 +818,10 @@
               else delete item[f];
             }
           });
+        });
+        bindPresetCombos(card, (_el, key, val) => {
+          if (val) item[key] = val;
+          else delete item[key];
         });
         card.querySelector('[data-sdel]').onclick = () => { list.splice(idx, 1); rerender(); };
       });
@@ -598,7 +888,7 @@
       return `
         ${(list || []).map((sp, i) => `
           <div class="row-card row-inline" data-sprow="${i}">
-            <div class="field"><label>Label</label><input type="text" data-spf="label" placeholder="LANGUAGES" value="${esc(sp.label || '')}" /></div>
+            <div class="field"><label>Label</label>${renderPresetField('spec', 'label', sp.label || '', SPEC_LABELS, { placeholder: 'e.g. HEIGHT' })}</div>
             <div class="field"><label>Value</label><input type="text" data-spf="value" placeholder="ENGLISH, JAPANESE" value="${esc(sp.value || '')}" /></div>
             <div class="field"><label>Reveal Phase</label>
               <select data-spf="revealPhase">
@@ -624,21 +914,60 @@
             list[i][k] = inp.type === 'checkbox' ? inp.checked : inp.value;
           });
         });
+        bindPresetCombos(row, (_el, key, val) => { list[i][key] = val; });
         row.querySelector('[data-spdel]').onclick = () => { list.splice(i, 1); rerender(); };
       });
       const addBtn = container.querySelector('[data-spadd]');
-      if (addBtn) addBtn.onclick = () => { list.push({ label: 'NEW SPEC', value: '', revealPhase: 'predebut', featured: false }); rerender(); };
+      if (addBtn) addBtn.onclick = () => { list.push({ label: 'LANGUAGES', value: '', revealPhase: 'predebut', featured: false }); rerender(); };
     }
 
     function renderLinksEditor(list, prefix) {
+      const quickChips = QUICK_SOCIAL_IDS.map((pid) => {
+        const p = SOCIAL_PLATFORMS.find((x) => x.id === pid);
+        if (!p) return '';
+        return `<button type="button" class="quick-chip" data-lqadd="${p.id}" style="--soc-c:${p.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.svg}</svg>+ ${esc(p.name.split(' ')[0])}</button>`;
+      }).join('');
+
       return `
-        ${(list || []).map((l, i) => `
-          <div class="row-card row-inline" data-lrow="${i}">
-            <div class="field"><label>Platform Label</label><input type="text" data-lf="label" value="${esc(l.label || '')}" /></div>
-            <div class="field"><label>URL</label><input type="url" data-lf="url" value="${esc(l.url || '')}" /></div>
-            <button type="button" class="danger sm" data-ldel="${i}">Remove</button>
-          </div>`).join('')}
-        <button type="button" class="sm" data-ladd="${prefix}">+ Add Link</button>
+        ${(list || []).map((l, i) => {
+          const plat = findSocialPlatform(l);
+          return `
+          <div class="row-card" data-lrow="${i}">
+            <div class="social-row">
+              <div class="social-ico-badge" data-lbadge style="--soc-c:${plat.color}" title="${esc(plat.name)}">
+                <svg viewBox="0 0 24 24" aria-hidden="true">${plat.svg}</svg>
+              </div>
+              <div class="field">
+                <label>Platform (Auto Icon)</label>
+                <select data-lf="id">
+                  ${SOCIAL_PLATFORMS.map((p) => `<option value="${p.id}" ${plat.id === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Link URL</label>
+                <input type="url" data-lf="url" placeholder="${esc(plat.ph)}" value="${esc(l.url || '')}" />
+              </div>
+              <div class="field">
+                <label>Short Description (optional)</label>
+                <input type="text" data-lf="description" placeholder="${esc(plat.cta)}" value="${esc(l.description || '')}" />
+              </div>
+              <div class="field">
+                <label>Display Name</label>
+                <input type="text" data-lf="label" placeholder="${esc(plat.label)}" value="${esc(l.label || plat.label)}" />
+              </div>
+              <div class="row-head-actions">
+                <button type="button" class="sm" data-lup="${i}" ${i <= 0 ? 'disabled' : ''} title="Move up">&uarr;</button>
+                <button type="button" class="sm" data-ldn="${i}" ${i >= (list || []).length - 1 ? 'disabled' : ''} title="Move down">&darr;</button>
+                <button type="button" class="danger sm" data-ldel="${i}">Remove</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+        <div class="quick-add-bar">
+          <span class="quick-add-lbl">Quick Add:</span>
+          ${quickChips}
+          <button type="button" class="sm" data-ladd="${prefix}" style="margin-left:auto;">+ Other Link</button>
+        </div>
       `;
     }
 
@@ -646,11 +975,55 @@
       if (!container) return;
       container.querySelectorAll('[data-lrow]').forEach((row) => {
         const i = Number(row.dataset.lrow);
-        row.querySelectorAll('[data-lf]').forEach((inp) => inp.addEventListener('input', () => { list[i][inp.dataset.lf] = inp.value; }));
+        const labelInp = row.querySelector('[data-lf="label"]');
+        const urlInp = row.querySelector('[data-lf="url"]');
+        const descInp = row.querySelector('[data-lf="description"]');
+        const badge = row.querySelector('[data-lbadge]');
+
+        row.querySelectorAll('[data-lf]').forEach((inp) => {
+          const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+          inp.addEventListener(ev, () => {
+            const k = inp.dataset.lf;
+            if (k === 'id') {
+              const prevPlat = findSocialPlatform(list[i]);
+              const nextPlat = SOCIAL_PLATFORMS.find((p) => p.id === inp.value) || SOCIAL_PLATFORMS[0];
+              list[i].id = nextPlat.id;
+              const curLbl = String(list[i].label || '').trim().toUpperCase();
+              if (!curLbl || curLbl === prevPlat.label || curLbl === `OFFICIAL ${prevPlat.label}`) {
+                list[i].label = nextPlat.label;
+                if (labelInp) labelInp.value = nextPlat.label;
+              }
+              if (urlInp) urlInp.placeholder = nextPlat.ph;
+              if (descInp) descInp.placeholder = nextPlat.cta;
+              if (badge) {
+                badge.style.setProperty('--soc-c', nextPlat.color);
+                badge.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${nextPlat.svg}</svg>`;
+              }
+            } else if (k === 'description') {
+              if (inp.value.trim()) list[i].description = inp.value;
+              else delete list[i].description;
+            } else {
+              list[i][k] = inp.value;
+            }
+          });
+        });
+        row.querySelector('[data-lup]')?.addEventListener('click', () => {
+          if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; rerender(); }
+        });
+        row.querySelector('[data-ldn]')?.addEventListener('click', () => {
+          if (i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; rerender(); }
+        });
         row.querySelector('[data-ldel]').onclick = () => { list.splice(i, 1); rerender(); };
       });
+      container.querySelectorAll('[data-lqadd]').forEach((btn) => {
+        btn.onclick = () => {
+          const p = SOCIAL_PLATFORMS.find((x) => x.id === btn.dataset.lqadd) || SOCIAL_PLATFORMS[0];
+          list.push({ id: p.id, label: p.label, url: '', description: '' });
+          rerender();
+        };
+      });
       const addBtn = container.querySelector('[data-ladd]');
-      if (addBtn) addBtn.onclick = () => { list.push({ label: 'YOUTUBE', url: 'https://youtube.com' }); rerender(); };
+      if (addBtn) addBtn.onclick = () => { list.push({ id: 'website', label: 'WEBSITE', url: '', description: '' }); rerender(); };
     }
 
     function renderExpressionsEditor(t) {
@@ -714,7 +1087,7 @@
       return `
         ${renderWorkspaceBanner()}
         <div class="card">
-          <h2>Site Identity, Mode &amp; Debut Timer</h2>
+          ${cardHead('Site Identity, Mode &amp; Debut Timer', 'site')}
           <div class="grid">
             <div class="field">
               <label>Browser Tab Title</label>
@@ -914,22 +1287,22 @@
         </div>
 
         <div class="card">
-          <h2>Live2D Expressions (Names &amp; Categories)</h2>
+          ${cardHead('Live2D Expressions (Names &amp; Categories)', 'expressions')}
           <div id="t-exps">${renderExpressionsEditor(t)}</div>
         </div>
 
         <div class="card">
-          <h2>Identity Specs &amp; Tags</h2>
+          ${cardHead('Identity Specs &amp; Tags', 'talents')}
           <div id="t-specs">${renderSpecsEditor(t.specs, 'talent')}</div>
         </div>
 
         <div class="card">
-          <h2>Traits, Hashtags &amp; Credits</h2>
+          ${cardHead('Traits, Hashtags &amp; Credits', 'talents')}
           <h3>Traits &amp; Notes</h3>
           <div id="t-traits">
             ${(t.traits || []).map((tr, i) => `
               <div class="row-card row-inline" data-trrow="${i}">
-                <div class="field"><label>Label</label><input type="text" data-trf="label" value="${esc(tr.label || '')}" /></div>
+                <div class="field"><label>Label</label>${renderPresetField('trait', 'label', tr.label || '', TRAIT_LABELS, { placeholder: 'e.g. LIKES' })}</div>
                 <div class="field"><label>Details</label><input type="text" data-trf="value" value="${esc(tr.value || '')}" /></div>
                 <div class="field"><label>Reveal Phase</label>
                   <select data-trf="revealPhase">
@@ -946,7 +1319,7 @@
           <div id="t-tags">
             ${(t.hashtags || []).map((ht, i) => `
               <div class="row-card row-inline" data-htrow="${i}">
-                <div class="field"><label>Category</label><input type="text" data-htf="label" placeholder="LIVE / FANART" value="${esc(ht.label || '')}" /></div>
+                <div class="field"><label>Category</label>${renderPresetField('tag', 'label', ht.label || '', TAG_CATS, { placeholder: 'LIVE / FAN ART' })}</div>
                 <div class="field"><label>Hashtag</label><input type="text" data-htf="tag" placeholder="#MyLiveTag" value="${esc(ht.tag || '')}" /></div>
                 <button type="button" class="danger sm" data-htdel="${i}">Remove</button>
               </div>`).join('')}
@@ -957,7 +1330,7 @@
           <div id="t-credits">
             ${(t.credits || []).map((cr, i) => `
               <div class="row-card row-inline" data-crrow="${i}">
-                <div class="field"><label>Role</label><input type="text" data-crf="role" placeholder="BGM / OVERLAY" value="${esc(cr.role || '')}" /></div>
+                <div class="field"><label>Role</label>${renderPresetField('credit', 'role', cr.role || '', CREDIT_ROLES, { placeholder: 'BGM / OVERLAY' })}</div>
                 <div class="field"><label>Creator</label><input type="text" data-crf="creator" value="${esc(cr.creator || '')}" /></div>
                 <button type="button" class="danger sm" data-crdel="${i}">Remove</button>
               </div>`).join('')}
@@ -966,7 +1339,7 @@
         </div>
 
         <div class="card">
-          <h2>Video &amp; Voice Samples</h2>
+          ${cardHead('Video &amp; Voice Samples', 'media')}
           <div class="grid">
             <div class="field"><label>Pre-Debut Video Title</label><input type="text" data-tm="videoTitle" value="${esc(t.media?.videoTitle || '')}" /></div>
             <div class="field"><label>Live Video Title</label><input type="text" data-tm="liveVideoTitle" value="${esc(t.media?.liveVideoTitle || '')}" /></div>
@@ -978,12 +1351,12 @@
         </div>
 
         <div class="card">
-          <h2>Weekly Schedule &amp; Special Streams</h2>
+          ${cardHead('Weekly Schedule &amp; Special Streams', 'schedule')}
           <div id="t-sched">${renderScheduleRows(t.schedule, 'talent')}</div>
         </div>
 
         <div class="card">
-          <h2>Official Links</h2>
+          ${cardHead('Official Social Links', 'links')}
           <div id="t-links">${renderLinksEditor(t.links, 'talent')}</div>
         </div>
       `;
@@ -1059,6 +1432,7 @@
       $('#t-traits')?.querySelectorAll('[data-trrow]').forEach((row) => {
         const i = Number(row.dataset.trrow);
         row.querySelectorAll('[data-trf]').forEach((inp) => inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', () => { t.traits[i][inp.dataset.trf] = inp.value; }));
+        bindPresetCombos(row, (_el, key, val) => { t.traits[i][key] = val; });
         row.querySelector('[data-trdel]').onclick = () => { t.traits.splice(i, 1); render(); };
       });
       $('#t-add-trait')?.addEventListener('click', () => { t.traits.push({ label: 'LIKES', value: '', revealPhase: 'predebut' }); render(); });
@@ -1066,6 +1440,7 @@
       $('#t-tags')?.querySelectorAll('[data-htrow]').forEach((row) => {
         const i = Number(row.dataset.htrow);
         row.querySelectorAll('[data-htf]').forEach((inp) => inp.addEventListener('input', () => { t.hashtags[i][inp.dataset.htf] = inp.value; }));
+        bindPresetCombos(row, (_el, key, val) => { t.hashtags[i][key] = val; });
         row.querySelector('[data-htdel]').onclick = () => { t.hashtags.splice(i, 1); render(); };
       });
       $('#t-add-tag')?.addEventListener('click', () => { t.hashtags.push({ label: 'LIVE', tag: '#LiveTag' }); render(); });
@@ -1073,9 +1448,10 @@
       $('#t-credits')?.querySelectorAll('[data-crrow]').forEach((row) => {
         const i = Number(row.dataset.crrow);
         row.querySelectorAll('[data-crf]').forEach((inp) => inp.addEventListener('input', () => { t.credits[i][inp.dataset.crf] = inp.value; }));
+        bindPresetCombos(row, (_el, key, val) => { t.credits[i][key] = val; });
         row.querySelector('[data-crdel]').onclick = () => { t.credits.splice(i, 1); render(); };
       });
-      $('#t-add-credit')?.addEventListener('click', () => { t.credits.push({ role: 'MUSIC', creator: '' }); render(); });
+      $('#t-add-credit')?.addEventListener('click', () => { t.credits.push({ role: 'BGM / MUSIC', creator: '' }); render(); });
 
       document.querySelectorAll('[data-tm]').forEach((inp) => {
         inp.addEventListener('input', () => { t.media[inp.dataset.tm] = inp.value; });
@@ -1096,7 +1472,7 @@
       return `
         ${renderWorkspaceBanner()}
         <div class="card">
-          <h2>Duo Unit Profile &amp; 2-Slot Pairing</h2>
+          ${cardHead('Duo Unit Profile &amp; 2-Slot Pairing', 'duo')}
           <div class="grid">
             <div class="field"><label>Partner Slot 1</label><select id="d-p1" ${lockedPartners ? 'disabled' : ''}>${talOpts(p1)}</select></div>
             <div class="field"><label>Partner Slot 2</label><select id="d-p2" ${lockedPartners ? 'disabled' : ''}>${talOpts(p2)}</select></div>
@@ -1118,7 +1494,7 @@
           <div id="d-tags">
             ${(duo.hashtags || []).map((ht, i) => `
               <div class="row-card row-inline" data-dht="${i}">
-                <div class="field"><label>Category</label><input type="text" data-dhtf="label" value="${esc(ht.label || '')}" /></div>
+                <div class="field"><label>Category</label>${renderPresetField('dtag', 'label', ht.label || '', TAG_CATS, { placeholder: 'UNIT / LIVE' })}</div>
                 <div class="field"><label>Hashtag</label><input type="text" data-dhtf="tag" value="${esc(ht.tag || '')}" /></div>
                 <button type="button" class="danger sm" data-dhtdel="${i}">Remove</button>
               </div>`).join('')}
@@ -1144,7 +1520,7 @@
         </div>
 
         <div class="card">
-          <h2>Duo Official Links</h2>
+          ${cardHead('Duo Official Social Links', 'links')}
           <div id="d-links">${renderLinksEditor(duo.links, 'duo')}</div>
         </div>
       `;
@@ -1169,6 +1545,7 @@
       $('#d-tags')?.querySelectorAll('[data-dht]').forEach((row) => {
         const i = Number(row.dataset.dht);
         row.querySelectorAll('[data-dhtf]').forEach((inp) => inp.addEventListener('input', () => { duo.hashtags[i][inp.dataset.dhtf] = inp.value; }));
+        bindPresetCombos(row, (_el, key, val) => { duo.hashtags[i][key] = val; });
         row.querySelector('[data-dhtdel]').onclick = () => { duo.hashtags.splice(i, 1); render(); };
       });
       $('#d-add-tag')?.addEventListener('click', () => { duo.hashtags.push({ label: 'UNIT', tag: '#DuoTag' }); render(); });
@@ -1183,7 +1560,10 @@
       return `
         <div class="card">
           <div class="card-head">
-            <h2>Broadcast News &amp; Article Publisher</h2>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h2>Broadcast News &amp; Article Publisher</h2>
+              <span class="guide-chip" data-guide="news" tabindex="0">? Preview</span>
+            </div>
             ${allowNews ? '<button type="button" class="primary sm" id="a-add-news">+ New Article</button>' : ''}
           </div>
           ${allowNews ? '' : '<div class="lock-banner">News publishing is locked by your package agreement.</div>'}
@@ -1198,6 +1578,7 @@
                 ? n.images.map((g) => (typeof g === 'string' ? { url: g, caption: '' } : g))
                 : (n.imageUrl ? [{ url: n.imageUrl, caption: '' }] : []);
               const galPos = n.galleryPosition || 'right';
+              const mobGalPos = n.mobileGalleryPosition === 'bottom' ? 'bottom' : 'top';
               return `
               <div class="row-card" data-nrow="${i}">
                 <div class="row-head">
@@ -1213,13 +1594,19 @@
                 </div>
                 <div class="row-inline">
                   <div class="field"><label>Full Date</label><input type="date" data-nf="date" value="${esc(toIsoDateInput(n.date))}" ${allowNews ? '' : 'disabled'} /></div>
-                  <div class="field"><label>Category</label><input type="text" data-nf="category" placeholder="NEWS / EVENT / MUSIC" value="${esc(n.category || '')}" ${allowNews ? '' : 'disabled'} /></div>
+                  <div class="field"><label>Category</label>${renderPresetField('news', 'category', n.category || 'NEWS', NEWS_CATS, { disabled: !allowNews, placeholder: 'Custom category' })}</div>
                   <div class="field"><label>Headline</label><input type="text" data-nf="headline" value="${esc(n.headline || '')}" ${allowNews ? '' : 'disabled'} /></div>
-                  <div class="field"><label>Gallery Position</label>
+                  <div class="field"><label>Gallery Position (Desktop)</label>
                     <select data-nf="galleryPosition" ${allowNews ? '' : 'disabled'}>
                       <option value="right" ${galPos === 'right' ? 'selected' : ''}>Right Side</option>
                       <option value="left" ${galPos === 'left' ? 'selected' : ''}>Left Side</option>
                       <option value="top" ${galPos === 'top' ? 'selected' : ''}>Top Wide</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Phone Gallery Order</label>
+                    <select data-nf="mobileGalleryPosition" ${allowNews ? '' : 'disabled'}>
+                      <option value="top" ${mobGalPos === 'top' ? 'selected' : ''}>Gallery First (Top)</option>
+                      <option value="bottom" ${mobGalPos === 'bottom' ? 'selected' : ''}>Text First (Bottom)</option>
                     </select>
                   </div>
                 </div>
@@ -1287,6 +1674,7 @@
             else ag.news[i][k] = inp.value;
           });
         });
+        bindPresetCombos(row, (_el, key, val) => { ag.news[i][key] = val; });
         row.querySelectorAll('[data-ngal]').forEach((gr) => {
           const gi = Number(gr.dataset.ngal);
           gr.querySelectorAll('[data-ngf]').forEach((inp) => {
@@ -1327,6 +1715,7 @@
           category: 'NEWS',
           headline: 'New Announcement',
           galleryPosition: 'right',
+          mobileGalleryPosition: 'top',
           images: [],
           body: ['Write the full announcement details here.'],
           allowReactions: true
@@ -1340,7 +1729,7 @@
       return `
         ${renderWorkspaceBanner()}
         <div class="card">
-          <h2>Agency About &amp; Overview</h2>
+          ${cardHead('Agency About &amp; Overview', 'agency')}
           <div class="grid">
             <div class="field"><label>Agency Name</label><input type="text" data-af="name" value="${esc(ag.name || '')}" /></div>
             <div class="field"><label>Subtitle</label><input type="text" data-af="introSubtitle" value="${esc(ag.introSubtitle || '')}" /></div>
@@ -1364,19 +1753,21 @@
             <button type="button" class="sm" id="a-add-fact">+ Add Fact</button>
           </div>
 
-          <h3>Core Pillars</h3>
+          <h3>Core Pillars (Distinct Editable Colors)</h3>
           <div id="a-pillars">
             ${(ag.pillars || []).map((p, i) => {
-              const defCols = ['#6ca8ff', '#e874bc', '#f0b85c', '#5ed6b8', '#a98bff'];
-              const col = /^#[0-9a-fA-F]{6}$/.test(String(p.color || '').trim()) ? p.color.trim() : defCols[i % defCols.length];
+              const col = /^#[0-9a-fA-F]{6}$/.test(String(p.color || '').trim()) ? p.color.trim() : PILLAR_SWATCHES[i % PILLAR_SWATCHES.length];
               return `
               <div class="row-card row-inline" data-prow="${i}">
-                <div class="field"><label>Pillar Title</label><input type="text" data-pf="label" value="${esc(p.label || '')}" /></div>
+                <div class="field"><label>Pillar Title</label>${renderPresetField('pillar', 'label', p.label || '', PILLAR_PRESETS, { placeholder: 'Custom pillar' })}</div>
                 <div class="field"><label>Description</label><input type="text" data-pf="value" value="${esc(p.value || '')}" /></div>
-                <div class="field" style="max-width:150px;"><label>Accent Color</label>
+                <div class="field" style="max-width:170px;"><label>Accent Color</label>
                   <div class="input-with-btn">
                     <input type="color" data-pf-swatch value="${esc(col)}" style="width:38px;height:36px;padding:2px;cursor:pointer;" />
                     <input type="text" data-pf="color" value="${esc(col)}" placeholder="#6ca8ff" />
+                  </div>
+                  <div class="swatch-row">
+                    ${PILLAR_SWATCHES.map((sw) => `<button type="button" class="swatch-dot" data-psw="${sw}" style="background:${sw}" title="${sw}"></button>`).join('')}
                   </div>
                 </div>
                 <button type="button" class="danger sm" data-pdel="${i}">Remove</button>
@@ -1406,7 +1797,7 @@
         </div>
 
         <div class="card">
-          <h2>Official Agency Channels</h2>
+          ${cardHead('Official Agency Social Channels', 'links')}
           <div id="a-links">${renderLinksEditor(ag.officialLinks, 'agency')}</div>
         </div>
       `;
@@ -1445,6 +1836,15 @@
           ag.pillars[i].color = sw.value;
           if (hexInp) hexInp.value = sw.value;
         });
+        row.querySelectorAll('[data-psw]').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            const c = dot.dataset.psw;
+            ag.pillars[i].color = c;
+            if (sw) sw.value = c;
+            if (hexInp) hexInp.value = c;
+          });
+        });
+        bindPresetCombos(row, (_el, key, val) => { ag.pillars[i][key] = val; });
         row.querySelector('[data-pdel]').onclick = () => { ag.pillars.splice(i, 1); render(); };
       });
       $('#a-add-pillar')?.addEventListener('click', () => {
@@ -1488,7 +1888,7 @@
         </div>
 
         <div class="card">
-          <h2>${esc(heading)}</h2>
+          ${cardHead(esc(heading), 'schedule')}
           <div id="ls-rows">${renderScheduleRows(activeList, isDuoShared ? 'duo' : 'talent')}</div>
         </div>
 
@@ -1549,7 +1949,7 @@
 
         ${targetMedia ? `
         <div class="card">
-          <h2>${isDuoShared ? 'Duo Featured Video &amp; Voice Samples' : `${esc(visible[state.talentIdx]?.firstName || 'Talent')} — Video &amp; Voice`}</h2>
+          ${cardHead(isDuoShared ? 'Duo Featured Video &amp; Voice Samples' : `${esc(visible[state.talentIdx]?.firstName || 'Talent')} — Video &amp; Voice`, 'media')}
           <div class="grid">
             <div class="field"><label>Live Video Title</label><input type="text" data-lm="liveVideoTitle" value="${esc(targetMedia.liveVideoTitle || '')}" /></div>
             <div class="field"><label>Pre-Debut Teaser Title</label><input type="text" data-lm="videoTitle" value="${esc(targetMedia.videoTitle || '')}" /></div>
@@ -1558,16 +1958,24 @@
           </div>
           <h3>Voice Samples</h3>
           <div id="lm-cues">${renderVoiceCueRows(targetMedia.voiceCues, 'live')}</div>
+        </div>
+        <div class="card">
+          ${cardHead(isDuoShared ? 'Duo Social Media Links' : `${esc(visible[state.talentIdx]?.firstName || 'Talent')} — Social Media Links`, 'links')}
+          <div id="lm-links">${renderLinksEditor(isDuoShared ? state.siteData.duo.links : (visible[state.talentIdx]?.links || []), 'live-links')}</div>
         </div>` : ''}
 
         ${mode === 'agency' ? `
         <div class="card">
-          <h2>Agency Broadcast Featured Trailer</h2>
+          ${cardHead('Agency Broadcast Featured Trailer', 'media')}
           <div class="grid">
             <div class="field"><label>Trailer Title</label><input type="text" id="lm-avtitle" value="${esc(ag.media?.videoTitle || '')}" /></div>
             <div class="field"><label>Trailer URL</label><input type="url" id="lm-avurl" value="${esc(ag.media?.videoUrl || '')}" /></div>
             <div class="field"><label>YouTube Video ID (optional)</label><input type="text" id="lm-avyt" value="${esc(ag.media?.youtubeId || '')}" /></div>
           </div>
+        </div>
+        <div class="card">
+          ${cardHead('Official Agency Social Channels', 'links')}
+          <div id="lm-ag-links">${renderLinksEditor(ag.officialLinks || [], 'live-ag-links')}</div>
         </div>` : ''}
       `;
     }
@@ -1588,6 +1996,12 @@
           inp.addEventListener('input', () => { targetMedia[inp.dataset.lm] = inp.value; });
         });
         bindVoiceCueRows($('#lm-cues'), targetMedia.voiceCues, render);
+        const linkList = isDuoShared ? state.siteData.duo.links : visible[state.talentIdx]?.links;
+        if (linkList) bindLinksEditor($('#lm-links'), linkList, render);
+      }
+      if (mode === 'agency') {
+        if (!Array.isArray(ag.officialLinks)) ag.officialLinks = [];
+        bindLinksEditor($('#lm-ag-links'), ag.officialLinks, render);
       }
       $('#lm-avtitle')?.addEventListener('input', (e) => { ag.media.videoTitle = e.target.value; ag.media.liveVideoTitle = e.target.value; });
       $('#lm-avurl')?.addEventListener('input', (e) => { ag.media.videoUrl = e.target.value; });
@@ -1821,6 +2235,60 @@
         toast(err.message, 'err');
       }
     }
+
+    const guidePopEl = $('#guide-popover');
+    function showGuidePopover(anchor, key) {
+      if (!state.guidesEnabled || !guidePopEl) return;
+      const g = VISUAL_GUIDES[key];
+      if (!g) return;
+      guidePopEl.innerHTML = `
+        <div class="gp-kicker">${esc(g.kicker)}</div>
+        <div class="gp-title">${esc(g.title)}</div>
+        <div class="gp-wire"><svg viewBox="0 0 260 112" aria-hidden="true">${g.wire}</svg></div>
+        <div class="gp-desc">${esc(g.desc)}</div>
+      `;
+      const r = anchor.getBoundingClientRect();
+      const pw = 292;
+      const ph = 225;
+      let left = r.right + 12;
+      if (left + pw > window.innerWidth - 12) left = Math.max(12, r.left - pw - 12);
+      if (left < 12) left = Math.max(12, Math.min(window.innerWidth - pw - 12, r.left));
+      let top = r.top - 10;
+      if (top + ph > window.innerHeight - 12) top = Math.max(12, window.innerHeight - ph - 12);
+      guidePopEl.style.left = `${Math.round(left)}px`;
+      guidePopEl.style.top = `${Math.round(top)}px`;
+      guidePopEl.classList.add('is-open');
+    }
+
+    function hideGuidePopover() {
+      guidePopEl?.classList.remove('is-open');
+    }
+
+    document.addEventListener('pointerover', (e) => {
+      const target = e.target?.closest?.('[data-guide]');
+      if (target) showGuidePopover(target, target.dataset.guide);
+    });
+    document.addEventListener('pointerout', (e) => {
+      const from = e.target?.closest?.('[data-guide]');
+      if (!from) return;
+      const to = e.relatedTarget?.closest?.('[data-guide]');
+      if (to !== from) hideGuidePopover();
+    });
+    document.addEventListener('focusin', (e) => {
+      const target = e.target?.closest?.('.guide-chip[data-guide]');
+      if (target) showGuidePopover(target, target.dataset.guide);
+    });
+    document.addEventListener('focusout', (e) => {
+      if (e.target?.closest?.('.guide-chip[data-guide]')) hideGuidePopover();
+    });
+
+    $('#btn-guides').onclick = () => {
+      state.guidesEnabled = !state.guidesEnabled;
+      localStorage.setItem('v2_studio_guides', state.guidesEnabled ? '1' : '0');
+      if (!state.guidesEnabled) hideGuidePopover();
+      renderNav();
+      toast(state.guidesEnabled ? 'Visual section preview guides enabled.' : 'Visual section preview guides muted.', 'ok');
+    };
 
     $('#ws-setup').onclick = () => { state.workspace = 'setup'; render(); };
     $('#ws-live').onclick = () => { state.workspace = 'live'; render(); };

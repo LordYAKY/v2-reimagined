@@ -225,6 +225,7 @@
         "category": "EVENT",
         "headline": "WINTER LIVE STAGE & MERCH DROP ANNOUNCED",
         "galleryPosition": "right",
+        "mobileGalleryPosition": "top",
         "body": [
           "Join the entire First Generation roster for our first seasonal live broadcast featuring acoustic duets, live Q&A segments, and limited-run commemorative acrylic stands.",
           "Full stream times automatically convert to your local timezone in the weekly schedule below."
@@ -251,6 +252,7 @@
         "category": "NEWS",
         "headline": "FIRST GENERATION OFFICIAL ROSTER ANNOUNCED",
         "galleryPosition": "right",
+        "mobileGalleryPosition": "top",
         "body": [
           "V:UNIT is proud to unveil the full First Generation lineup, bringing together distinct voices across music, variety gaming, and late-night community broadcasts.",
           "Explore every talent profile on stage to try live expressions, listen to voice samples, and view their weekly streams."
@@ -277,6 +279,7 @@
         "category": "MUSIC",
         "headline": "DEBUT GROUP SINGLE NOW IN PRODUCTION",
         "galleryPosition": "right",
+        "mobileGalleryPosition": "top",
         "body": [
           "Recording sessions for our first agency-wide original single are officially underway in collaboration with our Tokyo and remote production partners.",
           "Teaser clips and premiere dates will drop right here on Broadcast alongside the full animated music video."
@@ -299,6 +302,7 @@
         "category": "AUDITION",
         "headline": "SECOND GENERATION APPLICATIONS OPEN",
         "galleryPosition": "right",
+        "mobileGalleryPosition": "top",
         "body": [
           "Applications for V:UNIT Second Generation are now open to streamers, vocalists, and bilingual entertainers worldwide.",
           "We provide full Live2D model production, art direction, music support, and scheduling so talents can focus on creating."
